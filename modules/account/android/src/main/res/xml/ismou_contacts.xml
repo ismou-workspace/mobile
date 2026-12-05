@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  What Ismou contacts hold, for the contacts apps that edit them: one name, one email, one phone,
+  What Ismou contacts hold, for the contacts apps that edit them: a name, one email, one phone,
   one company and a birthday (`contacts.contact`).
+
+  Contacts apps (Android's, Samsung's) refuse a definition that leaves out a part of the name or
+  the photo: they then show the account as the phone's own storage. So the name supports every
+  part, and the photo is declared; Ismou keeps the given and family names, and no photo.
 -->
 <ContactsAccountType xmlns:android="http://schemas.android.com/apk/res/android">
   <EditSchema>
-    <DataKind kind="name" maxOccurs="1" supportsDisplayName="false" supportsPrefix="false"
-      supportsMiddleName="false" supportsSuffix="false" supportsPhoneticFamilyName="false"
-      supportsPhoneticMiddleName="false" supportsPhoneticGivenName="false" />
+    <DataKind kind="name" maxOccurs="1" supportsPrefix="true" supportsMiddleName="true"
+      supportsSuffix="true" supportsPhoneticFamilyName="true" supportsPhoneticMiddleName="true"
+      supportsPhoneticGivenName="true" />
+    <DataKind kind="photo" maxOccurs="1" />
     <DataKind kind="phone" maxOccurs="1">
       <Type type="mobile" />
       <Type type="home" />
