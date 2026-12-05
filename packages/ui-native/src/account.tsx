@@ -1,6 +1,7 @@
 import { type IsmouAccount, signIn, signOut } from '@ismou-workspace/mobile-account';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
+import { AccountAvatar } from './avatar';
 import { Body, Button, Card, ErrorText, Field, Stack, Title } from './controls';
 import { messages } from './i18n';
 
@@ -61,10 +62,20 @@ export function AccountCard({ account }: { account: IsmouAccount }) {
     ]);
   return (
     <Card>
-      <Body>{account.displayName}</Body>
-      <Body muted>{account.name}</Body>
+      <View style={styles.identity}>
+        <AccountAvatar account={account} size={56} />
+        <View style={styles.names}>
+          <Body>{account.displayName}</Body>
+          <Body muted>{account.name}</Body>
+        </View>
+      </View>
       <Body muted>{account.server}</Body>
       <Button title={messages.account.signOut} variant="danger" onPress={confirm} />
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  names: { flex: 1 },
+});

@@ -1,3 +1,4 @@
+import type { IsmouAccount } from '@ismou-workspace/mobile-account';
 import {
   createFolder,
   type DriveItem,
@@ -20,7 +21,7 @@ import {
   ToastAndroid,
   View,
 } from 'react-native';
-import { Header, HeaderButton } from './header';
+import { AccountButton, Header, HeaderButton } from './header';
 import { ItemRow } from './item-row';
 import { ActionSheet, NameSheet, type SheetAction } from './sheets';
 import { texts } from './texts';
@@ -32,12 +33,14 @@ const messageOf = (error: Failure) =>
 
 /** A folder of the drive, or (`null`) its top and what is shared with the account. */
 export function FolderScreen({
+  account,
   folderId,
   title,
   onBack,
   onOpenFolder,
   onOpenAccount,
 }: {
+  account: IsmouAccount;
   folderId: string | null;
   title?: string;
   onBack?: () => void;
@@ -127,9 +130,7 @@ export function FolderScreen({
     <View style={styles.page}>
       <Header title={title ?? texts.drive} onBack={onBack}>
         <HeaderButton label={texts.add} glyph="＋" onPress={() => setAdding(true)} />
-        {folderId === null ? (
-          <HeaderButton label={texts.account} glyph="👤" onPress={onOpenAccount} />
-        ) : null}
+        {folderId === null ? <AccountButton account={account} onPress={onOpenAccount} /> : null}
       </Header>
       {folderId === null ? (
         <View style={styles.search}>

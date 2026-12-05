@@ -15,6 +15,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import net.ismou.core.IsmouAccounts
+import net.ismou.core.SyncStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -161,6 +162,8 @@ class SignInActivity : Activity() {
       accounts.setPassword(account, refreshToken)
       for (key in userData.keySet()) accounts.setUserData(account, key, userData.getString(key))
     }
+    // Calendar and Contacts sync on their own from now on, whichever app signed in.
+    SyncStatus.enableAll(account)
     return account
   }
 

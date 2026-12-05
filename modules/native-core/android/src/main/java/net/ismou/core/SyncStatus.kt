@@ -4,6 +4,8 @@ import android.accounts.Account
 import android.content.ContentResolver
 import android.content.Context
 import android.os.Bundle
+import android.provider.CalendarContract
+import android.provider.ContactsContract
 
 /**
  * How the sync of an Android provider (`com.android.calendar`, `com.android.contacts`) with the
@@ -40,7 +42,18 @@ object SyncStatus {
     preferences(context).edit().clear().apply()
   }
 
-  /** Lets Android sync [authority] for [account]: on its own, every hour, and when changed. */
+  /** The providers the Ismou apps sync with, whichever of them are installed. */
+  val AUTHORITIES = listOf(CalendarContract.AUTHORITY, ContactsContract.AUTHORITY)
+
+  /** Lets Android sync every Ismou provider for [account]: once signed in, nothing to open. */
+  fun enableAll(account: Account) {
+    for (authority in AUTHORITIES) enable(account, authority)
+  }
+
+  /**
+   * Lets Android sync [authority] for [account]: on its own, every [PERIOD_SECONDS] (Android's
+   * shortest), and when changed on the device.
+   */
   fun enable(account: Account, authority: String) {
     ContentResolver.setIsSyncable(account, authority, 1)
     ContentResolver.setSyncAutomatically(account, authority, true)
@@ -62,5 +75,5 @@ object SyncStatus {
   fun isActive(account: Account, authority: String) =
     ContentResolver.isSyncActive(account, authority) || ContentResolver.isSyncPending(account, authority)
 
-  private const val PERIOD_SECONDS = 60L * 60
+  private const val PERIOD_SECONDS = 15L * 60
 }

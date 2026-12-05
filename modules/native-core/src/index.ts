@@ -21,6 +21,7 @@ export type SyncStatus = {
 
 declare class IsmouSyncModule extends NativeModule {
   syncNow(authority: SyncAuthority): Promise<void>;
+  enable(authority: SyncAuthority): Promise<void>;
   getStatus(authority: SyncAuthority): Promise<SyncStatus>;
 }
 
@@ -28,5 +29,8 @@ const native = requireNativeModule<IsmouSyncModule>('IsmouSync');
 
 /** Turns the sync on for the device account, and runs it now. */
 export const syncNow = (authority: SyncAuthority) => native.syncNow(authority);
+
+/** Lets Android sync on its own for the device account (every 15 minutes, and on changes). */
+export const enableSync = (authority: SyncAuthority) => native.enable(authority);
 
 export const getSyncStatus = (authority: SyncAuthority) => native.getStatus(authority);

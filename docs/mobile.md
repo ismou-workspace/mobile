@@ -4,17 +4,22 @@
 
 The device has one Ismou account, an Android account of type `net.ismou.account`. Every Ismou app declares the same authenticator (`modules/account`); Android uses the one of the app installed first, and the others reach the account through it, since they are signed with the same key. Signing in from any app signs the three in; signing out signs the three out.
 
-The apps are one OAuth client of the core, `ismou-mobile` (`native-client.json`): public, with PKCE and pushed authorization requests, coming back to each app's own address (`net.ismou.drive:/oauth`, ...). An administrator enrolls it once; each person then consents to it on first sign-in.
+The apps are one OAuth client of the core, `ismou-mobile`: public, with PKCE and pushed authorization requests, coming back to each app's own address (`net.ismou.drive:/oauth`, ...). Every core enrolls it, built in (its manifest is the core's `api/src/modules/native-clients/built-in-native-clients.json`); each person consents to it on first sign-in.
 
 - Signing in asks for every permission the three apps use, and `offline_access`: the core gives a refresh token, which survives signing out of the browser. It is the account's password, kept by Android.
 - Sign-in runs in its own task (`SignInActivity`, in the app whose authenticator Android uses): the browser's answer comes back to it whichever app asked.
 - Each app asks the authenticator for tokens of its own scope (`drive`, `calendar`, `contacts`: `TokenScope.kt`). The authenticator mints them from the refresh token, narrowed to that scope, one refresh at a time: the refresh token rotates on each, and a replayed one revokes the grant.
 - When the grant is gone (revoked by the person or an administrator, or unused for a year), Android asks the person to sign in again.
 - Signing out revokes the grant, then removes the account, and with it whatever the apps synced.
+- The account's avatar is the core's PNG of it (`/api/accounts/<id>/avatar.png`, `AccountAvatar`): photo or generated face alike.
+
+## Syncing on its own
+
+Signing in, from any app, turns the sync of calendars and contacts on (`SyncStatus.enableAll`), and Calendar and Contacts turn it on again whenever they open with their access allowed. Android then syncs every 15 minutes (its shortest period), on changes made on the device, and when a calendar or contacts app asks (pulling to refresh): the apps never need opening. Android may delay it on battery saving, and runs nothing while "Auto sync data" is off.
 
 ## Calendar
 
-A sync adapter of `com.android.calendar` (`modules/calendar-sync`): any calendar app shows Ismou's calendars, and what it creates or changes in them goes to Ismou. Android syncs it every hour, on changes made on the device, and on demand (the app's "Sync now").
+A sync adapter of `com.android.calendar` (`modules/calendar-sync`): any calendar app shows Ismou's calendars, and what it creates or changes in them goes to Ismou. It syncs on its own (above), and on demand (the app's "Sync now").
 
 - Calendars come down from every provider of `calendar.calendar`: the calendar app's are shown, the others (a Google bridge, likely on the device already) are hidden until the person shows them. A calendar is read-only on the device without `write` on it.
 - Events from 90 days ago to 400 days ahead come down (`calendar.event` lists, 99 days at a time), series whole: Ismou's rules become `RRULE`s, its removed occurrences `EXDATE`s, all-day events midnights in UTC as Android wants them.
@@ -23,7 +28,7 @@ A sync adapter of `com.android.calendar` (`modules/calendar-sync`): any calendar
 
 ## Contacts
 
-A sync adapter of `com.android.contacts` (`modules/contacts-sync`): any contacts app shows Ismou's contacts (every provider of `contacts.contact`), and what it creates or changes goes to Ismou. Its `EditSchema` (`ismou_contacts.xml`) tells contacts apps what an Ismou contact holds: one name, email, phone, company and birthday. Anything else added on the device stays there, and is replaced when the contact changes in Ismou.
+A sync adapter of `com.android.contacts` (`modules/contacts-sync`): any contacts app shows Ismou's contacts (every provider of `contacts.contact`), and what it creates or changes goes to Ismou. Its `EditSchema` (`ismou_contacts.xml`) tells contacts apps what an Ismou contact holds: one name, email, phone, company and birthday. Contacts apps read it from the app whose authenticator Android uses, any of the three: the account module carries it in every app (`ContactsStructureService`, which only holds it). Without it, Ismou contacts would show read-only, and Ismou would never be offered to store new ones. Anything else added on the device stays there, and is replaced when the contact changes in Ismou.
 
 - New contacts go to the contacts app (or the first provider taking new ones).
 - A birthday without its year is kept on 1904 in Ismou, as the Google bridge does.

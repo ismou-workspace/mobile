@@ -8,10 +8,9 @@ The Android apps of Ismou, sharing one Ismou account on the device:
 
 ## Setting up
 
-1. In the core, an administrator enrolls the apps: Administration → Apps → Installed applications, with `native-client.json`.
-2. Install the APKs (all signed with the same key).
-3. Sign in from any of them with the address of your Ismou; the others are signed in too.
-4. In Calendar and Contacts, allow the access they ask for: the sync starts.
+1. Install the APKs (all signed with the same key). Every Ismou core (0.4 and later) knows them: nothing to enroll.
+2. Sign in from any of them with the address of your Ismou; the others are signed in too.
+3. In Calendar and Contacts, allow the access they ask for: the sync starts, and goes on by itself.
 
 ## Building
 

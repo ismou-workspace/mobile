@@ -2,7 +2,7 @@
 
 The Android apps of Ismou: Drive, Calendar and Contacts. Expo (React Native) for the screens, Kotlin for what Android itself calls (the account, sync adapters, the documents provider). One Ismou account on the device, shared by the three apps.
 
-- `apps/drive`: Ismou Drive (`net.ismou.drive`): its own screens, and the drive in Android's storage (the Files app, every file picker)
+- `apps/drive`: Ismou Drive (`net.ismou.drive`, "Drive" on the home screen, as Calendar and Contacts): its own screens, and the drive in Android's storage (the Files app, every file picker)
 - `apps/calendar`, `apps/contacts` (`net.ismou.calendar`, `net.ismou.contacts`): bridges only, one screen each (account, access, sync). Android's calendar and contacts apps (Samsung's…) show and edit Ismou's, through sync adapters
 - `modules/native-core`: Kotlin shared by the native modules (the core's entity API client, entity models, the account's tokens, the base sync adapter, sync status) and the `IsmouSync` module (`@ismou-workspace/mobile-native-core`)
 - `modules/account`: the device's Ismou account: the Android authenticator, sign-in, and its JavaScript API (`@ismou-workspace/mobile-account`)
@@ -10,7 +10,7 @@ The Android apps of Ismou: Drive, Calendar and Contacts. Expo (React Native) for
 - `modules/drive-provider`: the documents provider, and the `IsmouDrive` module the Drive screens use (`@ismou-workspace/mobile-drive-provider`)
 - `packages/ui-native`: the screens the apps share: sign-in, account, a bridge app's screen (`@ismou-workspace/mobile-ui`)
 - `plugins/`: Expo config plugins of the apps; `scripts/build-apks.sh`: the APKs, into `dist/`
-- `native-client.json`: the manifest an administrator enrolls in the core (Administration → Apps → Installed applications)
+- The apps' manifest (`ismou-mobile`) is the core's: every core enrolls it, built in (`api/src/modules/native-clients/built-in-native-clients.json` in the core repository). A change to what the apps ask for goes there first
 
 Each document lives in one repository, never copied: link to it. The platform's documentation is the SDK's: https://github.com/ismou-workspace/sdk/tree/main/docs. Native clients: its `architecture/authentication.md`. This repository's own documentation: `docs/mobile.md`.
 

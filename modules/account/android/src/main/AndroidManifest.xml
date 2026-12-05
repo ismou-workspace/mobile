@@ -24,6 +24,22 @@
     </service>
 
     <!--
+      What an Ismou contact holds, for contacts apps (Samsung Contacts...): they look for it in the
+      app of the authenticator in use, so every Ismou app carries it. Exported, so they find it;
+      it answers nothing. Android's sync ignores it: no sync adapter is declared here.
+    -->
+    <service
+      android:name="net.ismou.account.ContactsStructureService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.content.SyncAdapter" />
+      </intent-filter>
+      <meta-data
+        android:name="android.provider.CONTACTS_STRUCTURE"
+        android:resource="@xml/ismou_contacts" />
+    </service>
+
+    <!--
       Exported: the other Ismou apps start it when this app's authenticator is the one in use.
       A task of its own: the browser's answer comes back to it (through `RedirectActivity`) and
       closes the tab above it, whichever app started it; once done, that app comes back.

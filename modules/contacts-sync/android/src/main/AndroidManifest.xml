@@ -12,9 +12,7 @@
       <meta-data
         android:name="android.content.SyncAdapter"
         android:resource="@xml/ismou_contacts_sync" />
-      <meta-data
-        android:name="android.provider.CONTACTS_STRUCTURE"
-        android:resource="@xml/ismou_contacts" />
+      <!-- What an Ismou contact holds: in the account module, which every Ismou app carries. -->
     </service>
   </application>
 </manifest>

@@ -21,6 +21,11 @@ class IsmouSyncModule : Module() {
         SyncStatus.requestNow(account, authority)
       }
 
+      /** Turns the sync of `authority` on for the device account, if there is one. */
+      AsyncFunction("enable") { authority: String ->
+        IsmouAccounts.find(context)?.let { SyncStatus.enable(it, authority) }
+      }
+
       AsyncFunction("getStatus") { authority: String ->
         val status = SyncStatus.of(context, authority)
         val account = IsmouAccounts.find(context)

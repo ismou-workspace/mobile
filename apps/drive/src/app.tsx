@@ -64,6 +64,7 @@ export default function App() {
         <FolderScreen
           // A new screen per folder: its list, scroll and search start afresh.
           key={`${places.length}:${place.id}`}
+          account={account}
           folderId={place.id}
           title={place.name}
           onBack={back}

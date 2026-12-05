@@ -1,4 +1,5 @@
-import { space, usePalette } from '@ismou-workspace/mobile-ui';
+import type { IsmouAccount } from '@ismou-workspace/mobile-account';
+import { AccountAvatar, space, usePalette } from '@ismou-workspace/mobile-ui';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { texts } from './texts';
@@ -48,7 +49,29 @@ export function HeaderButton({
   );
 }
 
+/** The account's avatar, opening the account. */
+export function AccountButton({
+  account,
+  onPress,
+}: {
+  account: IsmouAccount;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={texts.account}
+      hitSlop={10}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
+      <AccountAvatar account={account} size={32} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.6 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

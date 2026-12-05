@@ -1,5 +1,6 @@
 import { useIsmouAccount } from '@ismou-workspace/mobile-account';
 import {
+  enableSync,
   getSyncStatus,
   type SyncAuthority,
   type SyncStatus,
@@ -83,7 +84,10 @@ function SyncCard({
 
   const refresh = useCallback(async () => {
     const results = await Promise.all(permissions.map((it) => PermissionsAndroid.check(it)));
-    setGranted(results.every(Boolean));
+    const allowed = results.every(Boolean);
+    setGranted(allowed);
+    // Android syncs on its own once allowed: opening the app is never needed again.
+    if (allowed) await enableSync(authority);
     setStatus(await getSyncStatus(authority));
   }, [authority, permissions]);
 
