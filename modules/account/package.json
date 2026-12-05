@@ -1,0 +1,26 @@
+{
+  "name": "@ismou-workspace/mobile-account",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Ismou account of the device, shared by the Ismou apps: sign-in, tokens, the Android account authenticator.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@ismou-workspace/mobile-contacts-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Syncs Ismou's contacts with Android's contacts provider (a sync adapter): any contacts app shows and edits them.",
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

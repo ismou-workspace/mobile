@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ismou_account_label">Ismou</string>
+  <string name="ismou_sign_in_failed">Échec de la connexion</string>
+  <string name="ismou_server_title">Adresse de votre Ismou</string>
+  <string name="ismou_server_continue">Continuer</string>
+</resources>

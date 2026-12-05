@@ -1,0 +1,12 @@
+{
+  "name": "@ismou-workspace/mobile-calendar-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Syncs Ismou's calendars with Android's calendar provider (a sync adapter): any calendar app shows and edits them.",
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

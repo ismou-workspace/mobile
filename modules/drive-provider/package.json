@@ -1,0 +1,21 @@
+{
+  "name": "@ismou-workspace/mobile-drive-provider",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The drive in Android's storage (a documents provider), and the drive's items to the Drive app's screens.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  },
+  "devDependencies": {
+    "expo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

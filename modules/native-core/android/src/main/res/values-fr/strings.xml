@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ismou_sync_channel">Synchronisation avec Ismou</string>
+  <string name="ismou_sync_not_saved">Modification non enregistrée dans Ismou</string>
+  <string name="ismou_sync_unsupported">« %1$s » ne peut pas être modifié ainsi dans Ismou. La modification a été annulée.</string>
+  <string name="ismou_sync_refused">Ismou a refusé la modification de « %1$s ». Elle a été annulée.</string>
+  <string name="ismou_sync_untitled">Sans titre</string>
+</resources>

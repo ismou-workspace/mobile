@@ -1,0 +1,52 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+
+  <queries>
+    <intent>
+      <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+  </queries>
+
+  <application>
+    <!--
+      The authenticator of the Ismou account. Every Ismou app declares it; Android uses the one of
+      the app installed first, and the others reach the account through it (same signing key).
+    -->
+    <service
+      android:name="net.ismou.account.IsmouAuthenticatorService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.accounts.AccountAuthenticator" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accounts.AccountAuthenticator"
+        android:resource="@xml/ismou_authenticator" />
+    </service>
+
+    <!--
+      Exported: the other Ismou apps start it when this app's authenticator is the one in use.
+      A task of its own: the browser's answer comes back to it (through `RedirectActivity`) and
+      closes the tab above it, whichever app started it; once done, that app comes back.
+    -->
+    <activity
+      android:name="net.ismou.account.SignInActivity"
+      android:exported="true"
+      android:launchMode="singleTask"
+      android:taskAffinity="net.ismou.account.signin"
+      android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+    <!-- Where the browser comes back, to this app's own address (`<applicationId>:/oauth`). -->
+    <activity
+      android:name="net.ismou.account.RedirectActivity"
+      android:exported="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="${applicationId}" android:path="/oauth" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

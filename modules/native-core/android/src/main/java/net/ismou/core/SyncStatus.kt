@@ -1,0 +1,66 @@
+package net.ismou.core
+
+import android.accounts.Account
+import android.content.ContentResolver
+import android.content.Context
+import android.os.Bundle
+
+/**
+ * How the sync of an Android provider (`com.android.calendar`, `com.android.contacts`) with the
+ * device account went last: what an app's screen shows. Kept in the app's preferences.
+ */
+object SyncStatus {
+  data class Status(val lastSyncAt: Long?, val lastError: String?, val count: Int?)
+
+  private fun preferences(context: Context) = context.getSharedPreferences("ismou-sync", Context.MODE_PRIVATE)
+
+  fun succeeded(context: Context, authority: String, count: Int) {
+    preferences(context)
+      .edit()
+      .putLong("$authority.at", System.currentTimeMillis())
+      .putInt("$authority.count", count)
+      .remove("$authority.error")
+      .apply()
+  }
+
+  fun failed(context: Context, authority: String, error: String) {
+    preferences(context).edit().putString("$authority.error", error).apply()
+  }
+
+  fun of(context: Context, authority: String): Status {
+    val preferences = preferences(context)
+    return Status(
+      lastSyncAt = preferences.getLong("$authority.at", 0).takeIf { it > 0 },
+      lastError = preferences.getString("$authority.error", null),
+      count = preferences.getInt("$authority.count", -1).takeIf { it >= 0 },
+    )
+  }
+
+  fun clear(context: Context) {
+    preferences(context).edit().clear().apply()
+  }
+
+  /** Lets Android sync [authority] for [account]: on its own, every hour, and when changed. */
+  fun enable(account: Account, authority: String) {
+    ContentResolver.setIsSyncable(account, authority, 1)
+    ContentResolver.setSyncAutomatically(account, authority, true)
+    ContentResolver.addPeriodicSync(account, authority, Bundle.EMPTY, PERIOD_SECONDS)
+  }
+
+  /** Asks Android to sync now, as a person asking for it. */
+  fun requestNow(account: Account, authority: String) {
+    ContentResolver.requestSync(
+      account,
+      authority,
+      Bundle().apply {
+        putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
+        putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+      },
+    )
+  }
+
+  fun isActive(account: Account, authority: String) =
+    ContentResolver.isSyncActive(account, authority) || ContentResolver.isSyncPending(account, authority)
+
+  private const val PERIOD_SECONDS = 60L * 60
+}

@@ -1,0 +1,31 @@
+package net.ismou.core
+
+/**
+ * What an access token is for: each Ismou app gets tokens limited to what it uses, all minted
+ * from the one refresh token of the device account (OAuth lets a refresh narrow the scope). The
+ * name is the `authTokenType` asked of `AccountManager`.
+ */
+enum class TokenScope(val authTokenType: String, val permissions: List<String>) {
+  DRIVE(
+    "drive",
+    listOf("account:read", "directory:read", "drive.item:read", "drive.item:write", "drive.item:share"),
+  ),
+  CALENDAR(
+    "calendar",
+    listOf(
+      "account:read",
+      "calendar.calendar:read",
+      "calendar.calendar:write",
+      "calendar.event:read",
+      "calendar.event:write",
+    ),
+  ),
+  CONTACTS("contacts", listOf("account:read", "contacts.contact:read", "contacts.contact:write"));
+
+  companion object {
+    fun fromAuthTokenType(type: String?): TokenScope? = entries.firstOrNull { it.authTokenType == type }
+
+    /** Everything the client asks for at sign-in: what every app will ever narrow down from. */
+    val ALL: List<String> = entries.flatMap { it.permissions }.distinct()
+  }
+}

@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Turning an app's sync on, and showing how it goes. -->
+  <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+  <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+  <uses-permission android:name="android.permission.READ_SYNC_STATS" />
+  <!-- Telling the person a change made on the device could not reach Ismou. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>

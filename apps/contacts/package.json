@@ -1,0 +1,27 @@
+{
+  "name": "@ismou-workspace/mobile-contacts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "prebuild": "expo prebuild --platform android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-account": "workspace:*",
+    "@ismou-workspace/mobile-contacts-sync": "workspace:*",
+    "@ismou-workspace/mobile-native-core": "workspace:*",
+    "@ismou-workspace/mobile-ui": "workspace:*",
+    "expo": "catalog:",
+    "expo-build-properties": "~58.0.12",
+    "expo-system-ui": "~58.0.7",
+    "react": "catalog:",
+    "react-native": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

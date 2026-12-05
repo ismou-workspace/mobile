@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ismou_sync_channel">Sync with Ismou</string>
+  <string name="ismou_sync_not_saved">Change not saved to Ismou</string>
+  <string name="ismou_sync_unsupported">“%1$s” can’t be changed this way in Ismou. The change was undone.</string>
+  <string name="ismou_sync_refused">Ismou refused the change to “%1$s”. It was undone.</string>
+  <string name="ismou_sync_untitled">Untitled</string>
+</resources>

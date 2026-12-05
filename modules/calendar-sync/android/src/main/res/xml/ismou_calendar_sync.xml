@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Always syncable: signing in from any Ismou app turns the calendars on. -->
+<sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
+  android:accountType="net.ismou.account"
+  android:contentAuthority="com.android.calendar"
+  android:supportsUploading="true"
+  android:userVisible="true"
+  android:allowParallelSyncs="false"
+  android:isAlwaysSyncable="true" />
