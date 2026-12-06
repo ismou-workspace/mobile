@@ -61,7 +61,8 @@ private data class ChangedEvent(
  *
  * Columns the sync keeps on events: `SYNC_DATA1` the Ismou version (`updatedAt`), `SYNC_DATA2`
  * the share (`via`), `SYNC_DATA3` the calendar it was synced in, `SYNC_DATA4` its `EXDATE` then,
- * `SYNC_DATA5` its Ismou time zone. On calendars: `CAL_SYNC1` the share.
+ * `SYNC_DATA5` its Ismou time zone. On calendars: `CAL_SYNC1` the share. The Birthdays calendar
+ * follows, from the contacts (`BirthdaySync`).
  */
 class CalendarSync(
   private val provider: ContentProviderClient,
@@ -78,7 +79,9 @@ class CalendarSync(
   suspend fun run(result: SyncResult): Int {
     val calendars = pullCalendars()
     pushEvents(calendars, result)
-    return pullEvents(calendars, result)
+    val count = pullEvents(calendars, result)
+    BirthdaySync(provider, account, api).run()
+    return count
   }
 
   // Calendars ------------------------------------------------------------------------------
@@ -89,6 +92,8 @@ class CalendarSync(
     provider.query(calendarsUri, arrayOf(Calendars._ID, Calendars._SYNC_ID), accountSelection, accountArgs, null)?.use {
       while (it.moveToNext()) it.stringOrNull(1)?.let { key -> local[key] = it.getLong(0) }
     }
+    // The birthdays are no Ismou calendar: `BirthdaySync` keeps them.
+    local.remove(BirthdaySync.CALENDAR_KEY)
     val calendars = mutableMapOf<Long, LocalCalendar>()
     for (entity in remote) {
       val key = entity.ref.key()
@@ -277,8 +282,8 @@ class CalendarSync(
       .query(
         eventsUri,
         arrayOf(Events._ID, Events._SYNC_ID, Events.SYNC_DATA1, Events.DIRTY, Events.DELETED, Events.CALENDAR_ID),
-        "$accountSelection AND ${Events._SYNC_ID} IS NOT NULL AND ${Events.ORIGINAL_ID} IS NULL AND ${Events.ORIGINAL_SYNC_ID} IS NULL",
-        accountArgs,
+        "$accountSelection AND ${Events._SYNC_ID} IS NOT NULL AND ${Events._SYNC_ID} NOT LIKE ? AND ${Events.ORIGINAL_ID} IS NULL AND ${Events.ORIGINAL_SYNC_ID} IS NULL",
+        accountArgs + "${BirthdaySync.EVENT_PREFIX}%",
         null,
       )?.use {
         while (it.moveToNext()) {

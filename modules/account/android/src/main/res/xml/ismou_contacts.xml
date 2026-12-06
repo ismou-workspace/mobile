@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  What Ismou contacts hold, for the contacts apps that edit them: a name, one email, one phone,
-  one company and a birthday (`contacts.contact`).
+  What Ismou contacts hold (`contacts.contact` version 2), for the contacts apps that edit them:
+  every part of the name, a nickname, several phones, emails, addresses, websites, dates and
+  relations with their types, a company, a note and a photo.
 
   Contacts apps (Android's, Samsung's) refuse a definition that leaves out a part of the name or
-  the photo: they then show the account as the phone's own storage. So the name supports every
-  part, and the photo is declared; Ismou keeps the given and family names, and no photo.
+  the photo: they then show the account as the phone's own storage. Ismou keeps a contact's
+  photo only when it is a picture (a drawn face is no photo here).
 -->
 <ContactsAccountType xmlns:android="http://schemas.android.com/apk/res/android">
   <EditSchema>
@@ -13,20 +14,57 @@
       supportsSuffix="true" supportsPhoneticFamilyName="true" supportsPhoneticMiddleName="true"
       supportsPhoneticGivenName="true" />
     <DataKind kind="photo" maxOccurs="1" />
-    <DataKind kind="phone" maxOccurs="1">
+    <DataKind kind="nickname" maxOccurs="1" />
+    <DataKind kind="phone">
       <Type type="mobile" />
       <Type type="home" />
       <Type type="work" />
+      <Type type="main" />
+      <Type type="work_mobile" />
+      <Type type="fax_home" />
+      <Type type="fax_work" />
+      <Type type="pager" />
       <Type type="other" />
+      <Type type="custom" />
     </DataKind>
-    <DataKind kind="email" maxOccurs="1">
+    <DataKind kind="email">
+      <Type type="home" />
+      <Type type="work" />
+      <Type type="mobile" />
+      <Type type="other" />
+      <Type type="custom" />
+    </DataKind>
+    <DataKind kind="postal" needsStructured="true">
       <Type type="home" />
       <Type type="work" />
       <Type type="other" />
+      <Type type="custom" />
     </DataKind>
     <DataKind kind="organization" maxOccurs="1" />
-    <DataKind kind="event" maxOccurs="1" dateWithTime="false">
+    <DataKind kind="event" dateWithTime="false">
       <Type type="birthday" maxOccurs="1" yearOptional="true" />
+      <Type type="anniversary" yearOptional="true" />
+      <Type type="other" yearOptional="true" />
+      <Type type="custom" yearOptional="true" />
     </DataKind>
+    <DataKind kind="website" />
+    <DataKind kind="relationship">
+      <Type type="spouse" />
+      <Type type="partner" />
+      <Type type="domestic_partner" />
+      <Type type="child" />
+      <Type type="parent" />
+      <Type type="mother" />
+      <Type type="father" />
+      <Type type="brother" />
+      <Type type="sister" />
+      <Type type="relative" />
+      <Type type="friend" />
+      <Type type="manager" />
+      <Type type="assistant" />
+      <Type type="referred_by" />
+      <Type type="custom" />
+    </DataKind>
+    <DataKind kind="note" maxOccurs="1" />
   </EditSchema>
 </ContactsAccountType>

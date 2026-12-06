@@ -18,6 +18,8 @@ enum class TokenScope(val authTokenType: String, val permissions: List<String>) 
       "calendar.calendar:write",
       "calendar.event:read",
       "calendar.event:write",
+      // The birthdays of the contacts, as a calendar.
+      "contacts.contact:read",
     ),
   ),
   CONTACTS("contacts", listOf("account:read", "contacts.contact:read", "contacts.contact:write"));
