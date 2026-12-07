@@ -21,8 +21,10 @@ if (System.getProperty('os.name').toLowerCase().contains('windows')) {
     ['com.android.library', 'com.android.application'].each { id ->
       project.plugins.withId(id) {
         project.android.externalNativeBuild.cmake.buildStagingDirectory = new File(cxxRoot, shortName(project.name))
-        // Object files named after sources deep in node_modules: CMake hashes long ones.
-        project.android.defaultConfig.externalNativeBuild.cmake.arguments('-DCMAKE_OBJECT_PATH_MAX=128')
+        // Object files named after sources deep in node_modules: CMake hashes those longer than
+        // this, but only when the hashed name fits under it too (Reanimated's codegen, built by
+        // the app, needs room for its hashed name: 128 left it long, past Ninja's 260).
+        project.android.defaultConfig.externalNativeBuild.cmake.arguments('-DCMAKE_OBJECT_PATH_MAX=240')
       }
     }
   }

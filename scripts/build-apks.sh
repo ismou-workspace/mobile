@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds the apps' APKs (release, arm64) into dist/: all three, or those named.
-#   scripts/build-apks.sh            # drive, calendar, contacts
+# Builds the apps' APKs (release, arm64) into dist/: all four, or those named.
+#   scripts/build-apks.sh            # drive, calendar, contacts, artemis
 #   scripts/build-apks.sh calendar
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-apps="${*:-drive calendar contacts}"
+apps="${*:-drive calendar contacts artemis}"
 mkdir -p dist
 
 for app in $apps; do

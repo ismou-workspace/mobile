@@ -1,0 +1,51 @@
+{
+  "name": "@ismou-workspace/mobile-artemis",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "prebuild": "expo prebuild --platform android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo-google-fonts/geist": "catalog:",
+    "@ismou-workspace/artemis-contracts": "link:../../../artemis/contracts",
+    "@ismou-workspace/contracts": "catalog:",
+    "@ismou-workspace/mobile-account": "workspace:*",
+    "@ismou-workspace/mobile-native-core": "workspace:*",
+    "@ismou-workspace/mobile-ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "expo": "catalog:",
+    "expo-audio": "catalog:",
+    "expo-build-properties": "~58.0.12",
+    "expo-clipboard": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-document-picker": "catalog:",
+    "expo-file-system": "catalog:",
+    "expo-font": "catalog:",
+    "expo-haptics": "catalog:",
+    "expo-intent-launcher": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-router": "catalog:",
+    "expo-sharing": "catalog:",
+    "expo-status-bar": "catalog:",
+    "expo-system-ui": "catalog:",
+    "phosphor-react-native": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-keyboard-controller": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

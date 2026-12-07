@@ -9,13 +9,14 @@
     "android": {
       "package": "net.ismou.calendar",
       "adaptiveIcon": {
-        "backgroundColor": "#0f919c",
+        "backgroundColor": "#00882f",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "versionCode": 3
     },
     "plugins": [
+      "expo-router",
       [
         "expo-build-properties",
         {

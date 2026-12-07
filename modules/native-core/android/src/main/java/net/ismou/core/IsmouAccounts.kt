@@ -25,6 +25,9 @@ object IsmouAccounts {
   /** User data: the account's display name. */
   const val KEY_DISPLAY_NAME = "displayName"
 
+  /** User data: the address of an app the account calls the API of (`appUrl:<app id>`). */
+  fun appUrlKey(appId: String) = "appUrl:$appId"
+
   /** The Ismou account of the device, if one is signed in (the first one: one is supported). */
   fun find(context: Context): Account? =
     AccountManager.get(context).getAccountsByType(ACCOUNT_TYPE).firstOrNull()
@@ -37,4 +40,8 @@ object IsmouAccounts {
   /** The account's id at the core: the owner of its own entities. */
   fun accountIdOf(context: Context, account: Account): String? =
     AccountManager.get(context).getUserData(account, KEY_ACCOUNT_ID)
+
+  /** Where the app [appId] is, as the core's launcher said when its last token was minted. */
+  fun appUrlOf(context: Context, account: Account, appId: String): String? =
+    AccountManager.get(context).getUserData(account, appUrlKey(appId))
 }

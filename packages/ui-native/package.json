@@ -1,8 +1,8 @@
 {
   "name": "@ismou-workspace/mobile-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "The screens the Ismou apps share: signing in, the account, an app bridging Ismou to Android.",
+  "description": "The design system of the Ismou apps (the web's @ismou-workspace/ui, drawn for phones), and the screens they share: signing in, the account, an app bridging Ismou to Android, an assistant's conversation.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
@@ -10,18 +10,45 @@
   },
   "dependencies": {
     "@ismou-workspace/mobile-account": "workspace:*",
-    "@ismou-workspace/mobile-native-core": "workspace:*"
+    "@ismou-workspace/mobile-native-core": "workspace:*",
+    "marked": "catalog:"
   },
   "peerDependencies": {
+    "@expo-google-fonts/geist": "*",
     "expo": "*",
+    "expo-audio": "*",
+    "expo-clipboard": "*",
+    "expo-font": "*",
+    "expo-status-bar": "*",
+    "expo-system-ui": "*",
+    "phosphor-react-native": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-keyboard-controller": "*",
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-svg": "*",
+    "react-native-worklets": "*"
   },
   "devDependencies": {
+    "@expo-google-fonts/geist": "catalog:",
     "@types/react": "catalog:",
     "expo": "catalog:",
+    "expo-audio": "catalog:",
+    "expo-clipboard": "catalog:",
+    "expo-font": "catalog:",
+    "expo-status-bar": "catalog:",
+    "expo-system-ui": "catalog:",
+    "phosphor-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-keyboard-controller": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:",
     "typescript": "catalog:"
   }
 }

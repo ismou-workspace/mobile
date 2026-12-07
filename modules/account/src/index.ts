@@ -12,8 +12,14 @@ export type IsmouAccount = {
   displayName: string;
 };
 
-/** What an access token is for: each app asks for its own (`TokenScope.kt`). */
-export type TokenScope = 'drive' | 'calendar' | 'contacts';
+/**
+ * What an access token is for: each app asks for its own (`TokenScope.kt`). `artemis` is
+ * Artemis's own API: an app token, which the core never accepts.
+ */
+export type TokenScope = 'drive' | 'calendar' | 'contacts' | 'artemis';
+
+/** The apps whose own API the device calls, with app tokens. */
+export type AppScope = Extract<TokenScope, 'artemis'>;
 
 type Events = {
   onAccountChanged(event: { account: IsmouAccount | null }): void;
@@ -25,6 +31,7 @@ declare class IsmouAccountModule extends NativeModule<Events> {
   signOut(): Promise<void>;
   getAccessToken(scope: TokenScope): Promise<string>;
   invalidateAccessToken(token: string): Promise<void>;
+  getAppUrl(app: AppScope): Promise<string | null>;
 }
 
 const native = requireNativeModule<IsmouAccountModule>('IsmouAccount');
@@ -43,12 +50,20 @@ export const signOut = () => native.signOut();
 
 /**
  * An access token for `scope`, minted by the account's authenticator. Rejects with code
- * `SIGN_IN_REQUIRED` when the account must sign in again, `SIGNED_OUT` when there is none.
+ * `SIGN_IN_REQUIRED` when the account must sign in again, `SIGNED_OUT` when there is none. For an
+ * app's API, also `NO_APP` (its Ismou has no such app) or `APP_REFUSED` (the core refused, with
+ * its reason: the account never allowed the app, for one).
  */
 export const getAccessToken = (scope: TokenScope) => native.getAccessToken(scope);
 
 /** A token the core refused: the next `getAccessToken` mints another. */
 export const invalidateAccessToken = (token: string) => native.invalidateAccessToken(token);
+
+/**
+ * Where the app is (its URL, as the core's launcher gives it), known once a token of its scope
+ * was minted; `null` before.
+ */
+export const getAppUrl = (app: AppScope) => native.getAppUrl(app);
 
 /** Follows the device account; `undefined` while it is read. */
 export function useIsmouAccount(): IsmouAccount | null | undefined {

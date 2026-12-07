@@ -14,6 +14,9 @@ import java.security.SecureRandom
 /** The core refused the grant: the refresh token is gone (revoked, expired, replayed). */
 class InvalidGrantException(message: String) : Exception(message)
 
+/** The core refused a token request otherwise (`error`, and its `error_description`). */
+class OAuthException(val error: String, description: String) : Exception(description.ifEmpty { error })
+
 /** Where the core's OAuth endpoints are, from its discovery document. */
 data class OAuthEndpoints(
   val authorization: String,
@@ -103,6 +106,41 @@ class OAuthClient(private val server: String) {
       ),
     )
 
+  /**
+   * An app token for [audience] (an app's id), exchanged for [accessToken], the core's token of
+   * the account (RFC 8693): the app's own API accepts it, never the core.
+   */
+  fun appToken(accessToken: String, audience: String): TokenResponse =
+    tokens(
+      mapOf(
+        "grant_type" to TOKEN_EXCHANGE,
+        "client_id" to IsmouAccounts.CLIENT_ID,
+        "subject_token" to accessToken,
+        "subject_token_type" to ACCESS_TOKEN_TYPE,
+        "requested_token_type" to JWT_TOKEN_TYPE,
+        "audience" to audience,
+      ),
+    )
+
+  /**
+   * Where the app [appId] is, from the core's launcher (what the account can open), or `null`
+   * when the core has no such app.
+   */
+  fun appUrl(accessToken: String, appId: String): String? {
+    val request =
+      Request.Builder()
+        .url("${server.trimEnd('/')}/api/launcher")
+        .header("Authorization", "Bearer $accessToken")
+        .get()
+        .build()
+    val entries = call(request).getJSONArray("entries")
+    for (index in 0 until entries.length()) {
+      val entry = entries.getJSONObject(index)
+      if (entry.optString("kind") == "app" && entry.optString("id") == appId) return entry.getString("url")
+    }
+    return null
+  }
+
   /** Revokes the grant behind [refreshToken]; best effort, signing out goes on regardless. */
   fun revoke(refreshToken: String) {
     val endpoint = endpoints().revocation ?: return
@@ -137,12 +175,19 @@ class OAuthClient(private val server: String) {
     http.newCall(request).execute().use { response ->
       val text = response.body?.string().orEmpty()
       if (response.isSuccessful) return if (text.isBlank()) JSONObject() else JSONObject(text)
-      val error = runCatching { JSONObject(text).optString("error") }.getOrNull()
+      val body = runCatching { JSONObject(text) }.getOrNull()
+      val error = body?.optString("error").orEmpty()
       if (error == "invalid_grant") throw InvalidGrantException(text)
+      if (error.isNotEmpty()) throw OAuthException(error, body?.optString("error_description").orEmpty())
       throw IOException("${request.url.encodedPath} answered ${response.code}: $text")
     }
 
   companion object {
+    /** Token exchange (RFC 8693): an app token for the core's token (`APP_TOKEN`). */
+    private const val TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
+    private const val ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"
+    private const val JWT_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:jwt"
+
     /** Everything any Ismou app may narrow a token down to, and a refresh token to do it. */
     val SIGN_IN_SCOPE = (listOf("openid", "offline_access") + net.ismou.core.TokenScope.ALL).joinToString(" ")
 

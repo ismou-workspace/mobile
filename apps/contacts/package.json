@@ -2,7 +2,7 @@
   "name": "@ismou-workspace/mobile-contacts",
   "version": "0.3.0",
   "private": true,
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
@@ -10,15 +10,29 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo-google-fonts/geist": "catalog:",
     "@ismou-workspace/mobile-account": "workspace:*",
     "@ismou-workspace/mobile-contacts-sync": "workspace:*",
     "@ismou-workspace/mobile-native-core": "workspace:*",
     "@ismou-workspace/mobile-ui": "workspace:*",
     "expo": "catalog:",
     "expo-build-properties": "~58.0.12",
-    "expo-system-ui": "~58.0.7",
+    "expo-constants": "catalog:",
+    "expo-font": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
+    "expo-system-ui": "catalog:",
+    "phosphor-react-native": "catalog:",
     "react": "catalog:",
-    "react-native": "catalog:"
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-keyboard-controller": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",

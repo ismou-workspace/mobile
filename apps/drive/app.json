@@ -9,13 +9,14 @@
     "android": {
       "package": "net.ismou.drive",
       "adaptiveIcon": {
-        "backgroundColor": "#1a5cdf",
+        "backgroundColor": "#8b35d2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "versionCode": 3
     },
     "plugins": [
+      "expo-router",
       [
         "expo-build-properties",
         {

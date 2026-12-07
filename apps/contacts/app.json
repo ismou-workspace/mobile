@@ -9,13 +9,14 @@
     "android": {
       "package": "net.ismou.contacts",
       "adaptiveIcon": {
-        "backgroundColor": "#25873e",
+        "backgroundColor": "#e64e00",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "versionCode": 3
     },
     "plugins": [
+      "expo-router",
       [
         "expo-build-properties",
         {

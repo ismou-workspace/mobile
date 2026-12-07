@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Artemis",
+    "slug": "ismou-artemis",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "net.ismou.artemis",
+      "adaptiveIcon": {
+        "backgroundColor": "#d40ebb",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "softwareKeyboardLayoutMode": "resize",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Artemis listens while you dictate a message."
+        }
+      ],
+      "../../plugins/with-short-native-builds.js"
+    ]
+  }
+}
