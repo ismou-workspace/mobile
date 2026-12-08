@@ -1,6 +1,0 @@
-{
-  "platforms": ["android"],
-  "android": {
-    "modules": ["net.ismou.drive.provider.IsmouDriveModule"]
-  }
-}
