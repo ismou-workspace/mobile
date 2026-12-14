@@ -26,6 +26,11 @@ class IsmouSyncModule : Module() {
         IsmouAccounts.find(context)?.let { SyncStatus.enable(it, authority) }
       }
 
+      /** Turns the sync of `authority` off for the device account: Android stops syncing it on its own. */
+      AsyncFunction("disable") { authority: String ->
+        IsmouAccounts.find(context)?.let { SyncStatus.disable(it, authority) }
+      }
+
       AsyncFunction("getStatus") { authority: String ->
         val status = SyncStatus.of(context, authority)
         val account = IsmouAccounts.find(context)
@@ -34,6 +39,7 @@ class IsmouSyncModule : Module() {
           "lastError" to status.lastError,
           "count" to status.count,
           "syncing" to (account != null && SyncStatus.isActive(account, authority)),
+          "enabled" to (account != null && SyncStatus.isEnabled(account, authority)),
         )
       }
     }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The contacts of the Ismou account, synced by Android's contacts provider. `supportsUploading`:
+  changes made on the device go back to Ismou. `isAlwaysSyncable`: Android may sync them on its own.
+-->
+<sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
+  android:contentAuthority="com.android.contacts"
+  android:accountType="net.ismou.account"
+  android:userVisible="true"
+  android:supportsUploading="true"
+  android:allowParallelSyncs="false"
+  android:isAlwaysSyncable="true" />

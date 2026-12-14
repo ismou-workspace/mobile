@@ -1,0 +1,21 @@
+{
+  "name": "@ismou-workspace/mobile-contacts-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Android contacts sync of the device's Ismou account: the sync adapter that mirrors the core's contacts into the phone's address book, and back.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  },
+  "devDependencies": {
+    "expo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

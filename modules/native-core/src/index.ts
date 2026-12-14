@@ -17,11 +17,14 @@ export type SyncStatus = {
   count: number | null;
   /** A sync is running or about to. */
   syncing: boolean;
+  /** Android syncs it on its own for the device account. */
+  enabled: boolean;
 };
 
 declare class IsmouSyncModule extends NativeModule {
   syncNow(authority: SyncAuthority): Promise<void>;
   enable(authority: SyncAuthority): Promise<void>;
+  disable(authority: SyncAuthority): Promise<void>;
   getStatus(authority: SyncAuthority): Promise<SyncStatus>;
 }
 
@@ -32,5 +35,8 @@ export const syncNow = (authority: SyncAuthority) => native.syncNow(authority);
 
 /** Lets Android sync on its own for the device account (every 15 minutes, and on changes). */
 export const enableSync = (authority: SyncAuthority) => native.enable(authority);
+
+/** Stops Android syncing on its own for the device account; `syncNow` still works. */
+export const disableSync = (authority: SyncAuthority) => native.disable(authority);
 
 export const getSyncStatus = (authority: SyncAuthority) => native.getStatus(authority);

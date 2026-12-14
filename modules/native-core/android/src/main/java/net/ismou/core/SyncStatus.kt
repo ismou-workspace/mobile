@@ -60,6 +60,15 @@ object SyncStatus {
     ContentResolver.addPeriodicSync(account, authority, Bundle.EMPTY, PERIOD_SECONDS)
   }
 
+  /** Stops Android syncing [authority] for [account] on its own; a sync asked for still runs. */
+  fun disable(account: Account, authority: String) {
+    ContentResolver.setSyncAutomatically(account, authority, false)
+    ContentResolver.removePeriodicSync(account, authority, Bundle.EMPTY)
+  }
+
+  /** Whether Android syncs [authority] for [account] on its own. */
+  fun isEnabled(account: Account, authority: String) = ContentResolver.getSyncAutomatically(account, authority)
+
   /** Asks Android to sync now, as a person asking for it. */
   fun requestNow(account: Account, authority: String) {
     ContentResolver.requestSync(

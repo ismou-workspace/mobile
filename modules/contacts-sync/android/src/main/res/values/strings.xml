@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- A contact with no name, nor company, nor phone or email, sent to Ismou (it needs a first name). -->
+  <string name="ismou_contacts_untitled">Untitled</string>
+</resources>

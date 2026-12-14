@@ -15,7 +15,10 @@ enum class TokenScope(
   val audience: String? = null,
 ) {
   /** Artemis's API: the core's token only stands for the account in the exchange. */
-  ARTEMIS("artemis", listOf("account:read"), audience = "artemis");
+  ARTEMIS("artemis", listOf("account:read"), audience = "artemis"),
+
+  /** The contacts of the account, synced with the device's: read and changed through the core. */
+  CONTACTS("contacts", listOf("contacts.contact:read", "contacts.contact:write"));
 
   companion object {
     fun fromAuthTokenType(type: String?): TokenScope? = entries.firstOrNull { it.authTokenType == type }

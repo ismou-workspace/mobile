@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- The sync adapter reads and writes the phone's contacts of the Ismou account. The app asks for them. -->
+  <uses-permission android:name="android.permission.READ_CONTACTS" />
+  <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+
+  <application>
+    <!--
+      Android's contacts sync for the device account. Only the Contacts app declares it: a sync
+      adapter per account type, the one whose app is installed runs it. The authenticator's
+      `ContactsStructureService` (in every Ismou app) has no `SyncAdapter` meta-data: Android
+      ignores it as a sync adapter, and it keeps describing the contacts.
+    -->
+    <service
+      android:name="net.ismou.contacts.ContactsSyncService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.content.SyncAdapter" />
+      </intent-filter>
+      <meta-data
+        android:name="android.content.SyncAdapter"
+        android:resource="@xml/ismou_contacts_sync" />
+    </service>
+  </application>
+</manifest>

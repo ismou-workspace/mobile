@@ -83,6 +83,31 @@ class CoreApi(
       if (text.isBlank()) null else JSONObject(text)
     }
 
+  /**
+   * A public file of the core (a contact's photo) by its address: sent without the token, which
+   * it needs none of, and refused beyond [maxBytes].
+   */
+  suspend fun download(address: String, maxBytes: Int): ByteArray =
+    withContext(Dispatchers.IO) {
+      val request = Request.Builder().url(address.toHttpUrl()).build()
+      http.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) throw CoreException(response.code, "The file answered ${response.code}.")
+        val body = response.body ?: throw CoreException(502, "The file came empty.")
+        if (body.contentLength() > maxBytes) throw CoreException(413, "The file is larger than $maxBytes bytes.")
+        val out = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        body.byteStream().use { input ->
+          while (true) {
+            val read = input.read(chunk)
+            if (read < 0) break
+            out.write(chunk, 0, read)
+            if (out.size() > maxBytes) throw CoreException(413, "The file is larger than $maxBytes bytes.")
+          }
+        }
+        out.toByteArray()
+      }
+    }
+
   fun errorOf(status: Int, body: String): CoreException {
     val message = runCatching { JSONObject(body).optString("message") }.getOrNull()
     return CoreException(status, message?.takeIf { it.isNotBlank() } ?: "The core answered $status.")
