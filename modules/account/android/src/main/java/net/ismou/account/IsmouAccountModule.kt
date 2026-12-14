@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import net.ismou.core.AccountTokens
-import net.ismou.core.AppTokenException
+import net.ismou.core.AppSessionException
 import net.ismou.core.IsmouAccounts
 import net.ismou.core.SignInRequiredException
 import net.ismou.core.SyncStatus
@@ -79,7 +79,7 @@ class IsmouAccountModule : Module() {
           AccountTokens(context, tokenScope).accessToken(account)
         } catch (required: SignInRequiredException) {
           throw CodedException("SIGN_IN_REQUIRED", required.message, required)
-        } catch (unavailable: AppTokenException) {
+        } catch (unavailable: AppSessionException) {
           throw CodedException(unavailable.code, unavailable.reason, unavailable)
         }
       }
@@ -89,7 +89,7 @@ class IsmouAccountModule : Module() {
       }
 
       AsyncFunction("invalidateAccessToken") { token: String ->
-        accounts.invalidateAuthToken(IsmouAccounts.ACCOUNT_TYPE, token)
+        IsmouAccounts.forgetToken(context, token)
       }
     }
 

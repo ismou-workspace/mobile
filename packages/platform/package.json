@@ -1,0 +1,35 @@
+{
+  "name": "@ismou-workspace/mobile-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What makes an Ismou mobile app a client of its platform app: its transport (the app's address, the device account's session as a Bearer token), the gate of the device account, the app session, live updates.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/app-client": "catalog:",
+    "@ismou-workspace/contracts": "catalog:",
+    "@ismou-workspace/mobile-account": "workspace:*",
+    "@ismou-workspace/translations": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "*",
+    "expo": "*",
+    "expo-crypto": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-crypto": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

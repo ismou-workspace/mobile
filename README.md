@@ -1,6 +1,11 @@
 # Ismou mobile
 
-The Android apps of Ismou, sharing one Ismou account on the device. Starting afresh: no app yet, only the shared account (`modules/account`, `modules/native-core`).
+The Android apps of Ismou, sharing one Ismou account on the device.
+
+- `apps/artemis`: Artemis, the assistant (`net.ismou.artemis`)
+- `packages/platform`: what makes an app a client of its platform app (`@ismou-workspace/mobile-platform`)
+- `packages/ui`: the mobile design system (`@ismou-workspace/mobile-ui`)
+- `modules/account`, `modules/native-core`: the device's Ismou account, shared by every app
 
 See `docs/cross-app-sign-in.md` for how the account works across apps, and how to add an app.
 

@@ -28,6 +28,40 @@ object IsmouAccounts {
   /** User data: the address of an app the account calls the API of (`appUrl:<app id>`). */
   fun appUrlKey(appId: String) = "appUrl:$appId"
 
+  /**
+   * User data: the account's session at an app (`appSession:<app id>`), as `<expiry ms> <token>`:
+   * every Ismou app of the device uses the same one.
+   */
+  fun appSessionKey(appId: String) = "appSession:$appId"
+
+  /** The account's session at the app [appId], while it lasts: its token, and its expiry. */
+  fun appSessionOf(context: Context, account: Account, appId: String): Pair<String, Long>? {
+    val stored = AccountManager.get(context).getUserData(account, appSessionKey(appId)) ?: return null
+    val expiresAt = stored.substringBefore(' ').toLongOrNull() ?: return null
+    val token = stored.substringAfter(' ')
+    return if (expiresAt > System.currentTimeMillis() && token.isNotEmpty()) token to expiresAt else null
+  }
+
+  fun keepAppSession(context: Context, account: Account, appId: String, token: String, expiresAt: Long) {
+    AccountManager.get(context).setUserData(account, appSessionKey(appId), "$expiresAt $token")
+  }
+
+  /**
+   * Forgets [token], refused by the app or the core: Android's cache of it, and the app session it
+   * is, if it is one; the next token asked for is minted (or the session opened) afresh.
+   */
+  fun forgetToken(context: Context, token: String) {
+    val accounts = AccountManager.get(context)
+    accounts.invalidateAuthToken(ACCOUNT_TYPE, token)
+    val account = find(context) ?: return
+    for (scope in TokenScope.entries) {
+      val appId = scope.audience ?: continue
+      if (appSessionOf(context, account, appId)?.first == token) {
+        accounts.setUserData(account, appSessionKey(appId), null)
+      }
+    }
+  }
+
   /** The Ismou account of the device, if one is signed in (the first one: one is supported). */
   fun find(context: Context): Account? =
     AccountManager.get(context).getAccountsByType(ACCOUNT_TYPE).firstOrNull()

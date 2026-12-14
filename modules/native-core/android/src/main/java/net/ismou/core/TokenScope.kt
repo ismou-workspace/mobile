@@ -5,32 +5,15 @@ package net.ismou.core
  * from the one refresh token of the device account (OAuth lets a refresh narrow the scope). The
  * name is the `authTokenType` asked of `AccountManager`.
  *
- * A scope with an [audience] is an app's own API rather than the core's: its token is an app
- * token, the core's token of [permissions] exchanged for one the app accepts (`APP_TOKEN`).
+ * A scope with an [audience] is an app's own API rather than the core's: its token is that of
+ * the account's session at the app, opened with a session code the core gives for its token of
+ * [permissions] (`NATIVE_SESSION`). The app's server then calls the core for the account itself.
  */
 enum class TokenScope(
   val authTokenType: String,
   val permissions: List<String>,
   val audience: String? = null,
 ) {
-  DRIVE(
-    "drive",
-    listOf("account:read", "directory:read", "drive.item:read", "drive.item:write", "drive.item:share"),
-  ),
-  CALENDAR(
-    "calendar",
-    listOf(
-      "account:read",
-      "calendar.calendar:read",
-      "calendar.calendar:write",
-      "calendar.event:read",
-      "calendar.event:write",
-      // The birthdays of the contacts, as a calendar.
-      "contacts.contact:read",
-    ),
-  ),
-  CONTACTS("contacts", listOf("account:read", "contacts.contact:read", "contacts.contact:write")),
-
   /** Artemis's API: the core's token only stands for the account in the exchange. */
   ARTEMIS("artemis", listOf("account:read"), audience = "artemis");
 

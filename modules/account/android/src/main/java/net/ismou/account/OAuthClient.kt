@@ -5,11 +5,14 @@ import android.util.Base64
 import net.ismou.core.CoreApi
 import net.ismou.core.IsmouAccounts
 import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.time.Instant
 
 /** The core refused the grant: the refresh token is gone (revoked, expired, replayed). */
 class InvalidGrantException(message: String) : Exception(message)
@@ -32,6 +35,9 @@ data class TokenResponse(
   val refreshToken: String?,
   val idToken: String?,
 )
+
+/** The account's session at an app: its token (`Authorization: Bearer`), and its expiry (ms). */
+data class AppSession(val token: String, val expiresAt: Long)
 
 /** A sign-in started: what the browser opens, and what checks its answer. */
 data class PendingSignIn(val server: String, val authorizationUrl: Uri, val state: String, val verifier: String)
@@ -107,20 +113,32 @@ class OAuthClient(private val server: String) {
     )
 
   /**
-   * An app token for [audience] (an app's id), exchanged for [accessToken], the core's token of
-   * the account (RFC 8693): the app's own API accepts it, never the core.
+   * A session code for the app [audience] (its id), exchanged for [accessToken], the core's token
+   * of the account (RFC 8693, `NATIVE_SESSION`): used once, within a minute, to open a session at
+   * the app ([openAppSession]).
    */
-  fun appToken(accessToken: String, audience: String): TokenResponse =
+  fun sessionCode(accessToken: String, audience: String): String =
     tokens(
       mapOf(
         "grant_type" to TOKEN_EXCHANGE,
         "client_id" to IsmouAccounts.CLIENT_ID,
         "subject_token" to accessToken,
         "subject_token_type" to ACCESS_TOKEN_TYPE,
-        "requested_token_type" to JWT_TOKEN_TYPE,
+        "requested_token_type" to SESSION_CODE_TYPE,
         "audience" to audience,
       ),
-    )
+    ).accessToken
+
+  /**
+   * Opens the account's session at the app at [appUrl] with a session code ([sessionCode]): the
+   * app's server gets tokens of its own for the account from the core, and answers its session.
+   */
+  fun openAppSession(appUrl: String, code: String): AppSession {
+    val body = JSONObject().put("code", code).toString().toRequestBody(JSON)
+    val request = Request.Builder().url("${appUrl.trimEnd('/')}$NATIVE_SESSIONS_PATH").post(body).build()
+    val session = call(request)
+    return AppSession(session.getString("token"), Instant.parse(session.getString("expiresAt")).toEpochMilli())
+  }
 
   /**
    * Where the app [appId] is, from the core's launcher (what the account can open), or `null`
@@ -183,10 +201,15 @@ class OAuthClient(private val server: String) {
     }
 
   companion object {
-    /** Token exchange (RFC 8693): an app token for the core's token (`APP_TOKEN`). */
+    /** Token exchange (RFC 8693): a session code at an app for the core's token (`NATIVE_SESSION`). */
     private const val TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
     private const val ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"
-    private const val JWT_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:jwt"
+    private const val SESSION_CODE_TYPE = "urn:ismou:params:oauth:token-type:native-session-code"
+
+    /** Where an app opens sessions of native clients (`APP_PROTOCOL_PATHS.nativeSessions`). */
+    private const val NATIVE_SESSIONS_PATH = "/api/platform/native-sessions"
+
+    private val JSON = "application/json".toMediaType()
 
     /** Everything any Ismou app may narrow a token down to, and a refresh token to do it. */
     val SIGN_IN_SCOPE = (listOf("openid", "offline_access") + net.ismou.core.TokenScope.ALL).joinToString(" ")

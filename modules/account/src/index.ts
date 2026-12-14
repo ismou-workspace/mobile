@@ -16,7 +16,7 @@ export type IsmouAccount = {
  * What an access token is for: each app asks for its own (`TokenScope.kt`). `artemis` is
  * Artemis's own API: an app token, which the core never accepts.
  */
-export type TokenScope = 'drive' | 'calendar' | 'contacts' | 'artemis';
+export type TokenScope = 'artemis';
 
 /** The apps whose own API the device calls, with app tokens. */
 export type AppScope = Extract<TokenScope, 'artemis'>;
@@ -49,19 +49,21 @@ export const signIn = (server?: string) => native.signIn(server ?? null);
 export const signOut = () => native.signOut();
 
 /**
- * An access token for `scope`, minted by the account's authenticator. Rejects with code
+ * A token for `scope`, from the account's authenticator: an access token of the core's API, or for
+ * an app's own API (`AppScope`) the token of the account's session at the app, which every Ismou
+ * app of the device shares (`Authorization: Bearer`, at `getAppUrl(app)`). Rejects with code
  * `SIGN_IN_REQUIRED` when the account must sign in again, `SIGNED_OUT` when there is none. For an
- * app's API, also `NO_APP` (its Ismou has no such app) or `APP_REFUSED` (the core refused, with
- * its reason: the account never allowed the app, for one).
+ * app's API, also `NO_APP` (its Ismou has no such app) or `CONSENT_REQUIRED` (the account never
+ * allowed the app: `signIn()` again shows it on the consent screen).
  */
 export const getAccessToken = (scope: TokenScope) => native.getAccessToken(scope);
 
-/** A token the core refused: the next `getAccessToken` mints another. */
+/** A token refused (a `401` of the core, or of the app): the next `getAccessToken` gets another. */
 export const invalidateAccessToken = (token: string) => native.invalidateAccessToken(token);
 
 /**
- * Where the app is (its URL, as the core's launcher gives it), known once a token of its scope
- * was minted; `null` before.
+ * Where the app is (its URL, as the core's launcher gives it), known once a session of its scope
+ * was opened; `null` before.
  */
 export const getAppUrl = (app: AppScope) => native.getAppUrl(app);
 

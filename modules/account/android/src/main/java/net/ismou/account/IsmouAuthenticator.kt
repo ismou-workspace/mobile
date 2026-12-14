@@ -66,9 +66,14 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
     } catch (missing: NoSuchAppException) {
       error(AccountManager.ERROR_CODE_BAD_ARGUMENTS, "${AccountTokens.NO_APP}: ${missing.message}")
     } catch (refused: OAuthException) {
-      // The core won't give this app's token: the account never allowed the app, for one.
-      Log.w(TAG, "No ${scope.authTokenType} token for ${account.name}: ${refused.error}")
-      error(AccountManager.ERROR_CODE_BAD_REQUEST, "${AccountTokens.REFUSED}: ${refused.message}")
+      // The account never allowed the app (it joined the client's apps since its sign-in): signing
+      // in again shows it on the consent screen.
+      Log.w(TAG, "No ${scope.authTokenType} session for ${account.name}: ${refused.error}")
+      if (refused.error == "consent_required") {
+        error(AccountManager.ERROR_CODE_BAD_REQUEST, "${AccountTokens.CONSENT_REQUIRED}: ${refused.message}")
+      } else {
+        error(AccountManager.ERROR_CODE_NETWORK_ERROR, refused.message ?: refused.error)
+      }
     } catch (failure: Exception) {
       Log.w(TAG, "No token for ${account.name}", failure)
       error(AccountManager.ERROR_CODE_NETWORK_ERROR, failure.message ?: "Network error")
@@ -121,8 +126,9 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
  * its own: Android keeps each caller's token until its expiry, and forgets it when the caller
  * invalidates it (a token the core refused must not come back).
  *
- * For an app's API (a scope with an audience), the core's token is exchanged for an app token,
- * and the app's address, from the core's launcher, is kept in the account's user data.
+ * For an app's API (a scope with an audience), the token is the account's session at the app,
+ * kept in the account's user data with the app's address (from the core's launcher) while it
+ * lasts; a new one is opened with a session code the core gives for its own token.
  */
 internal object Tokens {
   class Token(val value: String, val expiresAt: Long)
@@ -130,6 +136,9 @@ internal object Tokens {
   @Synchronized
   fun accessToken(context: Context, account: Account, scope: TokenScope): Token {
     val accounts = AccountManager.get(context)
+    scope.audience
+      ?.let { IsmouAccounts.appSessionOf(context, account, it) }
+      ?.let { (token, expiresAt) -> return Token(token, expiresAt) }
     val refreshToken = accounts.getPassword(account) ?: throw InvalidGrantException("No refresh token.")
     val client = OAuthClient(IsmouAccounts.serverOf(context, account))
     val response = client.refresh(refreshToken, scope.permissions)
@@ -137,7 +146,9 @@ internal object Tokens {
     val audience = scope.audience ?: return tokenOf(response)
     val appUrl = client.appUrl(response.accessToken, audience) ?: throw NoSuchAppException(audience)
     accounts.setUserData(account, IsmouAccounts.appUrlKey(audience), appUrl)
-    return tokenOf(client.appToken(response.accessToken, audience))
+    val session = client.openAppSession(appUrl, client.sessionCode(response.accessToken, audience))
+    IsmouAccounts.keepAppSession(context, account, audience, session.token, session.expiresAt)
+    return Token(session.token, session.expiresAt)
   }
 
   private fun tokenOf(response: TokenResponse) =
