@@ -5,27 +5,15 @@ import type { ArtemisMessages } from './en';
 const plural = (count: number, one: string, many: string) => (count <= 1 ? one : many);
 
 export const fr: Translation<ArtemisMessages> = {
-  gate: {
-    welcome: 'Votre assistant, avec votre compte Ismou.',
-    signIn: 'Se connecter à Ismou',
-    signInHint: 'Vous connecter ici connecte toutes les applications Ismou de ce téléphone.',
-    signInAgain: 'Se reconnecter',
-    signInRequired: (name: string) =>
-      `${name}, votre session a pris fin : reconnectez-vous pour continuer.`,
-    consentTitle: 'Autoriser Artemis',
-    consentDescription: 'Artemis a besoin de votre accord pour utiliser votre compte Ismou.',
-    allow: 'Autoriser Artemis',
-    noAppTitle: 'Cet Ismou n’a pas Artemis',
-    noAppDescription: (server: string) =>
-      `${server} ne propose pas Artemis. Demandez à son administrateur.`,
-    unreachableTitle: 'Artemis est injoignable',
-    unreachableDescription: 'Vérifiez votre connexion, puis réessayez.',
-    signInFailed: 'La connexion a échoué',
+  account: {
+    manage: 'Compte Ismou',
+    manageDescription: 'Se déconnecter ou se reconnecter, avec l’app Ismou.',
+    openFailed: 'L’app Ismou n’a pas pu s’ouvrir',
   },
-  signOut: {
-    action: 'Se déconnecter',
-    title: 'Se déconnecter d’Ismou ?',
-    description: 'Toutes les applications Ismou de ce téléphone sont déconnectées avec Artemis.',
+  error: {
+    title: 'Un problème est survenu',
+    description: 'Artemis a rencontré un problème. Réessayez.',
+    retry: 'Réessayer',
   },
   layout: {
     appName: 'Artemis',

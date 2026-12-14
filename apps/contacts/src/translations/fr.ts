@@ -4,11 +4,6 @@ import type { en } from './en';
 export const fr: typeof en = {
   contacts: {
     title: 'Contacts',
-    welcome: 'Gardez vos contacts avec vous',
-    signInHint:
-      'Connectez-vous avec votre compte Ismou. Vos contacts apparaissent alors dans les contacts du téléphone, et les modifications faites là-bas retournent dans Ismou.',
-    signIn: 'Se connecter',
-    signInAgain: 'Se reconnecter',
     account: (name: string) => `Connecté en tant que ${name}`,
     syncTitle: 'Synchroniser avec Ismou',
     syncDescription:
@@ -18,9 +13,19 @@ export const fr: typeof en = {
     neverSynced: 'Pas encore synchronisé',
     lastSync: (when: string) => `Dernière synchronisation : ${when}`,
     count: (count: number) => (count === 1 ? '1 contact' : `${count} contacts`),
-    failed: (reason: string) => `La dernière synchronisation a échoué : ${reason}`,
+    failedTitle: 'La dernière synchronisation a échoué',
+    failed: (reason: string) => reason,
+    manageAccount: 'Ouvrir Ismou',
+    permissionTitle: 'Contacts a besoin d’accéder aux contacts du téléphone',
     permissionDenied:
       'Autorisez Contacts à lire et modifier les contacts du téléphone pour les synchroniser.',
+    openSettings: 'Ouvrir les réglages',
     actionFailed: 'Ismou n’a pas pu le faire. Réessayez.',
+    loadFailed: 'L’état de la synchronisation est illisible.',
+  },
+  error: {
+    title: 'Un problème est survenu',
+    description: 'Contacts a rencontré un problème. Réessayez.',
+    retry: 'Réessayer',
   },
 };

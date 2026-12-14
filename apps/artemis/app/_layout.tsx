@@ -1,5 +1,7 @@
 import { NativePlatformProvider } from '@ismou-workspace/mobile-platform';
 import {
+  AppErrorBoundary,
+  AppIcon,
   ImageViewerHost,
   renderTopBar,
   ThemeProvider,
@@ -16,14 +18,21 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { renderGate } from '@/gate';
+import { useMessages } from '@/translations';
 
 void SplashScreen.preventAutoHideAsync();
 
 /** Artemis's screens, once its session is open. */
 function Screens() {
   const colors = useColors();
+  const t = useMessages();
   return (
-    <>
+    <AppErrorBoundary
+      mark={<AppIcon brand="artemis" size={96} label="Artemis" />}
+      title={t.error.title}
+      description={t.error.description}
+      retryLabel={t.error.retry}
+    >
       <Stack
         screenOptions={{
           ...topBarOptions(colors),
@@ -36,7 +45,7 @@ function Screens() {
       </Stack>
       {/* Pictures full screen: above every screen, never inside a message's gestures. */}
       <ImageViewerHost />
-    </>
+    </AppErrorBoundary>
   );
 }
 

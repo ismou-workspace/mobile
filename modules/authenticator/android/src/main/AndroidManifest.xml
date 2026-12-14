@@ -1,0 +1,62 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <queries>
+    <intent>
+      <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+  </queries>
+  <application>
+    <!--
+      The authenticator of the Ismou account. Only the Ismou app carries it, so Android always
+      finds the same one: the other Ismou apps (same signing key) reach the account through it.
+    -->
+    <service
+      android:name="net.ismou.authenticator.IsmouAuthenticatorService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.accounts.AccountAuthenticator" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accounts.AccountAuthenticator"
+        android:resource="@xml/ismou_authenticator" />
+    </service>
+    <!--
+      What an Ismou contact holds, for contacts apps (Samsung Contacts...): they look for it in the
+      app of the authenticator. Exported, so they find it; it answers nothing. Android's sync
+      ignores it: no sync adapter is declared here.
+    -->
+    <service
+      android:name="net.ismou.authenticator.ContactsStructureService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.content.SyncAdapter" />
+      </intent-filter>
+      <meta-data
+        android:name="android.provider.CONTACTS_STRUCTURE"
+        android:resource="@xml/ismou_contacts" />
+    </service>
+    <!--
+      A task of its own: the browser's answer comes back to it (through `RedirectActivity`) and
+      closes the tab above it. Started by this app only.
+    -->
+    <activity
+      android:name="net.ismou.authenticator.SignInActivity"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:taskAffinity="net.ismou.authenticator.signin"
+      android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    <!-- Where the browser comes back: this app's own address (`<applicationId>:/oauth`). -->
+    <activity
+      android:name="net.ismou.authenticator.RedirectActivity"
+      android:exported="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="${applicationId}" android:path="/oauth" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

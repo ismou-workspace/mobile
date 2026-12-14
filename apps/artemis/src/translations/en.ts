@@ -8,25 +8,15 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
  * design system's) come from `@ismou-workspace/translations`.
  */
 export const en = {
-  gate: {
-    welcome: 'Your assistant, with your Ismou account.',
-    signIn: 'Sign in to Ismou',
-    signInHint: 'Signing in here signs in every Ismou app on this phone.',
-    signInAgain: 'Sign in again',
-    signInRequired: (name: string) => `${name}, your session ended: sign in again to go on.`,
-    consentTitle: 'Allow Artemis',
-    consentDescription: 'Artemis needs your permission to use your Ismou account.',
-    allow: 'Allow Artemis',
-    noAppTitle: 'This Ismou has no Artemis',
-    noAppDescription: (server: string) => `${server} doesn’t offer Artemis. Ask its administrator.`,
-    unreachableTitle: 'Artemis can’t be reached',
-    unreachableDescription: 'Check your connection, then try again.',
-    signInFailed: 'You couldn’t be signed in',
+  account: {
+    manage: 'Ismou account',
+    manageDescription: 'Sign out or sign in again, with the Ismou app.',
+    openFailed: 'The Ismou app couldn’t be opened',
   },
-  signOut: {
-    action: 'Sign out',
-    title: 'Sign out of Ismou?',
-    description: 'Every Ismou app on this phone is signed out with Artemis.',
+  error: {
+    title: 'Something went wrong',
+    description: 'Artemis ran into a problem. Try again.',
+    retry: 'Try again',
   },
   layout: {
     appName: 'Artemis',

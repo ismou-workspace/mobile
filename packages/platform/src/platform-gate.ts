@@ -1,56 +1,56 @@
-import { type IsmouAccount, signIn } from '@ismou-workspace/mobile-account';
+import { codeOf, type IsmouAccount, openIsmou } from '@ismou-workspace/mobile-account';
 
 /**
  * Where the device account stands with the app, until its session is open: what the app shows
- * meanwhile (`renderGate`).
+ * meanwhile (`renderGate`). Signing in is never the app's own business: every step that needs the
+ * person opens the Ismou app (`openIsmou`), which signs the account in and comes back.
  */
 export type PlatformGate =
   /** The device account is read, or the app's session opened. */
   | { status: 'loading' }
-  /** No Ismou account on the device: signing in signs every Ismou app in. */
-  | { status: 'signed-out'; signIn: () => Promise<void> }
+  /** The Ismou app, which signs the account in, isn't on the phone. */
+  | { status: 'ismou-missing' }
+  /** No Ismou account on the device: signing in, in the Ismou app, signs every Ismou app in. */
+  | { status: 'signed-out'; openIsmou: () => Promise<void> }
   /** The account must sign in again (its access ended). */
-  | { status: 'sign-in-required'; account: IsmouAccount; signIn: () => Promise<void> }
+  | { status: 'sign-in-required'; account: IsmouAccount; openIsmou: () => Promise<void> }
   /** The account never allowed the app: signing in again shows it on the consent screen. */
-  | { status: 'consent-required'; account: IsmouAccount; allow: () => Promise<void> }
+  | { status: 'consent-required'; account: IsmouAccount; openIsmou: () => Promise<void> }
   /** The account's Ismou has no such app. */
   | { status: 'no-app'; account: IsmouAccount }
   /** The app couldn't be reached. */
   | { status: 'unreachable'; account: IsmouAccount; retry: () => void };
 
-/** The code an error of the account module carries (`CONSENT_REQUIRED`, `NO_APP`…). */
-export const codeOf = (error: unknown) =>
-  typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined;
+export { codeOf };
 
-/** Signs in, a person backing out (`CANCELLED`) included: nothing to tell them. */
-export async function signInQuietly(): Promise<void> {
+/**
+ * Opens the Ismou app. A phone without it (`NOT_INSTALLED`) is the gate's own state
+ * (`ismou-missing`), shown once the app looks again: nothing to tell here.
+ */
+export async function openIsmouQuietly(): Promise<void> {
   try {
-    await signIn();
+    await openIsmou();
   } catch (error) {
-    if (codeOf(error) !== 'CANCELLED') throw error;
+    if (codeOf(error) !== 'NOT_INSTALLED') throw error;
   }
 }
 
 /**
  * What the app shows when the account's session at the app couldn't open, by the account
- * module's error code. Signing in again, or allowing the app, opens it again.
+ * module's error code. Signing in again, or allowing the app, happens in the Ismou app.
  */
 export function gateOfFailure(
   code: string | undefined,
   account: IsmouAccount,
   retry: () => void,
 ): PlatformGate {
-  const again = async () => {
-    await signInQuietly();
-    retry();
-  };
   switch (code) {
     case 'SIGNED_OUT':
-      return { status: 'signed-out', signIn: signInQuietly };
+      return { status: 'signed-out', openIsmou: openIsmouQuietly };
     case 'SIGN_IN_REQUIRED':
-      return { status: 'sign-in-required', account, signIn: again };
+      return { status: 'sign-in-required', account, openIsmou: openIsmouQuietly };
     case 'CONSENT_REQUIRED':
-      return { status: 'consent-required', account, allow: again };
+      return { status: 'consent-required', account, openIsmou: openIsmouQuietly };
     case 'NO_APP':
       return { status: 'no-app', account };
     default:

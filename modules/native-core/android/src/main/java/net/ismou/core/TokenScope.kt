@@ -17,6 +17,9 @@ enum class TokenScope(
   /** Artemis's API: the core's token only stands for the account in the exchange. */
   ARTEMIS("artemis", listOf("account:read"), audience = "artemis"),
 
+  /** Who the account is, and whether its sign-in still holds: what the Ismou app itself asks. */
+  ACCOUNT("account", listOf("account:read")),
+
   /** The contacts of the account, synced with the device's: read and changed through the core. */
   CONTACTS("contacts", listOf("contacts.contact:read", "contacts.contact:write"));
 

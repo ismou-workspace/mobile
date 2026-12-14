@@ -2,7 +2,7 @@
   "name": "@ismou-workspace/mobile-account",
   "version": "0.1.0",
   "private": true,
-  "description": "The Ismou account of the device, shared by the Ismou apps: sign-in, tokens, the Android account authenticator.",
+  "description": "The Ismou account of the device, as every Ismou app but the Ismou app sees it: who it is, tokens for the app's scope, and the way to the Ismou app that signs it in.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {

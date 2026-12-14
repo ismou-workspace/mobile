@@ -14,9 +14,10 @@ export type IsmouAccount = {
 
 /**
  * What an access token is for: each app asks for its own (`TokenScope.kt`). `artemis` is
- * Artemis's own API: an app token, which the core never accepts.
+ * Artemis's own API: an app token, which the core never accepts. `contacts` and `account` are
+ * tokens of the core's API.
  */
-export type TokenScope = 'artemis';
+export type TokenScope = 'artemis' | 'contacts' | 'account';
 
 /** The apps whose own API the device calls, with app tokens. */
 export type AppScope = Extract<TokenScope, 'artemis'>;
@@ -27,8 +28,8 @@ type Events = {
 
 declare class IsmouAccountModule extends NativeModule<Events> {
   getAccount(): Promise<IsmouAccount | null>;
-  signIn(server: string | null): Promise<IsmouAccount | null>;
-  signOut(): Promise<void>;
+  isIsmouInstalled(): Promise<boolean>;
+  openIsmou(): Promise<void>;
   getAccessToken(scope: TokenScope): Promise<string>;
   invalidateAccessToken(token: string): Promise<void>;
   getAppUrl(app: AppScope): Promise<string | null>;
@@ -36,25 +37,25 @@ declare class IsmouAccountModule extends NativeModule<Events> {
 
 const native = requireNativeModule<IsmouAccountModule>('IsmouAccount');
 
-/** The device account, or `null` when no Ismou app is signed in. */
+/** The device account, or `null` when the Ismou app has not signed in. */
 export const getAccount = () => native.getAccount();
 
-/**
- * Signs the device in, for every Ismou app at once. Without `server`, Android's sign-in screen
- * asks for it. Rejects with code `CANCELLED` when the person backs out.
- */
-export const signIn = (server?: string) => native.signIn(server ?? null);
+/** Whether the Ismou app, which signs the account in, is installed on the phone. */
+export const isIsmouInstalled = () => native.isIsmouInstalled();
 
-/** Signs the device out of every Ismou app, and revokes its access. */
-export const signOut = () => native.signOut();
+/**
+ * Opens the Ismou app, to sign in (or in again): it brings the person back to this app once
+ * done. Rejects with code `NOT_INSTALLED` when the Ismou app is not on the phone.
+ */
+export const openIsmou = () => native.openIsmou();
 
 /**
  * A token for `scope`, from the account's authenticator: an access token of the core's API, or for
  * an app's own API (`AppScope`) the token of the account's session at the app, which every Ismou
  * app of the device shares (`Authorization: Bearer`, at `getAppUrl(app)`). Rejects with code
- * `SIGN_IN_REQUIRED` when the account must sign in again, `SIGNED_OUT` when there is none. For an
- * app's API, also `NO_APP` (its Ismou has no such app) or `CONSENT_REQUIRED` (the account never
- * allowed the app: `signIn()` again shows it on the consent screen).
+ * `SIGN_IN_REQUIRED` when the account must sign in again, `SIGNED_OUT` when there is none. Also
+ * `NO_APP` (its Ismou has no such app) or `CONSENT_REQUIRED` (the account never allowed the app
+ * or the scope: signing in again in the Ismou app shows it on the consent screen).
  */
 export const getAccessToken = (scope: TokenScope) => native.getAccessToken(scope);
 
@@ -66,6 +67,10 @@ export const invalidateAccessToken = (token: string) => native.invalidateAccessT
  * was opened; `null` before.
  */
 export const getAppUrl = (app: AppScope) => native.getAppUrl(app);
+
+/** The code an error of the account module carries (`CONSENT_REQUIRED`, `NO_APP`…). */
+export const codeOf = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined;
 
 /** Follows the device account; `undefined` while it is read. */
 export function useIsmouAccount(): IsmouAccount | null | undefined {

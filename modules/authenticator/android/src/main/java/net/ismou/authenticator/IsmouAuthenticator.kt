@@ -1,4 +1,4 @@
-package net.ismou.account
+package net.ismou.authenticator
 
 import android.accounts.AbstractAccountAuthenticator
 import android.accounts.Account
@@ -69,7 +69,7 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
       // The account never allowed the app (it joined the client's apps since its sign-in): signing
       // in again shows it on the consent screen.
       Log.w(TAG, "No ${scope.authTokenType} session for ${account.name}: ${refused.error}")
-      if (refused.error == "consent_required") {
+      if (refused.error == "consent_required" || refused.error == "invalid_scope") {
         error(AccountManager.ERROR_CODE_BAD_REQUEST, "${AccountTokens.CONSENT_REQUIRED}: ${refused.message}")
       } else {
         error(AccountManager.ERROR_CODE_NETWORK_ERROR, refused.message ?: refused.error)

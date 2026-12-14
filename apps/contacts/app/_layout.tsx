@@ -1,4 +1,7 @@
+import { NativeAccountProvider } from '@ismou-workspace/mobile-platform';
 import {
+  AppErrorBoundary,
+  AppIcon,
   renderTopBar,
   ThemeProvider,
   topBarOptions,
@@ -14,6 +17,7 @@ import { setBackgroundColorAsync } from 'expo-system-ui';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { renderGate } from '../src/gate';
 import { useMessages } from '../src/translations';
 
 void SplashScreen.preventAutoHideAsync();
@@ -26,15 +30,22 @@ function Screens() {
   const colors = useColors();
   const t = useMessages();
   return (
-    <Stack
-      screenOptions={{
-        ...topBarOptions(colors),
-        header: renderTopBar,
-        contentStyle: { backgroundColor: colors.background },
-      }}
+    <AppErrorBoundary
+      mark={<AppIcon brand="contacts" size={96} label="Contacts" />}
+      title={t.error.title}
+      description={t.error.description}
+      retryLabel={t.error.retry}
     >
-      <Stack.Screen name="index" options={{ title: t.contacts.title }} />
-    </Stack>
+      <Stack
+        screenOptions={{
+          ...topBarOptions(colors),
+          header: renderTopBar,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: t.contacts.title }} />
+      </Stack>
+    </AppErrorBoundary>
   );
 }
 
@@ -58,7 +69,9 @@ export default function RootLayout() {
         <ThemeProvider primary="orange">
           <StatusBar style="dark" />
           <LocaleProvider locale={deviceLocale}>
-            <Screens />
+            <NativeAccountProvider scope="contacts" renderGate={renderGate}>
+              <Screens />
+            </NativeAccountProvider>
           </LocaleProvider>
         </ThemeProvider>
       </SafeAreaProvider>

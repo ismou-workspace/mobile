@@ -27,8 +27,9 @@ import { randomUUID } from 'expo-crypto';
 import type * as React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
 import { createNativeTransport, type NativeTransport } from './native-transport';
-import { codeOf, gateOfFailure, type PlatformGate, signInQuietly } from './platform-gate';
+import { codeOf, gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
 
 // `crypto.randomUUID`, which the clients use for new ids, isn't in React Native's runtime.
 if (typeof globalThis.crypto?.randomUUID !== 'function') {
@@ -133,6 +134,9 @@ function AccountGate({
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const opening = useAppOpening(app, account, attempt);
+  const ismouInstalled = useIsmouInstalled(account === null);
+  // Back from the Ismou app, where the person may have signed in again or allowed the app.
+  useRetryOnReturn(opening.status === 'failed', retry);
 
   // Another account, or none: nothing of the last one stays.
   useEffect(() => {
@@ -140,7 +144,14 @@ function AccountGate({
   }, [account?.accountId, queryClient]);
 
   if (account === undefined) return renderGate({ status: 'loading' });
-  if (account === null) return renderGate({ status: 'signed-out', signIn: signInQuietly });
+  if (account === null) {
+    if (ismouInstalled === undefined) return renderGate({ status: 'loading' });
+    return renderGate(
+      ismouInstalled
+        ? { status: 'signed-out', openIsmou: openIsmouQuietly }
+        : { status: 'ismou-missing' },
+    );
+  }
   if (opening.status === 'opening') return renderGate({ status: 'loading' });
   if (opening.status === 'failed') return renderGate(gateOfFailure(opening.code, account, retry));
   return (

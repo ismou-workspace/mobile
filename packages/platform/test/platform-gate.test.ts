@@ -1,10 +1,14 @@
 import type { IsmouAccount } from '@ismou-workspace/mobile-account';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const signIn = vi.hoisted(() => vi.fn());
-vi.mock('@ismou-workspace/mobile-account', () => ({ signIn }));
+const openIsmou = vi.hoisted(() => vi.fn());
+vi.mock('@ismou-workspace/mobile-account', () => ({
+  openIsmou,
+  codeOf: (error: unknown) =>
+    typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined,
+}));
 
-const { gateOfFailure } = await import('../src/platform-gate');
+const { gateOfFailure, openIsmouQuietly } = await import('../src/platform-gate');
 
 const account: IsmouAccount = {
   name: 'ada@example.com',
@@ -14,51 +18,29 @@ const account: IsmouAccount = {
 };
 
 beforeEach(() => {
-  signIn.mockReset().mockResolvedValue(account);
+  openIsmou.mockReset().mockResolvedValue(undefined);
 });
 
 describe('the gate, when the app’s session couldn’t open', () => {
-  it('asks to sign in when the device has no account any more', () => {
-    expect(gateOfFailure('SIGNED_OUT', account, vi.fn()).status).toBe('signed-out');
+  it('sends to the Ismou app when the device has no account any more', async () => {
+    const gate = gateOfFailure('SIGNED_OUT', account, vi.fn());
+    if (gate.status !== 'signed-out') throw new Error(gate.status);
+    await gate.openIsmou();
+    expect(openIsmou).toHaveBeenCalledOnce();
   });
 
-  it('asks to sign in again, then opens the session again', async () => {
-    const retry = vi.fn();
-    const gate = gateOfFailure('SIGN_IN_REQUIRED', account, retry);
-    if (gate.status !== 'sign-in-required') throw new Error(gate.status);
-
-    await gate.signIn();
-
-    expect(signIn).toHaveBeenCalledOnce();
-    expect(retry).toHaveBeenCalledOnce();
-  });
-
-  it('asks to allow the app, then opens the session again', async () => {
-    const retry = vi.fn();
-    const gate = gateOfFailure('CONSENT_REQUIRED', account, retry);
-    if (gate.status !== 'consent-required') throw new Error(gate.status);
-
-    await gate.allow();
-
-    expect(retry).toHaveBeenCalledOnce();
-  });
-
-  it('says nothing to a person who backs out of signing in, and opens again', async () => {
-    signIn.mockRejectedValue(Object.assign(new Error('Cancelled'), { code: 'CANCELLED' }));
-    const retry = vi.fn();
-    const gate = gateOfFailure('CONSENT_REQUIRED', account, retry);
-    if (gate.status !== 'consent-required') throw new Error(gate.status);
-
-    await expect(gate.allow()).resolves.toBeUndefined();
-    expect(retry).toHaveBeenCalledOnce();
-  });
-
-  it('lets another failure of signing in through', async () => {
-    signIn.mockRejectedValue(Object.assign(new Error('Failed'), { code: 'SIGN_IN_FAILED' }));
+  it('sends to the Ismou app to sign in again', async () => {
     const gate = gateOfFailure('SIGN_IN_REQUIRED', account, vi.fn());
     if (gate.status !== 'sign-in-required') throw new Error(gate.status);
+    await gate.openIsmou();
+    expect(openIsmou).toHaveBeenCalledOnce();
+  });
 
-    await expect(gate.signIn()).rejects.toThrow('Failed');
+  it('sends to the Ismou app to allow the app', async () => {
+    const gate = gateOfFailure('CONSENT_REQUIRED', account, vi.fn());
+    if (gate.status !== 'consent-required') throw new Error(gate.status);
+    await gate.openIsmou();
+    expect(openIsmou).toHaveBeenCalledOnce();
   });
 
   it('says the account’s Ismou has no such app', () => {
@@ -72,5 +54,17 @@ describe('the gate, when the app’s session couldn’t open', () => {
       account,
       retry,
     });
+  });
+});
+
+describe('opening the Ismou app', () => {
+  it('says nothing when the Ismou app isn’t installed: the gate shows it already', async () => {
+    openIsmou.mockRejectedValue(Object.assign(new Error('No app'), { code: 'NOT_INSTALLED' }));
+    await expect(openIsmouQuietly()).resolves.toBeUndefined();
+  });
+
+  it('lets another failure through', async () => {
+    openIsmou.mockRejectedValue(Object.assign(new Error('Boom'), { code: 'NO_ACTIVITY' }));
+    await expect(openIsmouQuietly()).rejects.toThrow('Boom');
   });
 });

@@ -1,18 +1,14 @@
-package net.ismou.account
+package net.ismou.authenticator
 
 import android.accounts.Account
 import android.accounts.AccountAuthenticatorResponse
 import android.accounts.AccountManager
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.text.InputType
 import android.util.Log
-import android.widget.EditText
-import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import net.ismou.core.IsmouAccounts
 import net.ismou.core.SyncStatus
@@ -23,11 +19,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Signs the device in to an Ismou: asks for its address if no one gave it, opens the core's
- * sign-in page in a custom tab, and turns the code it sends back into the device account.
- *
- * It runs in the app whose authenticator Android chose, whichever Ismou app asked; the browser
- * comes back to that app's own address ([RedirectActivity]).
+ * Signs the device in to an Ismou: opens the core's sign-in page in a custom tab, and turns the
+ * code it sends back into the device account. The Ismou app runs it; the browser comes back to
+ * that app's own address ([RedirectActivity]).
  */
 class SignInActivity : Activity() {
   private val scope = MainScope()
@@ -35,6 +29,9 @@ class SignInActivity : Activity() {
   private var pending: PendingSignIn? = null
   private var browserOpened = false
   private var result: Bundle? = null
+
+  /** Why signing in failed, for the app that asked. */
+  private var failure: String? = null
 
   private val redirectUri get() = "$packageName:/oauth"
 
@@ -48,7 +45,7 @@ class SignInActivity : Activity() {
       return
     }
     val server = intent.getStringExtra(EXTRA_SERVER)
-    if (server.isNullOrBlank()) askForServer() else begin(server)
+    if (server.isNullOrBlank()) fail(IllegalArgumentException("No address of an Ismou.")) else begin(server)
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -72,6 +69,7 @@ class SignInActivity : Activity() {
     val response = response
     if (response != null) {
       result?.let(response::onResult)
+        ?: failure?.let { response.onError(AccountManager.ERROR_CODE_BAD_REQUEST, it) }
         ?: response.onError(AccountManager.ERROR_CODE_CANCELED, "Signing in was cancelled.")
       this.response = null
     }
@@ -85,21 +83,6 @@ class SignInActivity : Activity() {
   }
 
   private var completing = false
-
-  private fun askForServer() {
-    val field =
-      EditText(this).apply {
-        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-        hint = "https://ismou.example.org"
-      }
-    AlertDialog.Builder(this)
-      .setTitle(R.string.ismou_server_title)
-      .setView(field)
-      .setPositiveButton(R.string.ismou_server_continue) { _, _ -> begin(normalized(field.text.toString())) }
-      .setNegativeButton(android.R.string.cancel) { _, _ -> cancel() }
-      .setOnCancelListener { cancel() }
-      .show()
-  }
 
   private fun begin(server: String) {
     scope.launch {
@@ -169,8 +152,9 @@ class SignInActivity : Activity() {
 
   private fun fail(error: Exception) {
     Log.w(TAG, "Sign-in failed", error)
-    Toast.makeText(this, R.string.ismou_sign_in_failed, Toast.LENGTH_LONG).show()
-    cancel()
+    failure = error.message ?: getString(R.string.ismou_sign_in_failed)
+    result = null
+    finish()
   }
 
   private fun cancel() {
@@ -193,11 +177,6 @@ class SignInActivity : Activity() {
         putExtra(EXTRA_SERVER, server ?: account?.let { IsmouAccounts.serverOf(context, it) })
       }
 
-    /** `ismou.example.org` → `https://ismou.example.org`. */
-    fun normalized(address: String): String {
-      val trimmed = address.trim().trimEnd('/')
-      return if (trimmed.contains("://")) trimmed else "https://$trimmed"
-    }
 
     private fun Bundle.putPendingSignIn(pending: PendingSignIn) {
       putString(STATE_SERVER, pending.server)

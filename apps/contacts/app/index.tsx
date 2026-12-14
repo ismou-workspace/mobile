@@ -1,4 +1,4 @@
-import { signIn, useIsmouAccount } from '@ismou-workspace/mobile-account';
+import { openIsmou } from '@ismou-workspace/mobile-account';
 import {
   disableSync,
   enableSync,
@@ -7,8 +7,10 @@ import {
   type SyncStatus,
   syncNow,
 } from '@ismou-workspace/mobile-native-core';
+import { useAccount } from '@ismou-workspace/mobile-platform';
 import {
-  BrandMark,
+  AccountAvatar,
+  Banner,
   Button,
   ListRow,
   notify,
@@ -19,8 +21,15 @@ import {
 } from '@ismou-workspace/mobile-ui';
 import { AddressBookIcon, ArrowsClockwiseIcon } from 'phosphor-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, PermissionsAndroid, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  AppState,
+  Linking,
+  PermissionsAndroid,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useMessages } from '../src/translations';
 
 /** Android's contacts: the authority its sync adapter answers for. */
@@ -32,7 +41,13 @@ const CONTACT_PERMISSIONS = [
   PermissionsAndroid.PERMISSIONS.WRITE_CONTACTS,
 ];
 
-/** Asks for the contacts permissions, once; true when they are granted. */
+/** Whether the contacts permissions are granted, without asking. */
+async function hasContactPermissions(): Promise<boolean> {
+  const held = await Promise.all(CONTACT_PERMISSIONS.map((p) => PermissionsAndroid.check(p)));
+  return held.every(Boolean);
+}
+
+/** Asks for the contacts permissions; true when they are granted. */
 async function ensureContactPermissions(): Promise<boolean> {
   const granted = await PermissionsAndroid.requestMultiple(CONTACT_PERMISSIONS);
   return CONTACT_PERMISSIONS.every(
@@ -40,20 +55,34 @@ async function ensureContactPermissions(): Promise<boolean> {
   );
 }
 
+/** The one screen: the account, the sync and how it went, with what to do when it didn't. */
 export default function ContactsScreen() {
   const colors = useColors();
   const t = useMessages();
-  const account = useIsmouAccount();
+  const account = useAccount();
   const [status, setStatus] = useState<SyncStatus | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [allowed, setAllowed] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
-    setStatus(await getSyncStatus(AUTHORITY));
+    try {
+      setStatus(await getSyncStatus(AUTHORITY));
+      setAllowed(await hasContactPermissions());
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
+    }
   }, []);
 
   useEffect(() => {
-    if (account) void refresh();
-  }, [account, refresh]);
+    void refresh();
+    // Back from the settings or from the Ismou app: what was changed there shows.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    return () => subscription.remove();
+  }, [refresh]);
 
   // Follows a sync while it runs.
   const syncing = status?.syncing ?? false;
@@ -63,85 +92,97 @@ export default function ContactsScreen() {
     return () => clearInterval(timer);
   }, [syncing, refresh]);
 
-  /** Runs an action, one at a time; a failure is said, a cancelled sign-in is not. */
+  /** Runs an action, one at a time; a failure is said. */
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     try {
       await action();
-    } catch (error) {
-      if ((error as { code?: string }).code !== 'CANCELLED') notify(t.contacts.actionFailed);
+    } catch {
+      notify(t.contacts.actionFailed);
     } finally {
       setBusy(false);
-      await refresh().catch(() => undefined);
+      await refresh();
     }
+  };
+
+  /** Asks for the permissions; false (and says why) when the person refuses. */
+  const permitted = async () => {
+    const granted = await ensureContactPermissions();
+    setAllowed(granted);
+    return granted;
   };
 
   const toggleSync = (on: boolean) =>
     run(async () => {
-      if (!on) {
-        await disableSync(AUTHORITY);
-        return;
-      }
-      if (!(await ensureContactPermissions())) {
-        notify(t.contacts.permissionDenied);
-        return;
-      }
+      if (!on) return disableSync(AUTHORITY);
+      if (!(await permitted())) return;
       await enableSync(AUTHORITY);
       await syncNow(AUTHORITY);
     });
 
   const syncAgain = () =>
     run(async () => {
-      if (!(await ensureContactPermissions())) {
-        notify(t.contacts.permissionDenied);
-        return;
-      }
+      if (!(await permitted())) return;
       await syncNow(AUTHORITY);
     });
 
-  const signInAgain = () =>
-    run(async () => {
-      await signIn();
-    });
-
-  if (account === undefined) {
-    return (
-      <View style={[styles.screen, styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
-    );
-  }
-
-  if (account === null) {
-    return (
-      <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-        <View style={[styles.center, styles.body]}>
-          <BrandMark size={120} />
-          <Text style={styles.title}>{t.contacts.welcome}</Text>
-          <Text style={[styles.description, { color: colors.muted }]}>{t.contacts.signInHint}</Text>
-        </View>
-        <View style={styles.footer}>
-          <Button label={t.contacts.signIn} onPress={() => void signInAgain()} busy={busy} />
-        </View>
-      </SafeAreaView>
-    );
-  }
+  const manageAccount = () => {
+    openIsmou().catch(() => notify(t.contacts.actionFailed));
+  };
 
   const when = status?.lastSyncAt ? new Date(status.lastSyncAt).toLocaleString() : null;
-  const summary = status?.syncing
+  const summary = syncing
     ? t.contacts.syncing
-    : status?.lastError
-      ? t.contacts.failed(status.lastError)
-      : [
-          when ? t.contacts.lastSync(when) : t.contacts.neverSynced,
-          status?.count != null ? t.contacts.count(status.count) : null,
-        ]
-          .filter(Boolean)
-          .join(' · ');
+    : [
+        when ? t.contacts.lastSync(when) : t.contacts.neverSynced,
+        status?.count != null ? t.contacts.count(status.count) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.list}>
-      <SectionHeader label={t.contacts.account(account.displayName)} />
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.list}
+      refreshControl={
+        <RefreshControl
+          refreshing={false}
+          onRefresh={() => void refresh()}
+          colors={[colors.accent]}
+        />
+      }
+    >
+      <View style={styles.account}>
+        <AccountAvatar coreUrl={account.server} accountId={account.accountId} size={44} />
+        <View style={styles.identity}>
+          <Text style={styles.name} numberOfLines={1}>
+            {account.displayName}
+          </Text>
+          <Text style={[styles.email, { color: colors.muted }]} numberOfLines={1}>
+            {account.name}
+          </Text>
+        </View>
+      </View>
+
+      {!allowed ? (
+        <Banner
+          tone="danger"
+          title={t.contacts.permissionTitle}
+          message={t.contacts.permissionDenied}
+          action={{ label: t.contacts.openSettings, onPress: () => void Linking.openSettings() }}
+        />
+      ) : null}
+      {status?.lastError ? (
+        <Banner
+          tone="danger"
+          title={t.contacts.failedTitle}
+          message={t.contacts.failed(status.lastError)}
+          action={{ label: t.contacts.manageAccount, onPress: manageAccount }}
+        />
+      ) : null}
+      {loadFailed ? <Banner message={t.contacts.loadFailed} /> : null}
+
+      <SectionHeader label={t.contacts.syncTitle} />
       <ListRow
         title={t.contacts.syncTitle}
         description={t.contacts.syncDescription}
@@ -151,7 +192,7 @@ export default function ContactsScreen() {
             value={status?.enabled ?? false}
             onValueChange={(on) => void toggleSync(on)}
             label={t.contacts.syncTitle}
-            disabled={busy}
+            disabled={busy || status === null}
           />
         }
       />
@@ -162,25 +203,16 @@ export default function ContactsScreen() {
           onPress={() => void syncAgain()}
           busy={busy || syncing}
         />
-        {status?.lastError ? (
-          <Button
-            tone="secondary"
-            label={t.contacts.signInAgain}
-            onPress={() => void signInAgain()}
-          />
-        ) : null}
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center', gap: 12 },
-  body: { flex: 1, padding: 24 },
-  title: { fontSize: 20, fontWeight: '600', textAlign: 'center' },
-  description: { fontSize: 14, textAlign: 'center' },
-  footer: { padding: 24 },
   list: { padding: 16, gap: 12 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  identity: { flex: 1 },
+  name: { fontSize: 16, fontWeight: '600' },
+  email: { fontSize: 13 },
   actions: { gap: 8, marginTop: 4 },
 });

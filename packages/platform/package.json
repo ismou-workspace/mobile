@@ -13,14 +13,18 @@
     "@ismou-workspace/app-client": "catalog:",
     "@ismou-workspace/contracts": "catalog:",
     "@ismou-workspace/mobile-account": "workspace:*",
-    "@ismou-workspace/translations": "catalog:"
+    "@ismou-workspace/mobile-ui": "workspace:*",
+    "@ismou-workspace/translations": "catalog:",
+    "@ismou-workspace/ui": "catalog:"
   },
   "peerDependencies": {
     "@tanstack/react-query": "*",
     "expo": "*",
     "expo-crypto": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-svg": "*"
   },
   "devDependencies": {
     "@tanstack/react-query": "catalog:",

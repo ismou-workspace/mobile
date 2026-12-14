@@ -13,6 +13,7 @@
     "@ismou-workspace/mobile-account": "workspace:*",
     "@ismou-workspace/mobile-contacts-sync": "workspace:*",
     "@ismou-workspace/mobile-native-core": "workspace:*",
+    "@ismou-workspace/mobile-platform": "workspace:*",
     "@ismou-workspace/mobile-ui": "workspace:*",
     "@ismou-workspace/translations": "catalog:",
     "expo": "catalog:",

@@ -1,3 +1,9 @@
+export { IsmouGate, type IsmouGateProps } from './ismou-gate';
+export {
+  NativeAccountProvider,
+  type NativeAccountProviderProps,
+  useAccount,
+} from './native-account-provider';
 export {
   type NativePlatform,
   NativePlatformProvider,

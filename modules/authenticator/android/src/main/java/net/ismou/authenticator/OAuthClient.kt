@@ -1,4 +1,4 @@
-package net.ismou.account
+package net.ismou.authenticator
 
 import android.net.Uri
 import android.util.Base64
