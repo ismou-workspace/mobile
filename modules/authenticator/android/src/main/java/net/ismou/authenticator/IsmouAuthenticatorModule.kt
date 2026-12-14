@@ -24,15 +24,19 @@ class IsmouAuthenticatorModule : Module() {
     ModuleDefinition {
       Name("IsmouAuthenticator")
 
-      Events(RETURN_TO_CHANGED)
+      Events(RETURN_TO_CHANGED, SCOPE_ASKED_CHANGED)
 
-      // Started again by another Ismou app: the app it asks to come back to may be a new one.
+      // Started again by another Ismou app: the app it asks to come back to may be a new one, and
+      // the permission it asks for.
       OnNewIntent { intent ->
         appContext.currentActivity?.intent = intent
         sendEvent(RETURN_TO_CHANGED, mapOf("returnTo" to returnToOf(intent)))
+        sendEvent(SCOPE_ASKED_CHANGED, mapOf("scope" to scopeAskedOf(intent)))
       }
 
       AsyncFunction("getReturnTo") { returnToOf(appContext.currentActivity?.intent) }
+
+      AsyncFunction("getScopeAsked") { scopeAskedOf(appContext.currentActivity?.intent) }
 
       AsyncFunction("signIn") Coroutine { server: String ->
         val activity = appContext.currentActivity ?: throw CodedException("NO_ACTIVITY", "No activity to sign in from.", null)
@@ -40,6 +44,22 @@ class IsmouAuthenticatorModule : Module() {
         withContext(Dispatchers.IO) {
           try {
             AccountManager.get(context).addAccount(IsmouAccounts.ACCOUNT_TYPE, null, null, options, activity, null, null).result
+          } catch (cancelled: android.accounts.OperationCanceledException) {
+            throw CodedException("CANCELLED", "Signing in was cancelled.", cancelled)
+          } catch (failure: Exception) {
+            throw CodedException("SIGN_IN_FAILED", failure.message, failure)
+          }
+        }
+      }
+
+      // Signs the signed-in account in again, at its own Ismou, for [scope] when one is named: the
+      // consent screen asks for what the scope needs on top of what the account granted before.
+      AsyncFunction("signInAgain") Coroutine { scope: String? ->
+        val activity = appContext.currentActivity ?: throw CodedException("NO_ACTIVITY", "No activity to sign in from.", null)
+        val account = IsmouAccounts.find(context) ?: throw CodedException("SIGNED_OUT", "No Ismou account.", null)
+        withContext(Dispatchers.IO) {
+          try {
+            AccountManager.get(context).updateCredentials(account, scope, Bundle(), activity, null, null).result
           } catch (cancelled: android.accounts.OperationCanceledException) {
             throw CodedException("CANCELLED", "Signing in was cancelled.", cancelled)
           } catch (failure: Exception) {
@@ -63,7 +83,8 @@ class IsmouAuthenticatorModule : Module() {
         }
       }
 
-      // Whether the account's sign-in still holds: `false` once the core revoked it.
+      // Whether the account's sign-in still holds: `false` once the core revoked it. A grant that
+      // holds no permission yet (a first sign-in) still holds: the core refuses only the scope.
       AsyncFunction("checkSession") Coroutine { ->
         val account = IsmouAccounts.find(context) ?: throw CodedException("SIGNED_OUT", "No Ismou account.", null)
         withContext(Dispatchers.IO) {
@@ -72,6 +93,8 @@ class IsmouAuthenticatorModule : Module() {
             true
           } catch (gone: InvalidGrantException) {
             false
+          } catch (refused: OAuthException) {
+            if (refused.error == "invalid_scope") true else throw CodedException("UNREACHABLE", refused.message, refused)
           } catch (failure: Exception) {
             throw CodedException("UNREACHABLE", failure.message, failure)
           }
@@ -94,6 +117,10 @@ class IsmouAuthenticatorModule : Module() {
   private fun returnToOf(intent: Intent?): String? =
     intent?.getStringExtra(IsmouApps.EXTRA_RETURN_TO)?.takeIf { it in IsmouApps.APP_PACKAGES }
 
+  /** The permission (its scope's `authTokenType`) an app asked the person to allow, if it named one. */
+  private fun scopeAskedOf(intent: Intent?): String? =
+    intent?.getStringExtra(IsmouApps.EXTRA_SCOPE)?.takeIf { TokenScope.fromAuthTokenType(it) != null }
+
   /** `ismou.example.org` → `https://ismou.example.org`. */
   private fun normalized(address: String): String {
     val trimmed = address.trim().trimEnd('/')
@@ -102,5 +129,6 @@ class IsmouAuthenticatorModule : Module() {
 
   companion object {
     private const val RETURN_TO_CHANGED = "onReturnToChanged"
+    private const val SCOPE_ASKED_CHANGED = "onScopeAskedChanged"
   }
 }

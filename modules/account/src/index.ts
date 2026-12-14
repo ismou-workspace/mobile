@@ -13,14 +13,14 @@ export type IsmouAccount = {
 };
 
 /**
- * What an access token is for: each app asks for its own (`TokenScope.kt`). `artemis` is
- * Artemis's own API: an app token, which the core never accepts. `contacts` and `account` are
+ * What an access token is for: each app asks for its own (`TokenScope.kt`). `artemis` and `pass`
+ * are the apps' own APIs: app tokens, which the core never accepts. `contacts` and `account` are
  * tokens of the core's API.
  */
-export type TokenScope = 'artemis' | 'contacts' | 'account';
+export type TokenScope = 'artemis' | 'contacts' | 'account' | 'pass';
 
 /** The apps whose own API the device calls, with app tokens. */
-export type AppScope = Extract<TokenScope, 'artemis'>;
+export type AppScope = Extract<TokenScope, 'artemis' | 'pass'>;
 
 type Events = {
   onAccountChanged(event: { account: IsmouAccount | null }): void;
@@ -29,7 +29,7 @@ type Events = {
 declare class IsmouAccountModule extends NativeModule<Events> {
   getAccount(): Promise<IsmouAccount | null>;
   isIsmouInstalled(): Promise<boolean>;
-  openIsmou(): Promise<void>;
+  openIsmou(scope?: TokenScope | null): Promise<void>;
   getAccessToken(scope: TokenScope): Promise<string>;
   invalidateAccessToken(token: string): Promise<void>;
   getAppUrl(app: AppScope): Promise<string | null>;
@@ -45,9 +45,11 @@ export const isIsmouInstalled = () => native.isIsmouInstalled();
 
 /**
  * Opens the Ismou app, to sign in (or in again): it brings the person back to this app once
- * done. Rejects with code `NOT_INSTALLED` when the Ismou app is not on the phone.
+ * done. With `scope`, the app asks the person to allow that scope (its permissions, on the
+ * consent screen) on top of what was allowed before. Rejects with code `NOT_INSTALLED` when the
+ * Ismou app is not on the phone.
  */
-export const openIsmou = () => native.openIsmou();
+export const openIsmou = (scope?: TokenScope) => native.openIsmou(scope ?? null);
 
 /**
  * A token for `scope`, from the account's authenticator: an access token of the core's API, or for

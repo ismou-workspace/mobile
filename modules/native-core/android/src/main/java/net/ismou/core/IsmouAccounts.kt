@@ -25,25 +25,44 @@ object IsmouAccounts {
   /** User data: the account's display name. */
   const val KEY_DISPLAY_NAME = "displayName"
 
+  /** User data: the permissions the account has granted the Ismou app so far (space-separated). */
+  const val KEY_GRANTED = "granted"
+
   /** User data: the address of an app the account calls the API of (`appUrl:<app id>`). */
   fun appUrlKey(appId: String) = "appUrl:$appId"
 
   /**
-   * User data: the account's session at an app (`appSession:<app id>`), as `<expiry ms> <token>`:
-   * every Ismou app of the device uses the same one.
+   * User data: the account's session at an app (`appSession:<app id>`, see [StoredSession]): every
+   * Ismou app of the device uses the same one.
    */
   fun appSessionKey(appId: String) = "appSession:$appId"
 
-  /** The account's session at the app [appId], while it lasts: its token, and its expiry. */
-  fun appSessionOf(context: Context, account: Account, appId: String): Pair<String, Long>? {
-    val stored = AccountManager.get(context).getUserData(account, appSessionKey(appId)) ?: return null
-    val expiresAt = stored.substringBefore(' ').toLongOrNull() ?: return null
-    val token = stored.substringAfter(' ')
-    return if (expiresAt > System.currentTimeMillis() && token.isNotEmpty()) token to expiresAt else null
+  /** The permissions the account granted so far: what each authorization asks again, plus the new. */
+  fun grantedOf(context: Context, account: Account): List<String> =
+    Permissions.parse(AccountManager.get(context).getUserData(account, KEY_GRANTED))
+
+  /**
+   * The account's session at the app [appId], while it lasts and holds every one of [permissions]:
+   * its token, and its expiry.
+   */
+  fun appSessionOf(context: Context, account: Account, appId: String, permissions: Collection<String>): Pair<String, Long>? {
+    val stored = storedSessionOf(context, account, appId) ?: return null
+    return if (StoredSession.valid(stored, permissions, System.currentTimeMillis())) stored.token to stored.expiresAt else null
   }
 
-  fun keepAppSession(context: Context, account: Account, appId: String, token: String, expiresAt: Long) {
-    AccountManager.get(context).setUserData(account, appSessionKey(appId), "$expiresAt $token")
+  private fun storedSessionOf(context: Context, account: Account, appId: String): StoredSession? =
+    StoredSession.decode(AccountManager.get(context).getUserData(account, appSessionKey(appId)))
+
+  fun keepAppSession(
+    context: Context,
+    account: Account,
+    appId: String,
+    token: String,
+    expiresAt: Long,
+    permissions: Collection<String>,
+  ) {
+    val session = StoredSession(token, expiresAt, permissions.distinct())
+    AccountManager.get(context).setUserData(account, appSessionKey(appId), session.encode())
   }
 
   /**
@@ -56,7 +75,7 @@ object IsmouAccounts {
     val account = find(context) ?: return
     for (scope in TokenScope.entries) {
       val appId = scope.audience ?: continue
-      if (appSessionOf(context, account, appId)?.first == token) {
+      if (storedSessionOf(context, account, appId)?.token == token) {
         accounts.setUserData(account, appSessionKey(appId), null)
       }
     }

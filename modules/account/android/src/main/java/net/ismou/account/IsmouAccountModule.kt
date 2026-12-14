@@ -45,12 +45,14 @@ class IsmouAccountModule : Module() {
 
       AsyncFunction("isIsmouInstalled") { context.packageManager.getLaunchIntentForPackage(IsmouApps.HUB_PACKAGE) != null }
 
-      // Opens the Ismou app, which comes back to this one once the person is signed in.
-      AsyncFunction("openIsmou") {
+      // Opens the Ismou app, which comes back to this one once the person is signed in. [scope] is the
+      // permission this app needs (its `authTokenType`), for the Ismou app to ask the person to allow.
+      AsyncFunction("openIsmou") { scope: String? ->
         val launch =
           context.packageManager.getLaunchIntentForPackage(IsmouApps.HUB_PACKAGE)
             ?: throw CodedException("NOT_INSTALLED", "The Ismou app is not installed.", null)
         launch.putExtra(IsmouApps.EXTRA_RETURN_TO, context.packageName)
+        if (scope != null) launch.putExtra(IsmouApps.EXTRA_SCOPE, scope)
         val activity = appContext.currentActivity
         if (activity != null) activity.startActivity(launch) else context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       }

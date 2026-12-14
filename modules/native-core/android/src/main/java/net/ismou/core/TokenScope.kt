@@ -21,12 +21,12 @@ enum class TokenScope(
   ACCOUNT("account", listOf("account:read")),
 
   /** The contacts of the account, synced with the device's: read and changed through the core. */
-  CONTACTS("contacts", listOf("contacts.contact:read", "contacts.contact:write"));
+  CONTACTS("contacts", listOf("contacts.contact:read", "contacts.contact:write")),
+
+  /** Pass's own API: the vault is Pass's data, the account is all Pass needs from the core. */
+  PASS("pass", listOf("account:read"), audience = "pass");
 
   companion object {
     fun fromAuthTokenType(type: String?): TokenScope? = entries.firstOrNull { it.authTokenType == type }
-
-    /** Everything the client asks for at sign-in: what every app will ever narrow down from. */
-    val ALL: List<String> = entries.flatMap { it.permissions }.distinct()
   }
 }

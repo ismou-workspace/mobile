@@ -1,5 +1,5 @@
 import { useIsmouAccount } from '@ismou-workspace/mobile-account';
-import { useReturnTo } from '@ismou-workspace/mobile-authenticator';
+import { useReturnTo, useScopeAsked } from '@ismou-workspace/mobile-authenticator';
 import { AppIcon, StatusScreen } from '@ismou-workspace/mobile-ui';
 import { AccountScreen } from '../src/account-screen';
 import { SignInScreen } from '../src/sign-in-screen';
@@ -10,6 +10,7 @@ export default function Home() {
   const t = useMessages();
   const account = useIsmouAccount();
   const returnTo = useReturnTo();
+  const scope = useScopeAsked();
 
   if (account === undefined) {
     return <StatusScreen mark={<AppIcon brand="core" size={96} label={t.ismou.name} />} loading />;
@@ -17,6 +18,6 @@ export default function Home() {
   return account === null ? (
     <SignInScreen returnTo={returnTo} />
   ) : (
-    <AccountScreen account={account} returnTo={returnTo} />
+    <AccountScreen account={account} returnTo={returnTo} scope={scope} />
   );
 }
