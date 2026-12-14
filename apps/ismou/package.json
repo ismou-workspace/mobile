@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/mobile-ismou",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Ismou on Android: signs the device in to an Ismou, for every Ismou app on the phone, and out. It carries the Android account; the other apps only ask it for tokens.",
   "main": "expo-router/entry",

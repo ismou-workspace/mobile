@@ -1,4 +1,9 @@
-import { codeOf, type IsmouAccount, openIsmou } from '@ismou-workspace/mobile-account';
+import {
+  codeOf,
+  type IsmouAccount,
+  openIsmou,
+  type TokenScope,
+} from '@ismou-workspace/mobile-account';
 
 /**
  * Where the device account stands with the app, until its session is open: what the app shows
@@ -24,12 +29,13 @@ export type PlatformGate =
 export { codeOf };
 
 /**
- * Opens the Ismou app. A phone without it (`NOT_INSTALLED`) is the gate's own state
- * (`ismou-missing`), shown once the app looks again: nothing to tell here.
+ * Opens the Ismou app, asking it for the app's `scope` when one is given (the permission the app
+ * needs, which the Ismou app asks the person to allow). A phone without it (`NOT_INSTALLED`) is
+ * the gate's own state (`ismou-missing`), shown once the app looks again: nothing to tell here.
  */
-export async function openIsmouQuietly(): Promise<void> {
+export async function openIsmouQuietly(scope?: TokenScope): Promise<void> {
   try {
-    await openIsmou();
+    await openIsmou(scope);
   } catch (error) {
     if (codeOf(error) !== 'NOT_INSTALLED') throw error;
   }
@@ -37,20 +43,22 @@ export async function openIsmouQuietly(): Promise<void> {
 
 /**
  * What the app shows when the account's session at the app couldn't open, by the account
- * module's error code. Signing in again, or allowing the app, happens in the Ismou app.
+ * module's error code. Signing in again, or allowing the app's `scope`, happens in the Ismou app.
  */
 export function gateOfFailure(
   code: string | undefined,
   account: IsmouAccount,
   retry: () => void,
+  scope?: TokenScope,
 ): PlatformGate {
+  const openIsmouFor = () => openIsmouQuietly(scope);
   switch (code) {
     case 'SIGNED_OUT':
-      return { status: 'signed-out', openIsmou: openIsmouQuietly };
+      return { status: 'signed-out', openIsmou: openIsmouFor };
     case 'SIGN_IN_REQUIRED':
-      return { status: 'sign-in-required', account, openIsmou: openIsmouQuietly };
+      return { status: 'sign-in-required', account, openIsmou: openIsmouFor };
     case 'CONSENT_REQUIRED':
-      return { status: 'consent-required', account, openIsmou: openIsmouQuietly };
+      return { status: 'consent-required', account, openIsmou: openIsmouFor };
     case 'NO_APP':
       return { status: 'no-app', account };
     default:

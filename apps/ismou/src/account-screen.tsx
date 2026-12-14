@@ -1,5 +1,10 @@
 import { codeOf, type IsmouAccount } from '@ismou-workspace/mobile-account';
-import { checkSession, returnToApp, signIn, signOut } from '@ismou-workspace/mobile-authenticator';
+import {
+  checkSession,
+  returnToApp,
+  signInAgain,
+  signOut,
+} from '@ismou-workspace/mobile-authenticator';
 import {
   AccountAvatar,
   Banner,
@@ -24,14 +29,16 @@ type Session = 'checking' | 'valid' | 'ended' | 'unreachable';
 /**
  * The signed-in account: who it is, where, and the way out. If its sign-in ended at the core
  * (revoked, or the Ismou was reinstalled), it says so and signs in again; so it does when an app
- * asks the person to (`returnTo`: the app needs a permission it never had).
+ * asks the person to (`returnTo`: the app needs a permission it never had, `scope`: which one).
  */
 export function AccountScreen({
   account,
   returnTo,
+  scope,
 }: {
   account: IsmouAccount;
   returnTo: string | null;
+  scope: string | null;
 }) {
   const colors = useColors();
   const t = useMessages();
@@ -55,11 +62,14 @@ export function AccountScreen({
     return () => subscription.remove();
   }, [check]);
 
-  /** Signs in again at the same Ismou, then goes back to the app that asked, if one did. */
-  const signInAgain = async () => {
+  /**
+   * Signs in again at the same Ismou, allowing the app's permission (`scope`) if one was asked, then
+   * goes back to the app that asked, if one did.
+   */
+  const signInAgainNow = async () => {
     setBusy(true);
     try {
-      await signIn(account.server);
+      await signInAgain(scope);
       setSession('valid');
       if (returnTo) await returnToApp(returnTo).catch(() => undefined);
     } catch (error) {
@@ -100,13 +110,13 @@ export function AccountScreen({
             tone="danger"
             title={t.account.ended.title}
             message={t.account.ended.description}
-            action={{ label: t.account.ended.action, onPress: () => void signInAgain(), busy }}
+            action={{ label: t.account.ended.action, onPress: () => void signInAgainNow(), busy }}
           />
         ) : appName ? (
           <Banner
             title={t.account.asked.title(appName)}
             message={t.account.asked.description}
-            action={{ label: t.account.asked.action, onPress: () => void signInAgain(), busy }}
+            action={{ label: t.account.asked.action, onPress: () => void signInAgainNow(), busy }}
           />
         ) : null}
 

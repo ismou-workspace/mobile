@@ -153,7 +153,8 @@ function AccountGate({
     );
   }
   if (opening.status === 'opening') return renderGate({ status: 'loading' });
-  if (opening.status === 'failed') return renderGate(gateOfFailure(opening.code, account, retry));
+  if (opening.status === 'failed')
+    return renderGate(gateOfFailure(opening.code, account, retry, app));
   return (
     <NativePlatformContext.Provider value={{ transport: opening.transport, account }}>
       <SessionGate account={account} renderGate={renderGate} retry={retry}>

@@ -11,7 +11,10 @@ import android.os.Bundle
 import android.util.Log
 import androidx.browser.customtabs.CustomTabsIntent
 import net.ismou.core.IsmouAccounts
+import net.ismou.core.IsmouApps
+import net.ismou.core.Permissions
 import net.ismou.core.SyncStatus
+import net.ismou.core.TokenScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -84,10 +87,18 @@ class SignInActivity : Activity() {
 
   private var completing = false
 
+  /**
+   * Starts the sign-in for the account's granted permissions and the one the app asked for
+   * ([EXTRA_SCOPE]): what the account allowed before stays allowed, and the core shows only the new.
+   */
   private fun begin(server: String) {
+    val existing = existingAccount()
+    val granted = existing?.let { IsmouAccounts.grantedOf(this, it) }.orEmpty()
+    val asked = intent.getStringExtra(EXTRA_SCOPE)?.let(TokenScope::fromAuthTokenType)?.permissions.orEmpty()
+    val requested = Permissions.authorizationScope(granted, asked)
     scope.launch {
       try {
-        val started = withContext(Dispatchers.IO) { OAuthClient(server).begin(redirectUri) }
+        val started = withContext(Dispatchers.IO) { OAuthClient(server).begin(redirectUri, requested) }
         pending = started
         browserOpened = true
         CustomTabsIntent.Builder().build().launchUrl(this@SignInActivity, started.authorizationUrl)
@@ -110,7 +121,7 @@ class SignInActivity : Activity() {
         val account =
           withContext(Dispatchers.IO) {
             val tokens = OAuthClient(started.server).exchange(code, redirectUri, started.verifier)
-            save(started.server, tokens)
+            save(started.server, tokens, started.scope, existingAccount())
           }
         result =
           Bundle().apply {
@@ -124,10 +135,20 @@ class SignInActivity : Activity() {
     }
   }
 
-  /** Makes [tokens] the device account; another account signed in before is replaced. */
-  private fun save(server: String, tokens: TokenResponse): Account {
+  /** The device account this sign-in is for, when one is signed in already (sign in again, or allow). */
+  private fun existingAccount(): Account? = intent.parcelable<Account>(EXTRA_ACCOUNT)
+
+  /**
+   * Makes [tokens] the device account; another account signed in before is replaced, unless this
+   * sign-in was for [expected]: then it must be the same person. [scope] is what was asked for, now
+   * granted with what was before.
+   */
+  private fun save(server: String, tokens: TokenResponse, scope: String, expected: Account?): Account {
     val refreshToken = tokens.refreshToken ?: throw IllegalStateException("The core gave no refresh token.")
     val claims = tokens.idToken?.let(OAuthClient::claimsOf) ?: throw IllegalStateException("No ID token.")
+    if (expected != null && IsmouAccounts.accountIdOf(this, expected) != claims.getString("sub")) {
+      throw IllegalStateException("This phone's Ismou account is ${expected.name}: sign in with it.")
+    }
     val name = claims.optString("email").ifEmpty { claims.getString("sub") }
     val account = Account(name, IsmouAccounts.ACCOUNT_TYPE)
     val accounts = AccountManager.get(this)
@@ -139,6 +160,7 @@ class SignInActivity : Activity() {
         putString(IsmouAccounts.KEY_SERVER, server)
         putString(IsmouAccounts.KEY_ACCOUNT_ID, claims.getString("sub"))
         putString(IsmouAccounts.KEY_DISPLAY_NAME, claims.optString("name").ifEmpty { name })
+        putString(IsmouAccounts.KEY_GRANTED, Permissions.permissionsOf(scope).joinToString(" "))
       }
     if (!accounts.addAccountExplicitly(account, refreshToken, userData)) {
       // Signed in again: same account, new grant.
@@ -165,24 +187,43 @@ class SignInActivity : Activity() {
   companion object {
     private const val TAG = "IsmouSignIn"
     private const val EXTRA_SERVER = "net.ismou.account.SERVER"
+
+    /** The account the sign-in is for, when one is signed in already. */
+    private const val EXTRA_ACCOUNT = "net.ismou.account.ACCOUNT"
+
+    /** The [TokenScope] (its `authTokenType`) the sign-in grants on top of what was granted. */
+    private const val EXTRA_SCOPE = IsmouApps.EXTRA_SCOPE
     private const val STATE_BROWSER_OPENED = "browserOpened"
     private const val STATE_SERVER = "server"
     private const val STATE_URL = "url"
     private const val STATE_STATE = "state"
     private const val STATE_VERIFIER = "verifier"
+    private const val STATE_SCOPE = "scope"
 
-    fun intent(context: Context, response: AccountAuthenticatorResponse?, server: String?, account: Account?) =
+    /**
+     * A sign-in: for [account] (signing in again at its Ismou, keeping what it granted) and, when
+     * [authTokenType] names a scope, the permissions of that scope too.
+     */
+    fun intent(
+      context: Context,
+      response: AccountAuthenticatorResponse?,
+      server: String?,
+      account: Account?,
+      authTokenType: String? = null,
+    ) =
       Intent(context, SignInActivity::class.java).apply {
         putExtra(AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE, response)
         putExtra(EXTRA_SERVER, server ?: account?.let { IsmouAccounts.serverOf(context, it) })
+        putExtra(EXTRA_ACCOUNT, account)
+        putExtra(EXTRA_SCOPE, authTokenType)
       }
-
 
     private fun Bundle.putPendingSignIn(pending: PendingSignIn) {
       putString(STATE_SERVER, pending.server)
       putString(STATE_URL, pending.authorizationUrl.toString())
       putString(STATE_STATE, pending.state)
       putString(STATE_VERIFIER, pending.verifier)
+      putString(STATE_SCOPE, pending.scope)
     }
 
     private fun Bundle.pendingSignIn(): PendingSignIn? {
@@ -192,6 +233,7 @@ class SignInActivity : Activity() {
         Uri.parse(getString(STATE_URL)),
         getString(STATE_STATE) ?: return null,
         getString(STATE_VERIFIER) ?: return null,
+        getString(STATE_SCOPE) ?: return null,
       )
     }
 

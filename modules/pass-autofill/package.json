@@ -1,0 +1,22 @@
+{
+  "name": "@ismou-workspace/mobile-pass-autofill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Android autofill service and Credential Manager provider of Ismou Pass: the fill and save of logins, cards and identities, the passkeys, the picker and unlock handoff, with no UI of its own (the Pass app's screens are its picker).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*",
+    "@ismou-workspace/mobile-pass-vault-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  },
+  "devDependencies": {
+    "expo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

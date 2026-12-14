@@ -36,11 +36,12 @@ describe('the gate, when the app’s session couldn’t open', () => {
     expect(openIsmou).toHaveBeenCalledOnce();
   });
 
-  it('sends to the Ismou app to allow the app', async () => {
-    const gate = gateOfFailure('CONSENT_REQUIRED', account, vi.fn());
+  it('sends to the Ismou app to allow the app, asking for the scope it needs', async () => {
+    const gate = gateOfFailure('CONSENT_REQUIRED', account, vi.fn(), 'pass');
     if (gate.status !== 'consent-required') throw new Error(gate.status);
     await gate.openIsmou();
     expect(openIsmou).toHaveBeenCalledOnce();
+    expect(openIsmou).toHaveBeenCalledWith('pass');
   });
 
   it('says the account’s Ismou has no such app', () => {

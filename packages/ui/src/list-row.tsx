@@ -7,13 +7,15 @@ import { useColors } from './theme';
 
 /**
  * A card-like row of a list (a setting, a memory file, a skill): its title and description, an
- * icon on its left, what it holds on its right (a switch, a button), a caret when it opens a page.
+ * icon on its left (or `leading`, a mark of the row's own), what it holds on its right (a switch, a
+ * button), a caret when it opens a page.
  */
 export function ListRow({
   title,
   description,
   icon: RowIcon,
   iconColor,
+  leading,
   onPress,
   onLongPress,
   trailing,
@@ -24,6 +26,8 @@ export function ListRow({
   description?: string;
   icon?: Icon;
   iconColor?: string;
+  /** Drawn on the left in place of the icon: a letter mark, a picture. */
+  leading?: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
   trailing?: ReactNode;
@@ -41,7 +45,7 @@ export function ListRow({
       android_ripple={{ color: colors.border }}
       style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      {RowIcon ? <RowIcon size={20} color={iconColor ?? tone} /> : null}
+      {leading ?? (RowIcon ? <RowIcon size={20} color={iconColor ?? tone} /> : null)}
       <View style={styles.texts}>
         <Text style={[styles.title, { color: tone }]} numberOfLines={2}>
           {title}

@@ -7,6 +7,7 @@ export const fr: typeof en = {
     apps: {
       'net.ismou.artemis': 'Artemis',
       'net.ismou.contacts': 'Contacts',
+      'net.ismou.pass': 'Pass',
     },
   },
   signIn: {

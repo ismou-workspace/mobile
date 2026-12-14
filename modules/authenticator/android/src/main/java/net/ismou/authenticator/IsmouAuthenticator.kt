@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.util.Log
 import net.ismou.core.AccountTokens
 import net.ismou.core.IsmouAccounts
+import net.ismou.core.Permissions
 import net.ismou.core.TokenScope
 
 /** Where Android finds the authenticator of the Ismou account. */
@@ -62,12 +63,17 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
       }
     } catch (gone: InvalidGrantException) {
       Log.w(TAG, "The grant of ${account.name} is gone; it must sign in again.")
-      signInIntent(response, IsmouAccounts.serverOf(context, account), account)
+      signInIntent(response, IsmouAccounts.serverOf(context, account), account, scope.authTokenType)
     } catch (missing: NoSuchAppException) {
       error(AccountManager.ERROR_CODE_BAD_ARGUMENTS, "${AccountTokens.NO_APP}: ${missing.message}")
+    } catch (unallowed: ConsentRequiredException) {
+      // The account never allowed the app (or not all of it): signing in again shows it on the
+      // consent screen, which asks for what is missing.
+      Log.w(TAG, "No ${scope.authTokenType} consent from ${account.name}: ${unallowed.message}")
+      error(AccountManager.ERROR_CODE_BAD_REQUEST, "${AccountTokens.CONSENT_REQUIRED}: ${unallowed.message}")
     } catch (refused: OAuthException) {
-      // The account never allowed the app (it joined the client's apps since its sign-in): signing
-      // in again shows it on the consent screen.
+      // The core refused the scope the grant lacks, or the app's consent (a session code): the
+      // same consent screen.
       Log.w(TAG, "No ${scope.authTokenType} session for ${account.name}: ${refused.error}")
       if (refused.error == "consent_required" || refused.error == "invalid_scope") {
         error(AccountManager.ERROR_CODE_BAD_REQUEST, "${AccountTokens.CONSENT_REQUIRED}: ${refused.message}")
@@ -82,12 +88,16 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
 
   override fun getAuthTokenLabel(authTokenType: String): String = authTokenType
 
+  /**
+   * Signs the account in again, at its own Ismou, for [authTokenType]'s scope when one is named (the
+   * app that asked for a permission): the permissions granted so far are kept either way.
+   */
   override fun updateCredentials(
     response: AccountAuthenticatorResponse,
     account: Account,
     authTokenType: String?,
     options: Bundle?,
-  ): Bundle = signInIntent(response, IsmouAccounts.serverOf(context, account), account)
+  ): Bundle = signInIntent(response, IsmouAccounts.serverOf(context, account), account, authTokenType)
 
   override fun confirmCredentials(response: AccountAuthenticatorResponse, account: Account, options: Bundle?): Bundle? =
     null
@@ -100,9 +110,14 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
 
   override fun editProperties(response: AccountAuthenticatorResponse, accountType: String): Bundle? = null
 
-  private fun signInIntent(response: AccountAuthenticatorResponse, server: String?, account: Account?): Bundle =
+  private fun signInIntent(
+    response: AccountAuthenticatorResponse,
+    server: String?,
+    account: Account?,
+    authTokenType: String? = null,
+  ): Bundle =
     Bundle().apply {
-      putParcelable(AccountManager.KEY_INTENT, SignInActivity.intent(context, response, server, account))
+      putParcelable(AccountManager.KEY_INTENT, SignInActivity.intent(context, response, server, account, authTokenType))
     }
 
   private fun error(code: Int, message: String) =
@@ -133,11 +148,18 @@ class IsmouAuthenticator(private val context: Context) : AbstractAccountAuthenti
 internal object Tokens {
   class Token(val value: String, val expiresAt: Long)
 
+  /**
+   * A token of [scope] for [account]. The refresh token is narrowed to the scope's permissions, so
+   * the core refuses (`invalid_scope`) a grant that lacks one: the consent screen asks for it. An
+   * app's token is the account's session there, which must hold the scope's permissions too: the
+   * app's server reports what the core's redeem allowed, when it does, and what it lacks is
+   * [ConsentRequiredException].
+   */
   @Synchronized
   fun accessToken(context: Context, account: Account, scope: TokenScope): Token {
     val accounts = AccountManager.get(context)
     scope.audience
-      ?.let { IsmouAccounts.appSessionOf(context, account, it) }
+      ?.let { IsmouAccounts.appSessionOf(context, account, it, scope.permissions) }
       ?.let { (token, expiresAt) -> return Token(token, expiresAt) }
     val refreshToken = accounts.getPassword(account) ?: throw InvalidGrantException("No refresh token.")
     val client = OAuthClient(IsmouAccounts.serverOf(context, account))
@@ -147,7 +169,11 @@ internal object Tokens {
     val appUrl = client.appUrl(response.accessToken, audience) ?: throw NoSuchAppException(audience)
     accounts.setUserData(account, IsmouAccounts.appUrlKey(audience), appUrl)
     val session = client.openAppSession(appUrl, client.sessionCode(response.accessToken, audience))
-    IsmouAccounts.keepAppSession(context, account, audience, session.token, session.expiresAt)
+    session.scope?.let { allowed ->
+      val missing = Permissions.missing(scope.permissions, allowed)
+      if (missing.isNotEmpty()) throw ConsentRequiredException(audience, missing)
+    }
+    IsmouAccounts.keepAppSession(context, account, audience, session.token, session.expiresAt, scope.permissions)
     return Token(session.token, session.expiresAt)
   }
 
@@ -157,3 +183,10 @@ internal object Tokens {
 
 /** The account's core has no such app, or the account can't open it. */
 class NoSuchAppException(appId: String) : Exception("This Ismou has no $appId.")
+
+/**
+ * The account never allowed an app the [missing] permissions it needs: the consent screen of the
+ * Ismou app asks for them (the `CONSENT_REQUIRED` error, see `AccountTokens`).
+ */
+class ConsentRequiredException(appId: String, val missing: List<String>) :
+  Exception("${missing.joinToString(" ")} not allowed to $appId.")

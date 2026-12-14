@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The autofill service of Ismou Pass. Its settings open the Pass app's settings. -->
+<autofill-service xmlns:android="http://schemas.android.com/apk/res/android"
+  android:settingsActivity="net.ismou.pass.autofill.PassSettingsActivity" />

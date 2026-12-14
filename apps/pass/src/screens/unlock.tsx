@@ -1,0 +1,137 @@
+import {
+  AppIcon,
+  Banner,
+  Button,
+  Field,
+  SecureField,
+  StatusScreen,
+} from '@ismou-workspace/mobile-ui';
+import { useState } from 'react';
+import { PASS_BRAND } from '../brand';
+import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
+import { useMessages } from '../translations';
+import { vault, vaultErrorCode } from '../vault/bridge';
+
+/**
+ * The lock: the master password, or the recovery key with a new master password. Shown over the
+ * app while the vault is locked, the picker included.
+ */
+export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
+  const t = useMessages();
+  const [recovery, setRecovery] = useState(false);
+  const [password, setPassword] = useState('');
+  const [recoveryKey, setRecoveryKey] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [again, setAgain] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const mark = <AppIcon brand={PASS_BRAND} size={72} label={t.app.name} />;
+
+  /** What a failed call says, by its code: a wrong password is said, anything else generically. */
+  const explain = (error: unknown) => {
+    switch (vaultErrorCode(error)) {
+      case 'WRONG_PASSWORD':
+        return recovery ? t.unlock.wrongRecoveryKey : t.unlock.wrongPassword;
+      case 'NOT_SET_UP':
+        return t.unlock.notSetUp;
+      case 'OFFLINE':
+        return t.unlock.offline;
+      default:
+        return t.unlock.failed;
+    }
+  };
+
+  const run = async (action: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setFailure(null);
+    try {
+      await action();
+      onUnlocked();
+    } catch (error) {
+      setFailure(explain(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unlock = () => run(() => vault.unlock(password));
+
+  const unlockWithKey = () => {
+    const problem = masterPasswordProblem(newPassword, again);
+    if (problem === 'short') return setFailure(t.setup.tooShort(MIN_MASTER_PASSWORD));
+    if (problem === 'mismatch') return setFailure(t.setup.mismatch);
+    return run(() => vault.unlockWithRecoveryKey(recoveryKey.trim(), newPassword));
+  };
+
+  if (recovery) {
+    return (
+      <StatusScreen
+        mark={mark}
+        title={t.unlock.recoveryTitle}
+        description={t.unlock.recoveryDescription}
+      >
+        <Field
+          label={t.unlock.recoveryKey}
+          value={recoveryKey}
+          onChangeText={setRecoveryKey}
+          autoCapitalize="characters"
+          autoCorrect={false}
+        />
+        <SecureField
+          label={t.unlock.newPassword}
+          hint={t.setup.tooShort(MIN_MASTER_PASSWORD)}
+          value={newPassword}
+          onChangeText={setNewPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          showLabel={t.unlock.show}
+          hideLabel={t.unlock.hide}
+        />
+        <SecureField
+          label={t.setup.confirm}
+          value={again}
+          onChangeText={setAgain}
+          autoCapitalize="none"
+          autoCorrect={false}
+          showLabel={t.unlock.show}
+          hideLabel={t.unlock.hide}
+        />
+        {failure ? <Banner tone="danger" message={failure} /> : null}
+        <Button label={t.unlock.recoverySubmit} onPress={() => void unlockWithKey()} busy={busy} />
+        <Button
+          label={t.unlock.back}
+          tone="secondary"
+          onPress={() => {
+            setRecovery(false);
+            setFailure(null);
+          }}
+        />
+      </StatusScreen>
+    );
+  }
+
+  return (
+    <StatusScreen mark={mark} title={t.unlock.title} description={t.unlock.description}>
+      <SecureField
+        label={t.unlock.password}
+        value={password}
+        onChangeText={setPassword}
+        autoCapitalize="none"
+        autoCorrect={false}
+        showLabel={t.unlock.show}
+        hideLabel={t.unlock.hide}
+      />
+      {failure ? <Banner tone="danger" message={failure} /> : null}
+      <Button label={t.unlock.submit} onPress={() => void unlock()} busy={busy} />
+      <Button
+        label={t.unlock.forgot}
+        tone="secondary"
+        onPress={() => {
+          setRecovery(true);
+          setFailure(null);
+        }}
+      />
+    </StatusScreen>
+  );
+}

@@ -67,6 +67,8 @@ export function NativeAccountProvider({ scope, renderGate, children }: NativeAcc
     );
   }
   if (check.status === 'checking') return renderGate({ status: 'loading' });
-  if (check.status === 'failed') return renderGate(gateOfFailure(check.code, account, retry));
+  if (check.status === 'failed') {
+    return renderGate(gateOfFailure(check.code, account, retry, scope));
+  }
   return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
 }

@@ -1,0 +1,48 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+  <application>
+    <!--
+      The autofill service: the system binds it only with BIND_AUTOFILL_SERVICE, and the person picks it
+      in the autofill settings (Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).
+    -->
+    <service
+      android:name="net.ismou.pass.autofill.PassAutofillService"
+      android:label="@string/pass_autofill_service_label"
+      android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.service.autofill.AutofillService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.autofill"
+        android:resource="@xml/autofill_service" />
+    </service>
+
+    <!--
+      The Credential Manager provider (passwords and passkeys, Android 14 and later). Chosen in the
+      Passwords, passkeys and autofill settings, the same choice as the autofill service.
+    -->
+    <service
+      android:name="net.ismou.pass.autofill.PassCredentialProviderService"
+      android:label="@string/pass_autofill_service_label"
+      android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
+      android:exported="true"
+      tools:targetApi="upside_down_cake">
+      <intent-filter>
+        <action android:name="android.service.credentials.CredentialProviderService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.credentials.provider"
+        android:resource="@xml/credential_provider" />
+    </service>
+
+    <!-- The settings both services name: it opens the Pass app's settings, and shows nothing itself. -->
+    <activity
+      android:name="net.ismou.pass.autofill.PassSettingsActivity"
+      android:label="@string/pass_settings_label"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.NoDisplay" />
+  </application>
+</manifest>

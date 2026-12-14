@@ -1,0 +1,48 @@
+// The vault as plain Kotlin on Android: no Expo module, so no Expo package. The Expo module of the
+// vault (modules/pass-vault) and the autofill services (modules/pass-autofill) build on it.
+plugins {
+  id 'com.android.library'
+  id 'org.jetbrains.kotlin.android'
+}
+
+group = 'net.ismou'
+version = '0.1.0'
+
+android {
+  // Not `net.ismou.pass.vault`: the Expo module of the vault (modules/pass-vault) has that namespace.
+  namespace "net.ismou.pass.vault.core"
+  compileSdk 36
+
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  lintOptions {
+    abortOnError false
+  }
+
+  testOptions {
+    unitTests.returnDefaultValues = false
+  }
+}
+
+kotlin {
+  jvmToolchain(17)
+}
+
+dependencies {
+  // Argon2id, for the master password and the PIN: the JVM's lightweight API, not a WASM or JS port.
+  implementation "org.bouncycastle:bcprov-jdk18on:1.87"
+  // InternetDomainName: the public suffix list that tells a site's registrable domain.
+  implementation "com.google.guava:guava:33.8.0-android"
+
+  testImplementation "junit:junit:4.13.2"
+  // The reference org.json for the JVM tests: Android's own is a stub there.
+  testImplementation "org.json:json:20240303"
+}

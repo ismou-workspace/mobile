@@ -9,6 +9,7 @@ export const en = {
     apps: {
       'net.ismou.artemis': 'Artemis',
       'net.ismou.contacts': 'Contacts',
+      'net.ismou.pass': 'Pass',
     } as Record<string, string>,
   },
   signIn: {

@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Base64
 import net.ismou.core.CoreApi
 import net.ismou.core.IsmouAccounts
+import net.ismou.core.Permissions
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -36,11 +37,21 @@ data class TokenResponse(
   val idToken: String?,
 )
 
-/** The account's session at an app: its token (`Authorization: Bearer`), and its expiry (ms). */
-data class AppSession(val token: String, val expiresAt: Long)
+/**
+ * The account's session at an app: its token (`Authorization: Bearer`), its expiry (ms), and the
+ * permissions the account allowed the app in it, when the app's server says so ([scope]: `null`
+ * when it doesn't, which the core can't tell from none).
+ */
+data class AppSession(val token: String, val expiresAt: Long, val scope: List<String>?)
 
-/** A sign-in started: what the browser opens, and what checks its answer. */
-data class PendingSignIn(val server: String, val authorizationUrl: Uri, val state: String, val verifier: String)
+/** A sign-in started: what the browser opens, what checks its answer, and the scope it asked for. */
+data class PendingSignIn(
+  val server: String,
+  val authorizationUrl: Uri,
+  val state: String,
+  val verifier: String,
+  val scope: String,
+)
 
 /**
  * The OAuth client of the Ismou mobile apps, a public native client (RFC 8252): PKCE, pushed
@@ -60,10 +71,11 @@ class OAuthClient(private val server: String) {
   }
 
   /**
-   * Pushes the authorization request and returns the address the browser opens. `prompt=consent`
-   * because offline access is only granted on a consent screen.
+   * Pushes the authorization request for [scope] and returns the address the browser opens.
+   * `prompt=consent` because offline access is only granted on a consent screen. The core shows
+   * the whole [scope], and only the permissions the account has not allowed yet as new.
    */
-  fun begin(redirectUri: String): PendingSignIn {
+  fun begin(redirectUri: String, scope: String = SIGN_IN_SCOPE): PendingSignIn {
     val endpoints = endpoints()
     val state = random(16)
     val verifier = random(48)
@@ -74,7 +86,7 @@ class OAuthClient(private val server: String) {
           "client_id" to IsmouAccounts.CLIENT_ID,
           "response_type" to "code",
           "redirect_uri" to redirectUri,
-          "scope" to SIGN_IN_SCOPE,
+          "scope" to scope,
           "state" to state,
           "code_challenge" to challengeOf(verifier),
           "code_challenge_method" to "S256",
@@ -87,7 +99,7 @@ class OAuthClient(private val server: String) {
         .appendQueryParameter("client_id", IsmouAccounts.CLIENT_ID)
         .appendQueryParameter("request_uri", pushed.getString("request_uri"))
         .build()
-    return PendingSignIn(server, url, state, verifier)
+    return PendingSignIn(server, url, state, verifier, scope)
   }
 
   fun exchange(code: String, redirectUri: String, verifier: String): TokenResponse =
@@ -137,7 +149,13 @@ class OAuthClient(private val server: String) {
     val body = JSONObject().put("code", code).toString().toRequestBody(JSON)
     val request = Request.Builder().url("${appUrl.trimEnd('/')}$NATIVE_SESSIONS_PATH").post(body).build()
     val session = call(request)
-    return AppSession(session.getString("token"), Instant.parse(session.getString("expiresAt")).toEpochMilli())
+    // The permissions the core's redeem granted, when the app's server passes them on.
+    val scope = if (session.has("scope")) Permissions.parse(session.optString("scope")) else null
+    return AppSession(
+      session.getString("token"),
+      Instant.parse(session.getString("expiresAt")).toEpochMilli(),
+      scope,
+    )
   }
 
   /**
@@ -211,8 +229,11 @@ class OAuthClient(private val server: String) {
 
     private val JSON = "application/json".toMediaType()
 
-    /** Everything any Ismou app may narrow a token down to, and a refresh token to do it. */
-    val SIGN_IN_SCOPE = (listOf("openid", "offline_access") + net.ismou.core.TokenScope.ALL).joinToString(" ")
+    /**
+     * The first sign-in's scope: a refresh token, and no permission. Each app's permissions come on
+     * its first use, on the consent screen (`Tokens` in `IsmouAuthenticator.kt`), never at sign-in.
+     */
+    val SIGN_IN_SCOPE: String = Permissions.authorizationScope(emptyList(), emptyList())
 
     private val randomness = SecureRandom()
 

@@ -7,9 +7,11 @@
   <application>
     <!--
       Android's contacts sync for the device account. Only the Contacts app declares it: a sync
-      adapter per account type, the one whose app is installed runs it. The authenticator's
-      `ContactsStructureService` (in every Ismou app) has no `SyncAdapter` meta-data: Android
-      ignores it as a sync adapter, and it keeps describing the contacts.
+      adapter per account type, the one whose app is installed runs it.
+
+      The contacts structure (what an Ismou contact holds, which Samsung Contacts edits by) is
+      tied to the account type through this same service: Contacts apps read it from the package
+      that declares the sync adapter. Declared anywhere else, the account stays read-only.
     -->
     <service
       android:name="net.ismou.contacts.ContactsSyncService"
@@ -20,6 +22,9 @@
       <meta-data
         android:name="android.content.SyncAdapter"
         android:resource="@xml/ismou_contacts_sync" />
+      <meta-data
+        android:name="android.provider.CONTACTS_STRUCTURE"
+        android:resource="@xml/ismou_contacts" />
     </service>
   </application>
 </manifest>

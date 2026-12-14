@@ -12,7 +12,8 @@
     "./diagram": "./src/diagram/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@ismou-workspace/contracts": "catalog:",
@@ -56,6 +57,7 @@
     "react-native-webview": "catalog:",
     "react-native-worklets": "catalog:",
     "shiki": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
