@@ -1,0 +1,27 @@
+{
+  "name": "@ismou-workspace/mobile-pass-vault",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Expo module of Ismou Pass on Android: the vault on the phone for the app's screens (unlock, items, settings, the picker's answers), over the Kotlin vault (`@ismou-workspace/mobile-pass-vault-core`) and the autofill module (`@ismou-workspace/mobile-pass-autofill`), which it hosts.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-pass-autofill": "workspace:*",
+    "@ismou-workspace/mobile-pass-vault-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  }
+}

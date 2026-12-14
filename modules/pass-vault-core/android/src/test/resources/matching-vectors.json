@@ -1,0 +1,1251 @@
+{
+  "format": "pass-matching-vectors/1",
+  "source": "pass/contracts/src/vault/matching.ts (siteOf, matchSite, matchLogin) at generation time",
+  "matchSite": [
+    {
+      "saved": "https://login.example.com",
+      "page": "https://login.example.com",
+      "score": 2
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://example.com:443",
+      "score": 1
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://www.example.com",
+      "score": 1
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://login.example.com",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://login.example.com",
+      "score": 1
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://example.com:443",
+      "score": 2
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://www.example.com",
+      "score": 1
+    },
+    {
+      "saved": "https://example.com",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://example.com",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://login.example.com",
+      "score": 1
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://example.com:443",
+      "score": 2
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://www.example.com",
+      "score": 1
+    },
+    {
+      "saved": "http://example.com",
+      "page": "http://example.com",
+      "score": 2
+    },
+    {
+      "saved": "http://example.com",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "http://example.com",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "http://localhost:3000",
+      "score": 2
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://localhost:3000",
+      "score": 2
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "http://localhost:3000",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "http://localhost:3000",
+      "score": 2
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://localhost:3000",
+      "score": 2
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://localhost:3000",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://a.github.io",
+      "score": 2
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://a.github.io",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://github.io",
+      "score": 2
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://github.io",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://192.168.0.10",
+      "score": 2
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "http://192.168.0.10",
+      "score": 2
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://192.168.0.10",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://shop.example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://example.co.uk",
+      "score": 2
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://other.example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "example.co.uk",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://shop.example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://example.co.uk",
+      "score": 2
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://other.example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://example.co.uk",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://shop.example.co.uk",
+      "score": 2
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://other.example.co.uk",
+      "score": 1
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://shop.example.co.uk",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://example.org:8443",
+      "score": 2
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 2
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "https://example.org:8443",
+      "page": "not a url",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://login.example.com",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://example.com:443",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://www.example.com",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "http://example.com",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "http://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://localhost:3000",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://a.github.io",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://c.github.io",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://github.io",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "http://192.168.0.10",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://shop.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://other.example.co.uk",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://example.org",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://example.org:8443",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "https://EXAMPLE.org:8443/path?q=1",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "androidapp://com.example.app",
+      "score": 0
+    },
+    {
+      "saved": "androidapp://com.example.app",
+      "page": "not a url",
+      "score": 0
+    }
+  ],
+  "matchLogin": [
+    {
+      "urls": [
+        "http://example.org",
+        "https://login.example.com"
+      ],
+      "page": "https://login.example.com",
+      "score": 2
+    }
+  ]
+}

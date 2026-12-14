@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'net.ismou'
+version = '0.1.0'
+
+android {
+  namespace "net.ismou.pass.vault"
+
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// The vault (Kotlin, no Expo) and the autofill module (the account, the services, the picker's flows),
+// whatever names autolinking gave their Gradle projects. This Expo module is the JavaScript side of both.
+def passVaultCore = rootProject.allprojects.find { it.name.endsWith('mobile-pass-vault-core') }
+def passAutofill = rootProject.allprojects.find { it.name.endsWith('mobile-pass-autofill') }
+
+dependencies {
+  api passVaultCore
+  implementation passAutofill
+
+  testImplementation "junit:junit:4.13.2"
+}

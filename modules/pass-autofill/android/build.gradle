@@ -1,0 +1,37 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'net.ismou'
+version = '0.1.0'
+
+android {
+  namespace "net.ismou.pass.autofill"
+
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// The vault core, whatever name autolinking gave its Gradle project (as contacts-sync does for native-core).
+// Not the Expo module (mobile-pass-vault): that one depends on this module, so it can't be a dependency.
+def passVaultCore = rootProject.allprojects.find { it.name.endsWith('mobile-pass-vault-core') }
+// The Ismou account: the vault's session is the account's Pass token, and its address for Pass.
+def nativeCore = rootProject.allprojects.find { it.name.endsWith('mobile-native-core') }
+
+dependencies {
+  api passVaultCore
+  api nativeCore
+  // The Credential Manager provider API (passwords and passkeys, Android 14+ for the passkeys).
+  implementation "androidx.credentials:credentials:1.6.0"
+
+  testImplementation "junit:junit:4.13.2"
+  // The reference org.json for the JVM tests: Android's own is a stub there.
+  testImplementation "org.json:json:20240303"
+}

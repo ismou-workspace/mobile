@@ -1,0 +1,6 @@
+{
+  "name": "@ismou-workspace/mobile-pass-vault-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Kotlin vault of Ismou Pass on Android, as plain Kotlin with no Expo module: the end-to-end encryption, the items, the Pass API client, the encrypted local cache, the site and app matching and the passkeys. The Expo module (`@ismou-workspace/mobile-pass-vault`) and the autofill services (`@ismou-workspace/mobile-pass-autofill`) build on it."
+}

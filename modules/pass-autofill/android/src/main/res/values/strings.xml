@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="pass_autofill_service_label">Ismou Pass</string>
+  <string name="pass_settings_label">Ismou Pass settings</string>
+  <string name="pass_autofill_unlock">Unlock Ismou Pass</string>
+  <string name="pass_autofill_other_items">Other Ismou Pass items</string>
+  <string name="pass_autofill_untitled">Untitled</string>
+  <string name="pass_credential_open">Open Ismou Pass</string>
+  <string name="pass_credential_unlock">Unlock Ismou Pass</string>
+  <string name="pass_credential_save">Save in Ismou Pass</string>
+  <string name="pass_credential_failed">Ismou Pass could not answer this request.</string>
+  <string name="pass_save_failed">Ismou Pass could not save this login.</string>
+</resources>
