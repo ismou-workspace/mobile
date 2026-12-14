@@ -1,0 +1,48 @@
+{
+  "name": "@ismou-workspace/mobile-pass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ismou Pass on Android: the vault on the phone, its items, the generator and the picker of the autofill, signed in with the device's Ismou account.",
+  "main": "expo-router/entry",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "brand-assets": "node scripts/brand-assets.mjs"
+  },
+  "dependencies": {
+    "@expo-google-fonts/geist": "catalog:",
+    "@ismou-workspace/mobile-account": "workspace:*",
+    "@ismou-workspace/mobile-pass-vault": "workspace:*",
+    "@ismou-workspace/mobile-platform": "workspace:*",
+    "@ismou-workspace/mobile-ui": "workspace:*",
+    "@ismou-workspace/translations": "catalog:",
+    "@wordlist/english-eff": "catalog:",
+    "expo": "catalog:",
+    "expo-build-properties": "catalog:",
+    "expo-clipboard": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-crypto": "catalog:",
+    "expo-font": "catalog:",
+    "expo-router": "catalog:",
+    "expo-splash-screen": "catalog:",
+    "expo-status-bar": "catalog:",
+    "expo-system-ui": "catalog:",
+    "phosphor-react-native": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/ui": "catalog:",
+    "@resvg/resvg-js": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
