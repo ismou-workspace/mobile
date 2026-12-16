@@ -1,13 +1,15 @@
 import { type AvatarDefinition, renderAvatarSvg, validateAvatar } from 'open-bot-avatar';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { useEffect, useId, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Defs, Ellipse, RadialGradient, Stop, SvgXml } from 'react-native-svg';
 import definitionJson from './mascot/mascot.definition.json';
 import { useColors } from './theme';
 
 /*
  * The platform's mascot: open-bot-avatar's shape, drawn flat (no depth) as an SVG, idle or
  * thinking. Its clock ticks while mounted, so the eyes glance about and blink, and stops on unmount.
+ * A soft white highlight sits at its upper left, as on the web (the 2.5D look), drawn over the body
+ * and not clipped to it.
  */
 
 const FRAMES_PER_SECOND = 12;
@@ -33,6 +35,8 @@ export interface MascotProps {
 export function Mascot({ size, color, eyeColor, thinking = false, label }: MascotProps) {
   const colors = useColors();
   const [time, setTime] = useState(0);
+  // One gradient per mascot: a screen draws several. Colons out, for url().
+  const highlightId = `mascot-highlight-${useId().replace(/:/g, '')}`;
 
   useEffect(() => {
     const started = Date.now();
@@ -60,6 +64,31 @@ export function Mascot({ size, color, eyeColor, thinking = false, label }: Masco
       accessibilityLabel={label || undefined}
     >
       <SvgXml xml={xml} width={size} height={size} />
+      {/* The 2.5D highlight, over the body's upper left. Not clipped to the body: it moves with it. */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        style={StyleSheet.absoluteFill}
+      >
+        <Svg viewBox="0 0 100 100" width={size} height={size}>
+          <Defs>
+            <RadialGradient id={highlightId} cx="50%" cy="50%" rx="50%" ry="50%" fx="50%" fy="50%">
+              <Stop offset="0" stopColor="white" stopOpacity="0.35" />
+              <Stop offset="0.7" stopColor="white" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Ellipse
+            cx={36}
+            cy={30}
+            rx={14}
+            ry={8}
+            rotation={-25}
+            origin="36, 30"
+            fill={`url(#${highlightId})`}
+          />
+        </Svg>
+      </View>
     </View>
   );
 }

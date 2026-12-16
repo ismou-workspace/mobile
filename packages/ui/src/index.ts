@@ -37,6 +37,7 @@ export { SectionHeader } from './section-header';
 export { SecureField } from './secure-field';
 export { SegmentedControl, type SegmentedOption } from './segmented-control';
 export { SignInWithIsmouButton } from './sign-in-with-ismou';
+export { StatusLine } from './status-line';
 export { StatusScreen } from './status-screen';
 export { Stepper } from './stepper';
 export { Switch } from './switch';

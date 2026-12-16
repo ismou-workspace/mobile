@@ -22,6 +22,8 @@ export interface TopBarProps {
   options: {
     title?: string;
     headerTitle?: string | ((props: { children: string; tintColor?: string }) => ReactNode);
+    /** A line under the title, muted (what an agent is doing now). */
+    headerSubtitle?: ReactNode;
     headerLeft?: (props: { canGoBack?: boolean; tintColor?: string }) => ReactNode;
     headerRight?: (props: { tintColor?: string }) => ReactNode;
     headerTitleStyle?: TextStyle;
@@ -94,7 +96,10 @@ export function TopBar({ options, route, navigation, back }: TopBarProps) {
     <View style={{ backgroundColor: colors.background, paddingTop: insets.top }}>
       <View style={styles.row}>
         <View style={[styles.slot, styles.leftSlot]}>{left}</View>
-        <View style={styles.center}>{title}</View>
+        <View style={styles.center}>
+          {title}
+          {options.headerSubtitle ?? null}
+        </View>
         <View style={[styles.slot, styles.rightSlot]}>{right}</View>
       </View>
     </View>
