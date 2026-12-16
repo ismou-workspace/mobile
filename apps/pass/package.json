@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/mobile-pass",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Ismou Pass on Android: the vault on the phone, its items, the generator and the picker of the autofill, signed in with the device's Ismou account.",
   "main": "expo-router/entry",
