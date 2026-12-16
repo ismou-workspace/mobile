@@ -1,11 +1,10 @@
 import type {
-  Agent,
   ConversationSummary,
   MessageResult,
   SearchKind,
   SearchResults,
 } from '@ismou-workspace/artemis-contracts';
-import { useAgents, useSearch } from '@ismou-workspace/artemis-contracts/client';
+import { useSearch } from '@ismou-workspace/artemis-contracts/client';
 import {
   BrandMark,
   EmptyState,
@@ -17,18 +16,11 @@ import {
 } from '@ismou-workspace/mobile-ui';
 import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
 import { useRouter } from 'expo-router';
-import {
-  ChatCircleIcon,
-  ChatsCircleIcon,
-  MagnifyingGlassIcon,
-  RobotIcon,
-  XIcon,
-} from 'phosphor-react-native';
+import { ChatCircleIcon, ChatsCircleIcon, MagnifyingGlassIcon, XIcon } from 'phosphor-react-native';
 import { type ReactNode, useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, StyleSheet, View } from 'react-native';
-import { AgentMascot } from '@/agents/agent-mascot';
 import { AccountAvatar } from '@/sidebar/account-avatar';
-import { openPanel, type PanelTarget } from '@/spatial/store';
+import { openPanel, type PanelTarget, showPage } from '@/spatial/store';
 import { useMessages } from '@/translations';
 
 /** The size of a result's picture. */
@@ -50,9 +42,9 @@ function groupOf<Kind extends SearchKind>(results: SearchResults | undefined, ki
 }
 
 /**
- * Search across Artemis: the agents (by their name), the Artemis conversations (by their title) and
- * their messages; with nothing typed, the latest of each. A result opens in the panel, then the
- * search closes: an agent's chat, a conversation, a message at its place in it.
+ * Search across Artemis: its conversations (by their title) and their messages; with nothing typed,
+ * the latest conversations. A result closes the search: a side chat or a message in it opens in the
+ * panel, the main chat opens the home.
  */
 export default function SearchScreen() {
   const colors = useColors();
@@ -64,7 +56,6 @@ export default function SearchScreen() {
   const [filter, setFilter] = useState<SearchKind>();
   const searching = query.trim() !== '';
   const { results, settled, loading } = useSearch(query, searching ? filter : undefined, true);
-  const agentList = useAgents().data ?? [];
 
   const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short' });
   const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
@@ -80,63 +71,50 @@ export default function SearchScreen() {
     router.back();
   };
 
-  const agentResult = (agent: Agent): Result => ({
-    id: agent.id,
-    title: agent.name,
-    media: <AgentMascot look={agent} size={MEDIA_SIZE} thinking={agent.running} />,
-    details: [when(agent.updatedAt)],
-    onPress: () => show({ kind: 'agent', agentId: agent.id }),
-  });
-
   const conversationResult = (conversation: ConversationSummary): Result => ({
     id: conversation.id,
     title: conversation.title ?? t.conversations.untitled,
-    media: (
+    media: conversation.isMain ? (
+      <BrandMark size={MEDIA_SIZE} />
+    ) : (
       <View style={[styles.media, { backgroundColor: colors.surface }]}>
         <ChatCircleIcon size={20} color={colors.muted} />
       </View>
     ),
     details: [when(conversation.updatedAt)],
-    onPress: () => show({ kind: 'conversation', conversationId: conversation.id }),
+    onPress: () => {
+      if (conversation.isMain) {
+        showPage('home');
+        router.back();
+      } else {
+        show({ kind: 'conversation', conversationId: conversation.id });
+      }
+    },
   });
 
-  const messageResult = (message: MessageResult): Result => {
-    // An agent's conversation opens as the agent's chat, at the message.
-    const agentId = agentList.find((agent) => agent.conversationId === message.conversation.id)?.id;
-    return {
-      id: message.id,
-      title: message.conversation.title ?? t.conversations.untitled,
-      media:
-        message.author === 'assistant' ? (
-          <BrandMark size={MEDIA_SIZE} />
-        ) : (
-          <AccountAvatar size={MEDIA_SIZE} />
-        ),
-      details: [message.excerpt, when(message.createdAt)],
-      onPress: () =>
-        show(
-          agentId
-            ? { kind: 'agent', agentId, messageId: message.id }
-            : {
-                kind: 'conversation',
-                conversationId: message.conversation.id,
-                messageId: message.id,
-              },
-        ),
-    };
-  };
+  const messageResult = (message: MessageResult): Result => ({
+    id: message.id,
+    title: message.conversation.title ?? t.conversations.untitled,
+    media:
+      message.author === 'assistant' ? (
+        <BrandMark size={MEDIA_SIZE} />
+      ) : (
+        <AccountAvatar size={MEDIA_SIZE} />
+      ),
+    details: [message.excerpt, when(message.createdAt)],
+    onPress: () =>
+      show({
+        kind: 'conversation',
+        conversationId: message.conversation.id,
+        messageId: message.id,
+      }),
+  });
 
-  const agents = groupOf(results.data, 'agents');
   const conversations = groupOf(results.data, 'conversations');
   const messages = groupOf(results.data, 'messages');
   const sections =
     settled === ''
       ? [
-          {
-            key: 'agents',
-            title: t.agents.section,
-            data: (agents?.items ?? []).map(agentResult),
-          },
           {
             key: 'recent',
             title: t.search.recent,
@@ -144,11 +122,6 @@ export default function SearchScreen() {
           },
         ].filter((section) => section.data.length > 0)
       : [
-          {
-            key: 'agents',
-            title: t.agents.section,
-            data: (agents?.items ?? []).map(agentResult),
-          },
           {
             key: 'conversations',
             title: t.search.conversations,
@@ -201,7 +174,6 @@ export default function SearchScreen() {
         </View>
         {searching ? (
           <View style={styles.chips}>
-            {chip('agents', t.agents.section, RobotIcon, agents?.total)}
             {chip('conversations', t.search.conversations, ChatsCircleIcon, conversations?.total)}
             {chip('messages', t.search.messages, ChatCircleIcon, messages?.total)}
           </View>

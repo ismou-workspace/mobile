@@ -18,79 +18,21 @@ export const fr: Translation<ArtemisMessages> = {
   layout: {
     appName: 'Artemis',
     navigation: 'Artemis',
-    newConversation: 'Nouvelle conversation',
     settings: 'Réglages',
-    conversations: 'Conversations',
-    noConversations: 'Vos conversations s’afficheront ici.',
     backToArtemis: 'Revenir à Artemis',
     search: 'Rechercher',
     account: (name: string) => `${name}, réglages`,
     conversationsFailed: 'Les conversations n’ont pas pu être chargées',
   },
-  home: {
-    placeholder: 'Demandez quelque chose à Artemis…',
-  },
-  agents: {
-    section: 'Agents',
-    new: 'Nouvel agent',
-    full: (max: number) => `Un compte compte ${max} agents au maximum : supprimez-en un d’abord.`,
-    none: 'Vos agents s’afficheront ici.',
-    running: 'Rédige une réponse',
+  /** Les conversations secondaires : ouvertes à côté du chat principal d’Artemis. */
+  chats: {
+    section: 'Chats secondaires',
+    new: 'Nouveau chat',
+    none: 'Les chats que vous ouvrez à côté s’afficheront ici.',
     unread: 'Nouvelle réponse',
-    placeholder: (name: string) => `Écrire à ${name}`,
-    intro: (name: string) =>
-      `Votre conversation avec ${name}. Écrivez un message pour la commencer.`,
-    actionsFor: (name: string) => `Actions pour ${name}`,
-    loadFailed: 'Les agents n’ont pas pu être chargés',
-    notFound: 'Agent introuvable',
-    notFoundDescription: 'Il a été supprimé, ou il n’a jamais été à vous.',
-    back: 'Revenir à Artemis',
-    emptyTitle: 'Aucun agent pour l’instant',
-    emptyDescription:
-      'Un agent est un assistant à part : un nom, une couleur, une forme, et sa conversation avec vous.',
-    form: {
-      createTitle: 'Nouvel agent',
-      editTitle: 'Modifier l’agent',
-      name: 'Nom',
-      invalidName: (max: number) => `Donnez-lui un nom de 1 à ${max} caractères.`,
-      color: 'Couleur',
-      colors: {
-        blue: 'Bleu',
-        cyan: 'Turquoise',
-        green: 'Vert',
-        violet: 'Violet',
-        yellow: 'Jaune',
-        orange: 'Orange',
-        red: 'Rouge',
-      },
-      form: 'Forme',
-      forms: {
-        blob: 'Blob',
-        round: 'Rond',
-        squircle: 'Squircle',
-        flower: 'Fleur',
-        star: 'Étoile',
-        cloud: 'Nuage',
-      },
-      instructions: 'Instructions',
-      instructionsHint:
-        'Données dans chaque message de sa conversation : son rôle, son ton, ce qu’il fait ou évite.',
-      instructionsPlaceholder: 'Répondez brièvement, avec des mots simples.',
-      invalidInstructions: (max: number) =>
-        `Gardez les instructions à ${max} caractères au maximum.`,
-      failed: 'L’agent n’a pas pu être enregistré',
-    },
-    delete: {
-      title: (name: string) => `Supprimer « ${name} » ?`,
-      description: 'L’agent disparaît définitivement, avec sa conversation et ses fichiers.',
-      failed: 'L’agent n’a pas pu être supprimé',
-    },
   },
   conversations: {
     untitled: 'Nouvelle conversation',
-    notFound: 'Conversation introuvable',
-    notFoundDescription: 'Elle a été supprimée, ou elle n’a jamais été à vous.',
-    startNew: 'Démarrer une conversation',
     loadFailed: 'La conversation n’a pas pu être chargée',
     rename: {
       title: 'Renommer la conversation',
@@ -207,7 +149,6 @@ export const fr: Translation<ArtemisMessages> = {
   },
   search: {
     placeholder: 'Rechercher dans Artemis',
-    agents: 'Agents',
     conversations: 'Conversations',
     messages: 'Messages',
     recent: 'Conversations récentes',
@@ -223,16 +164,13 @@ export const fr: Translation<ArtemisMessages> = {
       general: 'Général',
       memory: 'Mémoire',
       skills: 'Compétences',
+      conversations: 'Conversations',
       administration: 'Administration',
     },
     preferences: {
       title: 'Vos préférences',
       description: 'Elles s’appliquent à chaque conversation que vous démarrez.',
       loadFailed: 'Vos préférences n’ont pas pu être chargées',
-      instructions: 'Instructions',
-      instructionsHint: 'Ce qu’Artemis doit savoir de vous, ou comment il doit répondre.',
-      instructionsPlaceholder: 'Je suis professeur à Lyon. Répondez brièvement, en français.',
-      instructionsTooLong: (max: number) => `${max} caractères au maximum.`,
       memory: 'Retenir ce que je dis à Artemis',
       memoryHint:
         'Artemis note ce qu’il apprend de vous au fil des échanges, et s’en souvient dans les nouvelles conversations.',
@@ -278,6 +216,17 @@ export const fr: Translation<ArtemisMessages> = {
       uploadFailed: 'La compétence n’a pas pu être ajoutée',
       updateFailed: 'La compétence n’a pas pu être modifiée',
       removeFailed: 'La compétence n’a pas pu être retirée',
+    },
+    conversations: {
+      title: 'Supprimer toutes les conversations',
+      description:
+        'Chaque conversation sera définitivement supprimée, avec ses fichiers et ce qu’Artemis en a retenu. Le chat principal repart vide.',
+      open: 'Supprimer toutes les conversations',
+      dialogTitle: 'Supprimer toutes les conversations ?',
+      dialogDescription:
+        'Votre chat principal et tous vos chats secondaires seront définitivement supprimés. Ceci est irréversible.',
+      confirm: 'Tout supprimer',
+      failed: 'Les conversations n’ont pas pu être supprimées',
     },
     forgetAll: {
       sectionTitle: 'Tout oublier',

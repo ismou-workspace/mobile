@@ -6,12 +6,11 @@ import { useSyncExternalStore } from 'react';
  * opened: swiping back to the home keeps it, a swipe from the home brings it back.
  */
 
-/** The pages, left to right: the sidebar, the home, the panel. */
+/** The pages, left to right: the sidebar, the home (Artemis's main chat), the panel. */
 export type Page = 'sidebar' | 'home' | 'panel';
 
-/** What the panel shows. A new conversation has no id until its first message starts it. */
+/** What the panel shows: a side chat, or a new one, which has no id until its first message starts it. */
 export type PanelTarget =
-  | { kind: 'agent'; agentId: string; messageId?: string }
   | { kind: 'conversation'; conversationId: string; messageId?: string }
   | { kind: 'new'; session: string };
 
@@ -57,17 +56,13 @@ export function showPage(page: Page) {
   setState({ ...state, page });
 }
 
-/** Empties the panel (its conversation was deleted, its agent too) and comes back home. */
+/** Empties the panel (its chat was deleted) and comes back home. */
 export function closePanel() {
   setState({ page: 'home', panel: null });
 }
 
 /** Whether `target` is what the panel shows. */
 export function isShown(target: PanelTarget, panel: PanelTarget | null): boolean {
-  if (!panel || panel.kind !== target.kind) return false;
-  if (panel.kind === 'agent' && target.kind === 'agent') return panel.agentId === target.agentId;
-  if (panel.kind === 'conversation' && target.kind === 'conversation') {
-    return panel.conversationId === target.conversationId;
-  }
-  return false;
+  if (panel?.kind !== 'conversation' || target.kind !== 'conversation') return false;
+  return panel.conversationId === target.conversationId;
 }

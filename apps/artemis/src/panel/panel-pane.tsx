@@ -1,6 +1,5 @@
 import { ApiError } from '@ismou-workspace/app-client';
 import {
-  useAgents,
   useCapabilities,
   useConversation,
   useKeepTurn,
@@ -10,16 +9,13 @@ import {
   EmptyState,
   Loading,
   Text,
-  ThemeProvider,
   TopBar,
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { CaretLeftIcon, DotsThreeVerticalIcon } from 'phosphor-react-native';
-import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { AgentActionsSheet } from '@/agents/agent-actions-sheet';
-import { AgentMascot } from '@/agents/agent-mascot';
+import { CaretLeftIcon } from 'phosphor-react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { ChatIntro } from '@/chat/chat-intro';
 import { ConversationMenuButton } from '@/chat/conversation-actions-sheet';
 import { ConversationChat } from '@/chat/conversation-chat';
@@ -68,101 +64,10 @@ function titleText(text: string) {
   );
 }
 
-/** An agent's page takes the agent's colour: its composer, bubbles and primary. Elsewhere, pink. */
-function AgentPanel({ agentId, messageId }: { agentId: string; messageId?: string }) {
-  const agent = useAgents().data?.find((entry) => entry.id === agentId);
-  return (
-    <ThemeProvider primary={agent?.color ?? 'pink'}>
-      <AgentPanelContent agentId={agentId} messageId={messageId} />
-    </ThemeProvider>
-  );
-}
-
-/** An agent's chat, its mascot and name in the bar; its menu edits or deletes it. */
-function AgentPanelContent({ agentId, messageId }: { agentId: string; messageId?: string }) {
-  const t = useMessages();
-  const colors = useColors();
-  const agents = useAgents();
-  const agent = agents.data?.find((entry) => entry.id === agentId);
-  const canSend = useCapabilities().data?.assistant ?? true;
-  const conversation = useConversation(agent?.conversationId);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  if (agents.isError) {
-    return (
-      <PanelFrame bar={<PanelBar title={titleText(t.agents.loadFailed)} />}>
-        <EmptyState title={t.agents.loadFailed} description={agents.error.message} />
-      </PanelFrame>
-    );
-  }
-  if (!agent) {
-    return (
-      <PanelFrame bar={<PanelBar title={titleText('')} />}>
-        {agents.data ? (
-          <EmptyState
-            title={t.agents.notFound}
-            description={t.agents.notFoundDescription}
-            action={{ label: t.agents.back, onPress: () => showPage('home') }}
-          />
-        ) : (
-          <Loading />
-        )}
-      </PanelFrame>
-    );
-  }
-
-  // A conversation starts with the first message: until then it has none, and is not an error.
-  const notStarted =
-    conversation.error instanceof ApiError && conversation.error.status === NOT_FOUND;
-  const title = (
-    <View style={styles.titleRow}>
-      <AgentMascot look={agent} size={30} thinking={agent.running} />
-      {titleText(agent.name)}
-    </View>
-  );
-  const menu = (
-    <>
-      <Pressable
-        onPress={() => setMenuOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={t.agents.actionsFor(agent.name)}
-        hitSlop={8}
-        style={styles.menu}
-      >
-        <DotsThreeVerticalIcon size={22} color={colors.text} weight="bold" />
-      </Pressable>
-      <AgentActionsSheet agent={agent} visible={menuOpen} onClose={() => setMenuOpen(false)} />
-    </>
-  );
-
-  const body =
-    conversation.isError && !notStarted ? (
-      <EmptyState title={t.conversations.loadFailed} description={conversation.error.message} />
-    ) : !conversation.data && !notStarted ? (
-      <Loading />
-    ) : (
-      <ConversationChat
-        conversationId={agent.conversationId}
-        conversation={notStarted ? undefined : conversation.data}
-        placeholder={t.agents.placeholder(agent.name)}
-        agentId={agent.id}
-        messageId={messageId}
-        canSend={canSend}
-        onStarted={() => undefined}
-        intro={
-          <ChatIntro
-            canSend={canSend}
-            mascot={<AgentMascot look={agent} size={96} label={agent.name} />}
-            title={agent.name}
-            body={t.agents.intro(agent.name)}
-          />
-        }
-      />
-    );
-  return <PanelFrame bar={<PanelBar title={title} menu={menu} />}>{body}</PanelFrame>;
-}
-
-/** An Artemis conversation (not an agent's), the version shown, at the message it was opened at. */
+/**
+ * A side chat, the version shown, at the message it was opened at. A chat not started yet is not
+ * held: its first message starts it, under its id.
+ */
 function ConversationPanel({
   conversationId,
   messageId,
@@ -174,31 +79,24 @@ function ConversationPanel({
   const shared = useSharedMessages();
   const canSend = useCapabilities().data?.assistant ?? true;
   const conversation = useConversation(conversationId);
-  // The answer started on the screen before (a new conversation) streams on while this one loads.
+  // The answer started on the screen before (a new chat) streams on while this one loads.
   useKeepTurn(conversationId);
+  const notStarted =
+    conversation.error instanceof ApiError && conversation.error.status === NOT_FOUND;
   const data = conversation.data;
 
-  if (conversation.isError) {
-    const notFound =
-      conversation.error instanceof ApiError && conversation.error.status === NOT_FOUND;
+  if (conversation.isError && !notStarted) {
     return (
       <PanelFrame bar={<PanelBar title={titleText(t.conversations.untitled)} />}>
         <EmptyState
-          title={notFound ? t.conversations.notFound : t.conversations.loadFailed}
-          description={notFound ? t.conversations.notFoundDescription : conversation.error.message}
-          action={
-            notFound
-              ? {
-                  label: t.conversations.startNew,
-                  onPress: () => openPanel({ kind: 'new', session: String(Date.now()) }),
-                }
-              : { label: shared.common.retry, onPress: () => void conversation.refetch() }
-          }
+          title={t.conversations.loadFailed}
+          description={conversation.error.message}
+          action={{ label: shared.common.retry, onPress: () => void conversation.refetch() }}
         />
       </PanelFrame>
     );
   }
-  if (!data) {
+  if (!data && !notStarted) {
     return (
       <PanelFrame bar={<PanelBar title={titleText('')} />}>
         <Loading label={shared.common.loading} />
@@ -209,15 +107,14 @@ function ConversationPanel({
     <PanelFrame
       bar={
         <PanelBar
-          title={titleText(data.title ?? t.conversations.untitled)}
-          menu={<ConversationMenuButton conversation={data} />}
+          title={titleText(data?.title ?? t.conversations.untitled)}
+          menu={data ? <ConversationMenuButton conversation={data} /> : undefined}
         />
       }
     >
       <ConversationChat
         conversationId={conversationId}
         conversation={data}
-        agentId={data.agentId ?? undefined}
         messageId={messageId}
         canSend={canSend}
         onStarted={() => undefined}
@@ -227,12 +124,12 @@ function ConversationPanel({
   );
 }
 
-/** A new Artemis conversation: its first message starts it, and the panel then shows it. */
+/** A new side chat: its first message starts it, and the panel then shows it. */
 function NewPanel() {
   const t = useMessages();
   const canSend = useCapabilities().data?.assistant ?? true;
   return (
-    <PanelFrame bar={<PanelBar title={titleText(t.layout.newConversation)} />}>
+    <PanelFrame bar={<PanelBar title={titleText(t.chats.new)} />}>
       <ConversationChat
         canSend={canSend}
         onStarted={(conversationId) => openPanel({ kind: 'conversation', conversationId })}
@@ -246,15 +143,6 @@ function NewPanel() {
 export function PanelPane({ target }: { target: PanelTarget | null }) {
   const colors = useColors();
   if (target === null) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
-  if (target.kind === 'agent') {
-    return (
-      <AgentPanel
-        key={`agent:${target.agentId}`}
-        agentId={target.agentId}
-        messageId={target.messageId}
-      />
-    );
-  }
   if (target.kind === 'conversation') {
     return (
       <ConversationPanel
@@ -271,6 +159,4 @@ const styles = StyleSheet.create({
   frame: { flex: 1 },
   content: { flex: 1, minHeight: 0 },
   title: { fontSize: 22, fontWeight: '500', flexShrink: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' },
-  menu: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
 });

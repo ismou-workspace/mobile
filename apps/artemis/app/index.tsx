@@ -5,8 +5,8 @@ import { SpatialLayout } from '@/spatial/spatial-layout';
 import { useSpatialState } from '@/spatial/store';
 
 /**
- * Artemis's one screen: the sidebar, the home and the panel, side by side. The screens pushed over
- * it (the search, the settings, an agent's form) are stack screens of their own.
+ * Artemis's one screen: the sidebar, the home (its main chat) and the panel, side by side. The
+ * screens pushed over it (the search, the settings) are stack screens of their own.
  */
 export default function SpatialScreen() {
   const { panel } = useSpatialState();

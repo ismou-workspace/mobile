@@ -28,6 +28,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="memory/index" options={{ title: t.tabs.memory }} />
       <Stack.Screen name="memory/[id]" options={{ title: t.memory.title }} />
       <Stack.Screen name="skills" options={{ title: t.tabs.skills }} />
+      <Stack.Screen name="conversations" options={{ title: t.tabs.conversations }} />
       <Stack.Screen name="admin" options={{ title: t.tabs.administration }} />
     </Stack>
   );

@@ -5,6 +5,7 @@ import { type Href, useRouter } from 'expo-router';
 import {
   ArrowSquareOutIcon,
   BrainIcon,
+  ChatsCircleIcon,
   type IconProps,
   PuzzlePieceIcon,
   ShieldCheckIcon,
@@ -44,6 +45,11 @@ export default function SettingsScreen() {
     { href: '/settings/general', label: t.settings.tabs.general, icon: SlidersHorizontalIcon },
     { href: '/settings/memory', label: t.settings.tabs.memory, icon: BrainIcon },
     { href: '/settings/skills', label: t.settings.tabs.skills, icon: PuzzlePieceIcon },
+    {
+      href: '/settings/conversations',
+      label: t.settings.tabs.conversations,
+      icon: ChatsCircleIcon,
+    },
   ];
   if (administrator) {
     pages.push({

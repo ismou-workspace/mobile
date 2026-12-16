@@ -1,28 +1,21 @@
 import { useAppSession } from '@ismou-workspace/app-client';
-import {
-  type Agent,
-  type ConversationSummary,
-  MAX_AGENTS,
-} from '@ismou-workspace/artemis-contracts';
-import { useAgents, useConversations } from '@ismou-workspace/artemis-contracts/client';
-import { SectionHeader, Text, useColors } from '@ismou-workspace/mobile-ui';
+import type { ConversationSummary } from '@ismou-workspace/artemis-contracts';
+import { useConversations } from '@ismou-workspace/artemis-contracts/client';
+import { BrandMark, SectionHeader, Text, useColors } from '@ismou-workspace/mobile-ui';
 import { useRouter } from 'expo-router';
 import { MagnifyingGlassIcon, PlusIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AgentActionsSheet } from '@/agents/agent-actions-sheet';
-import { AgentRow } from '@/agents/agent-row';
 import { ConversationActionsSheet } from '@/chat/conversation-actions-sheet';
-import { isShown, openPanel, useSpatialState } from '@/spatial/store';
+import { isShown, openPanel, showPage, useSpatialState } from '@/spatial/store';
 import { useMessages } from '@/translations';
 import { AccountAvatar } from './account-avatar';
 
 /**
- * The sidebar: the search, the agents (each opens its conversation in the panel, with a button to
- * add one), then the history of Artemis's own conversations (not an agent's). At its foot, the
- * account (its settings) and a new conversation. A long press on an agent or a conversation opens
- * its actions.
+ * The sidebar: the search, Artemis's main chat, then the side chats, each opened in the panel, with a
+ * `+` to start one. At its foot, the account (its settings). A long press on a side chat opens its
+ * actions.
  */
 export function Sidebar() {
   const colors = useColors();
@@ -31,52 +24,38 @@ export function Sidebar() {
   const router = useRouter();
   const { account } = useAppSession();
   const { panel } = useSpatialState();
-  const agents = useAgents();
   const conversations = useConversations();
-  const [agentMenu, setAgentMenu] = useState<{ agent: Agent; visible: boolean }>();
   const [conversationMenu, setConversationMenu] = useState<{
     conversation: ConversationSummary;
     visible: boolean;
   }>();
-  const agentList = agents.data ?? [];
-  const history = (conversations.data ?? []).filter(
-    (conversation) => conversation.agentId === null,
-  );
-  const full = agentList.length >= MAX_AGENTS;
+  const sideChats = (conversations.data ?? []).filter((conversation) => !conversation.isMain);
 
   const header = (
     <View>
-      <SectionHeader
-        label={t.agents.section}
-        action={
-          <Pressable
-            onPress={() => router.push('/agents/form')}
-            disabled={full}
-            accessibilityRole="button"
-            accessibilityLabel={t.agents.new}
-            accessibilityState={{ disabled: full }}
-            hitSlop={10}
-            style={styles.sectionAction}
-          >
-            <PlusIcon size={18} color={full ? colors.border : colors.muted} />
-          </Pressable>
-        }
-      />
-      {agents.data && agentList.length === 0 ? (
-        <Text style={[styles.hint, { color: colors.muted }]}>{t.agents.none}</Text>
-      ) : null}
-      {agentList.map((agent) => (
-        <AgentRow
-          key={agent.id}
-          agent={agent}
-          size="small"
-          active={isShown({ kind: 'agent', agentId: agent.id }, panel)}
-          onPress={() => openPanel({ kind: 'agent', agentId: agent.id })}
-          onLongPress={() => setAgentMenu({ agent, visible: true })}
+      <Pressable
+        onPress={() => showPage('home')}
+        accessibilityRole="link"
+        style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.border }]}
+      >
+        <BrandMark size={28} />
+        <Text style={styles.title}>{t.layout.appName}</Text>
+      </Pressable>
+      <View style={styles.sideChatsLabel}>
+        <SectionHeader
+          label={t.chats.section}
+          action={
+            <Pressable
+              onPress={() => openPanel({ kind: 'new', session: String(Date.now()) })}
+              accessibilityRole="button"
+              accessibilityLabel={t.chats.new}
+              hitSlop={10}
+              style={styles.sectionAction}
+            >
+              <PlusIcon size={18} color={colors.muted} />
+            </Pressable>
+          }
         />
-      ))}
-      <View style={styles.historyLabel}>
-        <SectionHeader label={t.layout.conversations} />
       </View>
     </View>
   );
@@ -94,7 +73,7 @@ export function Sidebar() {
       </Pressable>
 
       <FlatList
-        data={history}
+        data={sideChats}
         keyExtractor={(conversation) => conversation.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
@@ -106,7 +85,7 @@ export function Sidebar() {
               <Text style={{ color: colors.danger }}>{t.layout.conversationsFailed}</Text>
             </Pressable>
           ) : (
-            <Text style={[styles.hint, { color: colors.muted }]}>{t.layout.noConversations}</Text>
+            <Text style={[styles.hint, { color: colors.muted }]}>{t.chats.none}</Text>
           )
         }
         renderItem={({ item: conversation }) => {
@@ -118,7 +97,7 @@ export function Sidebar() {
               onPress={() => openPanel({ kind: 'conversation', conversationId: conversation.id })}
               onLongPress={() => setConversationMenu({ conversation, visible: true })}
               accessibilityRole="link"
-              accessibilityLabel={unread ? `${title}, ${t.conversations.unread}` : title}
+              accessibilityLabel={unread ? `${title}, ${t.chats.unread}` : title}
               accessibilityState={{ selected: active }}
               style={[styles.item, active && { backgroundColor: colors.border }]}
             >
@@ -149,26 +128,8 @@ export function Sidebar() {
         >
           <AccountAvatar size={48} />
         </Pressable>
-        <Pressable
-          onPress={() => openPanel({ kind: 'new', session: String(Date.now()) })}
-          accessibilityRole="button"
-          accessibilityLabel={t.layout.newConversation}
-          style={[styles.newButton, { backgroundColor: colors.accent }]}
-        >
-          <PlusIcon size={20} color={colors.accentText} />
-          <Text style={[styles.newButtonText, { color: colors.accentText }]}>
-            {t.layout.newConversation}
-          </Text>
-        </Pressable>
       </View>
 
-      {agentMenu ? (
-        <AgentActionsSheet
-          agent={agentMenu.agent}
-          visible={agentMenu.visible}
-          onClose={() => setAgentMenu({ ...agentMenu, visible: false })}
-        />
-      ) : null}
       {conversationMenu ? (
         <ConversationActionsSheet
           conversation={conversationMenu.conversation}
@@ -194,7 +155,7 @@ const styles = StyleSheet.create({
   searchText: { fontSize: 15 },
   list: { paddingVertical: 8 },
   sectionAction: { padding: 4 },
-  historyLabel: { paddingTop: 16, paddingBottom: 4 },
+  sideChatsLabel: { paddingTop: 16, paddingBottom: 4 },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -210,19 +171,8 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 16,
     paddingHorizontal: 4,
   },
-  newButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-  },
-  newButtonText: { fontSize: 16, fontWeight: '600' },
 });

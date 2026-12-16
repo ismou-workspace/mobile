@@ -43,10 +43,10 @@ export interface Dictation {
 }
 
 /**
- * What the person dictates: recorded on the phone, written down by Artemis (`transcribe`). The
- * agent the message is for names it (none for Artemis itself). Failures are told, briefly.
+ * What the person dictates: recorded on the phone, written down by Artemis (`transcribe`). Failures
+ * are told, briefly.
  */
-export function useDictation(onError: (message: string) => void, agentId?: string): Dictation {
+export function useDictation(onError: (message: string) => void): Dictation {
   const t = useMessages();
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const [voice, setVoice] = useState<Voice>('idle');
@@ -83,7 +83,7 @@ export function useDictation(onError: (message: string) => void, agentId?: strin
       await recorder.stop();
       const uri = recorder.uri;
       if (!uri) throw new Error(t.chat.dictationFailed);
-      const text = await transcribe({ uri, name: 'dictation.m4a', type: 'audio/mp4' }, agentId);
+      const text = await transcribe({ uri, name: 'dictation.m4a', type: 'audio/mp4' });
       return text.trim();
     } catch (error) {
       onError(
