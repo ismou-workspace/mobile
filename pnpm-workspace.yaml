@@ -10,7 +10,7 @@ catalog:
   "@biomejs/biome": 2.6.9
   "@expo-google-fonts/geist": 0.4.2
   "@ismou-workspace/app-client": ^0.1.0
-  "@ismou-workspace/artemis-contracts": ^0.11.0
+  "@ismou-workspace/artemis-contracts": ^0.12.0
   "@ismou-workspace/contracts": ^0.8.2
   "@ismou-workspace/translations": ^0.5.10
   "@ismou-workspace/ui": ^0.6.6
