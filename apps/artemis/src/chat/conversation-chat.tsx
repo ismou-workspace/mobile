@@ -1,10 +1,4 @@
-import type {
-  ArtemisUIMessage,
-  Conversation,
-  Project,
-  TemporaryMode,
-  TurnInput,
-} from '@ismou-workspace/artemis-contracts';
+import type { ArtemisUIMessage, Conversation, TurnInput } from '@ismou-workspace/artemis-contracts';
 import {
   attachedEntitiesOf,
   attachedFilesOf,
@@ -28,7 +22,6 @@ import { type ComposedMessage, Composer, type Editing, editTint } from './compos
 import { MessageSheet } from './message-sheet';
 import { MessageVersions } from './message-versions';
 import { PersonMessage } from './person-message';
-import { useKeepAlive } from './temporary-chat';
 import { Thread } from './thread';
 import { useMessageFocus } from './use-message-focus';
 
@@ -50,17 +43,22 @@ function editOf(message: ArtemisUIMessage, text: string): TurnInput {
 }
 
 export interface ConversationChatProps {
-  /** The conversation; none for a new one, which its first message starts. */
+  /**
+   * The conversation's id: the one an agent's conversation has from the start, even before its
+   * first message. None for a new Artemis conversation, which its first message starts.
+   */
+  conversationId?: string;
+  /** The conversation, once it has messages. */
   conversation?: Conversation;
   /** Shown before the first message. */
   intro: ReactNode;
-  /** A new conversation: the project it starts in. */
-  project?: Project;
-  /** A new conversation: how it is temporary, if it is. */
-  temporary?: TemporaryMode;
-  /** Claude is set up: messages can be sent. */
+  /** What the composer says it is for. */
+  placeholder?: string;
+  /** A message of the conversation to bring into view, marked a moment (from the search). */
+  messageId?: string;
+  /** Artemis is set up: messages can be sent. */
   canSend: boolean;
-  /** A new conversation started: the screen moves to it. */
+  /** A new conversation started: its id. */
   onStarted: (conversationId: string) => void;
 }
 
@@ -71,15 +69,15 @@ export interface ConversationChatProps {
  * goes on, else the person's.
  */
 export function ConversationChat({
+  conversationId,
   conversation,
   intro,
-  project,
-  temporary,
+  placeholder,
+  messageId,
   canSend,
   onStarted,
 }: ConversationChatProps) {
   const t = useMessages();
-  const conversationId = conversation?.id;
   const kept = conversation?.messages ?? [];
   // The answer being written shows as it is written, in its place.
   const { running, answer } = useTurn(conversationId, isRunning(kept.at(-1)));
@@ -92,15 +90,12 @@ export function ConversationChat({
 
   const attachments = useAttachments();
   const entities = useEntityAttachments();
-  // A temporary chat that knows nothing of the person reaches none of their entities.
-  const personal = (conversation?.temporary ?? temporary) !== 'unpersonalized';
   const send = useSendTurn(conversationId, onStarted);
   const stop = useStopTurn();
   const selectBranch = useSelectBranch();
   const busy = running || send.isPending;
-  useKeepAlive(conversationId, conversation?.temporary != null);
   // Opened from the search at one of its messages: that one, marked a moment.
-  const focused = useMessageFocus(conversation, running);
+  const focused = useMessageFocus(conversation, running, messageId);
   const colors = useColors();
 
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -116,23 +111,20 @@ export function ConversationChat({
       selectBranch.mutate({ conversationId, messageId }, { onError: failed(t.chat.sendFailed) });
     }
   };
-  const fresh = conversationId === undefined;
   const sendMessage = ({ text, fileIds, entities: attached }: ComposedMessage) =>
     start({
       kind: 'message',
       parentId: last?.id ?? null,
       text,
       fileIds,
-      entities: personal ? attached : [],
-      projectId: fresh && !temporary ? project?.id : undefined,
-      temporary: fresh ? temporary : undefined,
+      entities: attached,
     });
 
   const composer = (
     <Composer
       attachments={attachments}
       entities={entities}
-      entitiesAllowed={personal}
+      entitiesAllowed
       running={running}
       onSend={sendMessage}
       onStop={() => {
@@ -146,6 +138,7 @@ export function ConversationChat({
         setEditing(null);
         if (message) start(editOf(message, text));
       }}
+      placeholder={placeholder}
     />
   );
 

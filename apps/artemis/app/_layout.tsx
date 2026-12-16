@@ -41,7 +41,11 @@ function Screens() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ title: t.search.title }} />
+        <Stack.Screen name="rename" options={{ title: t.conversations.rename.title }} />
+        <Stack.Screen name="agents/form" options={{ title: t.agents.form.createTitle }} />
+        {/* The settings are a native stack of their own: their headers and back come from it. */}
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
       </Stack>
       {/* Pictures full screen: above every screen, never inside a message's gestures. */}
       <ImageViewerHost />

@@ -5,7 +5,6 @@ import { InfoIcon, XIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useMessages } from '@/translations';
-import { TemporaryChatNotice } from './temporary-chat';
 
 /** Where the phone remembers that the person dismissed the note for a conversation. */
 const dismissedKey = (conversationId: string) => `artemis.long-conversation-note.${conversationId}`;
@@ -56,14 +55,9 @@ function LongConversationNote({ conversation }: { conversation: Conversation }) 
   );
 }
 
-/** Under the messages: that a temporary conversation won't stay, that a long one costs more. */
+/** Under the messages: that a long conversation costs more. */
 export function ChatNotes({ conversation }: { conversation: Conversation }) {
-  return (
-    <>
-      {conversation.temporary ? <TemporaryChatNotice mode={conversation.temporary} /> : null}
-      <LongConversationNote conversation={conversation} />
-    </>
-  );
+  return <LongConversationNote conversation={conversation} />;
 }
 
 const styles = StyleSheet.create({

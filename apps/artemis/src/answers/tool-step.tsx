@@ -14,7 +14,6 @@ import {
   CodeIcon,
   CursorClickIcon,
   FileTextIcon,
-  FolderPlusIcon,
   GlobeIcon,
   LightbulbIcon,
   ListMagnifyingGlassIcon,
@@ -49,7 +48,6 @@ const STEP_ICONS: Record<ToolStepIcon, Icon> = {
   terminal: TerminalWindowIcon,
   write: PencilSimpleLineIcon,
   memory: BrainIcon,
-  'save-to-project': FolderPlusIcon,
   draw: PaintBrushIcon,
   tool: WrenchIcon,
 };

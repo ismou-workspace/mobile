@@ -3,8 +3,8 @@ import { Stack, useRouter } from 'expo-router';
 import { useMessages } from '@/translations';
 
 /**
- * The settings, a native stack inside the drawer: its pages get the system's back, with its
- * predictive preview; the main page's arrow goes back to the chat.
+ * The settings, a native stack pushed over the home: its pages get the system's back, with its
+ * predictive preview; the main page's arrow goes back where the settings were opened from.
  */
 export default function SettingsLayout() {
   const colors = useColors();
@@ -21,7 +21,7 @@ export default function SettingsLayout() {
         name="index"
         options={{
           title: t.title,
-          headerLeft: () => <BackButton onPress={() => router.navigate('/new')} />,
+          headerLeft: () => <BackButton onPress={() => router.back()} />,
         }}
       />
       <Stack.Screen name="general" options={{ title: t.tabs.general }} />

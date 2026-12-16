@@ -2,7 +2,7 @@ import { ConversationUpdateSchema } from '@ismou-workspace/artemis-contracts';
 import { useConversations, useUpdateConversation } from '@ismou-workspace/artemis-contracts/client';
 import { BackButton, Button, Field, Loading, notify, useColors } from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { type Href, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useLayoutEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -11,30 +11,21 @@ import { useMessages } from '@/translations';
 /** The longest title a conversation takes (`ConversationUpdateSchema`). */
 const MAX_TITLE_LENGTH = 200;
 
-type RenameParams = { id: string; back?: string; session?: string };
+type RenameParams = { id: string; session?: string };
 
 /**
  * Renames a conversation, from its sheet of actions: a screen rather than a field in the sheet,
- * so the keyboard keeps it in view. Saved, or left, it goes back to `back`: the screen the sheet
- * was opened on.
+ * so the keyboard keeps it in view. Saved, or left, it goes back to the screen it was opened from.
  */
 export default function RenameScreen() {
-  const { id, back, session } = useLocalSearchParams<RenameParams>();
+  const { id, session } = useLocalSearchParams<RenameParams>();
   const conversations = useConversations();
   const conversation = conversations.data?.find((found) => found.id === id);
   if (conversations.isPending) return <Loading />;
-  // Drawer screens stay mounted: each opening (`session`) starts a fresh form.
-  return (
-    <RenameForm
-      key={`${id}:${session}`}
-      id={id}
-      title={conversation?.title ?? ''}
-      back={(back || '/new') as Href}
-    />
-  );
+  return <RenameForm key={`${id}:${session}`} id={id} title={conversation?.title ?? ''} />;
 }
 
-function RenameForm({ id, title, back }: { id: string; title: string; back: Href }) {
+function RenameForm({ id, title }: { id: string; title: string }) {
   const colors = useColors();
   const t = useMessages();
   const shared = useSharedMessages();
@@ -47,9 +38,9 @@ function RenameForm({ id, title, back }: { id: string; title: string; back: Href
   useLayoutEffect(() => {
     navigation.setOptions({
       title: t.conversations.rename.title,
-      headerLeft: () => <BackButton onPress={() => router.navigate(back)} />,
+      headerLeft: () => <BackButton onPress={() => router.back()} />,
     });
-  }, [navigation, router, back, t.conversations.rename.title]);
+  }, [navigation, router, t.conversations.rename.title]);
 
   const save = () => {
     const parsed = ConversationUpdateSchema.safeParse({ title: name });
@@ -61,7 +52,7 @@ function RenameForm({ id, title, back }: { id: string; title: string; back: Href
     rename.mutate(
       { conversationId: id, update: parsed.data },
       {
-        onSuccess: () => router.navigate(back),
+        onSuccess: () => router.back(),
         onError: () => notify(t.conversations.rename.failed),
       },
     );

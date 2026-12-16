@@ -110,18 +110,20 @@ function joinText(current: string, addition: string): string {
 export interface ComposerProps {
   attachments: Attachments;
   entities: EntityAttachments;
-  /** Entities may be attached: none in a temporary chat that knows nothing of the person. */
+  /** Entities may be attached. */
   entitiesAllowed: boolean;
   /** An answer is being written: the send button is the stop button. */
   running: boolean;
   onSend: (message: ComposedMessage) => void;
   onStop: () => void;
-  /** Sending is impossible (Claude isn't set up), or under way. */
+  /** Sending is impossible (Artemis isn't set up), or under way. */
   disabled: boolean;
   /** A message being edited: the composer holds its text until sent or dropped. */
   editing: Editing | null;
   onEditSend: (text: string) => void;
   onEditCancel: () => void;
+  /** What the field says it is for: the agent, Artemis. */
+  placeholder?: string;
 }
 
 /**
@@ -143,9 +145,11 @@ export function Composer({
   editing,
   onEditSend,
   onEditCancel,
+  placeholder: placeholderOf,
 }: ComposerProps) {
   const colors = useColors();
   const t = useMessages();
+  const placeholder = placeholderOf ?? t.chat.placeholder;
   const canDictate = useCapabilities().data?.dictation ?? false;
   const [text, setText] = useState('');
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -442,9 +446,9 @@ export function Composer({
             ref={inputRef}
             value={text}
             onChangeText={setText}
-            placeholder={t.chat.placeholder}
+            placeholder={placeholder}
             placeholderTextColor={inverted ? colors.accentText : colors.muted}
-            accessibilityLabel={editing ? t.chat.editMessage : t.chat.placeholder}
+            accessibilityLabel={editing ? t.chat.editMessage : placeholder}
             multiline
             editable={voice === 'idle'}
             style={[styles.input, { color: inverted ? colors.accentText : colors.text }]}

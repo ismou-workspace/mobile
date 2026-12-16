@@ -28,6 +28,7 @@ export { HorizontalRow } from './horizontal-row';
 export { ImageViewerHost, openImageViewer, type ViewerPicture } from './image-viewer';
 export { LetterMark } from './letter-mark';
 export { ListRow } from './list-row';
+export { Mascot, type MascotProps } from './mascot';
 export { EmptyState, Loading, notify } from './notice';
 export { PinBoxes } from './pin-boxes';
 export { ProgressRing } from './progress-ring';
@@ -42,6 +43,8 @@ export { Switch } from './switch';
 export { TabBar, type TabBarItem } from './tab-bar';
 export { Text, TextInput } from './text';
 export {
+  AGENT_COLOR_HEX,
+  type AgentColorName,
   type Palette,
   PROJECT_COLOR_HEX,
   type ProjectColorName,

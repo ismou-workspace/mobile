@@ -16,8 +16,8 @@ catalogs:
       specifier: ^0.1.0
       version: 0.1.0
     '@ismou-workspace/artemis-contracts':
-      specifier: ^0.8.1
-      version: 0.8.1
+      specifier: ^0.10.1
+      version: 0.10.1
     '@ismou-workspace/contracts':
       specifier: ^0.8.2
       version: 0.8.2
@@ -178,7 +178,7 @@ importers:
         version: 0.1.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4)))
       '@ismou-workspace/artemis-contracts':
         specifier: 'catalog:'
-        version: 0.8.1(@ismou-workspace/app-client@0.1.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(use-debounce@10.1.1(react@19.3.0))
+        version: 0.10.1(@ismou-workspace/app-client@0.1.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(use-debounce@10.1.1(react@19.3.0))
       '@ismou-workspace/contracts':
         specifier: 'catalog:'
         version: 0.8.2
@@ -1630,10 +1630,10 @@ packages:
       vitest:
         optional: true
 
-  '@ismou-workspace/artemis-contracts@0.8.1':
-    resolution: {integrity: sha512-jyFxH+d9x3jxjra1Apur/WdI53FlNrhUcVFxRxk2drKki7DSBjEkmQFjHh6RuZrmwjCx+GiU2Oi6VgIfCk8Rng==}
+  '@ismou-workspace/artemis-contracts@0.10.1':
+    resolution: {integrity: sha512-TeXHCpmcUNPeHobljMoBn1NecyKVw+vykG3CFdFRvkxOlIC/7NYkM6Spg4kbSV/lcgToCr41ebcYaz4uCr+kUA==}
     peerDependencies:
-      '@ismou-workspace/app-client': ^0.1.0
+      '@ismou-workspace/app-client': ^0.1.1
       '@tanstack/react-query': 5.108.4
       react: 19.3.1
       use-debounce: 10.1.1
@@ -1649,6 +1649,9 @@ packages:
 
   '@ismou-workspace/contracts@0.8.2':
     resolution: {integrity: sha512-XuebRM8SId3lkRvrYDHQ7TwEAd7cbJZAbPlSJ56IBPjVptHGkLUzyakmJ9xI1rb4IjHsfm82qQJnChh7er1ayQ==}
+
+  '@ismou-workspace/contracts@0.9.0':
+    resolution: {integrity: sha512-0Rw0fNIXzBKvbyzG70b10GlSiOUWQmkqNKwwbXqqn9iGzmO1eX/FazF3AF+I3qKLHZ7AICn9BjuZ/AYkqByowg==}
 
   '@ismou-workspace/translations@0.5.10':
     resolution: {integrity: sha512-TBZosuRrejTbS7RNf4XxvZsOVf8JE3V8qAYwKoegtXNOKLqWu+wr7Wcahv+uKxD7dCYtT86RCyi4Awr51lpwqA==}
@@ -6942,9 +6945,9 @@ snapshots:
     optionalDependencies:
       vitest: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
 
-  '@ismou-workspace/artemis-contracts@0.8.1(@ismou-workspace/app-client@0.1.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(use-debounce@10.1.1(react@19.3.0))':
+  '@ismou-workspace/artemis-contracts@0.10.1(@ismou-workspace/app-client@0.1.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(use-debounce@10.1.1(react@19.3.0))':
     dependencies:
-      '@ismou-workspace/contracts': 0.8.2
+      '@ismou-workspace/contracts': 0.9.0
       ai: 7.1.1(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
@@ -6954,6 +6957,10 @@ snapshots:
       use-debounce: 10.1.1(react@19.3.0)
 
   '@ismou-workspace/contracts@0.8.2':
+    dependencies:
+      zod: 4.6.7
+
+  '@ismou-workspace/contracts@0.9.0':
     dependencies:
       zod: 4.6.7
 

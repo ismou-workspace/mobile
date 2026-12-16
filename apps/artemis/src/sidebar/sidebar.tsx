@@ -1,87 +1,81 @@
 import { useAppSession } from '@ismou-workspace/app-client';
-import type { ConversationSummary, Project } from '@ismou-workspace/artemis-contracts';
-import { useConversations, useProjects } from '@ismou-workspace/artemis-contracts/client';
+import {
+  type Agent,
+  type ConversationSummary,
+  MAX_AGENTS,
+} from '@ismou-workspace/artemis-contracts';
+import { useAgents, useConversations } from '@ismou-workspace/artemis-contracts/client';
 import { SectionHeader, Text, useColors } from '@ismou-workspace/mobile-ui';
-import { type Href, usePathname, useRouter } from 'expo-router';
-import type { DrawerContentComponentProps } from 'expo-router/drawer';
+import { useRouter } from 'expo-router';
 import { MagnifyingGlassIcon, PlusIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AgentActionsSheet } from '@/agents/agent-actions-sheet';
+import { AgentRow } from '@/agents/agent-row';
+import { ConversationActionsSheet } from '@/chat/conversation-actions-sheet';
+import { isShown, openPanel, useSpatialState } from '@/spatial/store';
 import { useMessages } from '@/translations';
 import { AccountAvatar } from './account-avatar';
-import { ConversationActionsSheet } from './conversation-actions-sheet';
-import { ProjectActionsSheet } from './project-actions-sheet';
-import { ProjectBar, ProjectMark } from './project-mark';
-import { conversationHref, newConversationHref, projectFormHref, projectHref } from './routes';
-
-/** A sheet of actions: what it is for, kept while it slides away. */
-type Menu<Item> = { item: Item; visible: boolean } | undefined;
 
 /**
- * The drawer: the search, the account's projects (each opens its page) and its conversations,
- * then the account (its settings) and a new conversation. A long press on a project or a
- * conversation opens its actions. The marks of answers being written, or ended unseen, follow the
- * server live.
+ * The sidebar: the search, the agents (each opens its conversation in the panel, with a button to
+ * add one), then the history of Artemis's own conversations (not an agent's). At its foot, the
+ * account (its settings) and a new conversation. A long press on an agent or a conversation opens
+ * its actions.
  */
-export function ConversationsDrawer(props: DrawerContentComponentProps) {
+export function Sidebar() {
   const colors = useColors();
   const t = useMessages();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const pathname = usePathname();
   const { account } = useAppSession();
+  const { panel } = useSpatialState();
+  const agents = useAgents();
   const conversations = useConversations();
-  const projects = useProjects();
-  const [conversationMenu, setConversationMenu] = useState<Menu<ConversationSummary>>();
-  const [projectMenu, setProjectMenu] = useState<Menu<Project>>();
-  const projectList = projects.data ?? [];
-  const colorOf = (projectId: string | null) =>
-    projectList.find((project) => project.id === projectId)?.color;
-
-  const go = (href: Href) => {
-    router.navigate(href);
-    props.navigation.closeDrawer();
-  };
+  const [agentMenu, setAgentMenu] = useState<{ agent: Agent; visible: boolean }>();
+  const [conversationMenu, setConversationMenu] = useState<{
+    conversation: ConversationSummary;
+    visible: boolean;
+  }>();
+  const agentList = agents.data ?? [];
+  const history = (conversations.data ?? []).filter(
+    (conversation) => conversation.agentId === null,
+  );
+  const full = agentList.length >= MAX_AGENTS;
 
   const header = (
-    <View style={styles.sections}>
+    <View>
       <SectionHeader
-        label={t.layout.projects}
+        label={t.agents.section}
         action={
           <Pressable
-            onPress={() => go(projectFormHref())}
+            onPress={() => router.push('/agents/form')}
+            disabled={full}
             accessibilityRole="button"
-            accessibilityLabel={t.layout.newProject}
+            accessibilityLabel={t.agents.new}
+            accessibilityState={{ disabled: full }}
             hitSlop={10}
             style={styles.sectionAction}
           >
-            <PlusIcon size={18} color={colors.muted} />
+            <PlusIcon size={18} color={full ? colors.border : colors.muted} />
           </Pressable>
         }
       />
-      {projects.data?.length === 0 ? (
-        <Text style={[styles.hint, { color: colors.muted }]}>{t.layout.noProjects}</Text>
+      {agents.data && agentList.length === 0 ? (
+        <Text style={[styles.hint, { color: colors.muted }]}>{t.agents.none}</Text>
       ) : null}
-      {projectList.map((project) => {
-        const active = pathname === String(projectHref(project.id));
-        return (
-          <Pressable
-            key={project.id}
-            onPress={() => go(projectHref(project.id))}
-            onLongPress={() => setProjectMenu({ item: project, visible: true })}
-            accessibilityRole="link"
-            accessibilityState={{ selected: active }}
-            style={[styles.item, active && { backgroundColor: colors.border }]}
-          >
-            <ProjectMark color={project.color} />
-            <Text numberOfLines={1} style={styles.title}>
-              {project.name}
-            </Text>
-          </Pressable>
-        );
-      })}
-      <View style={styles.conversationsLabel}>
+      {agentList.map((agent) => (
+        <AgentRow
+          key={agent.id}
+          agent={agent}
+          size="small"
+          active={isShown({ kind: 'agent', agentId: agent.id }, panel)}
+          onPress={() => openPanel({ kind: 'agent', agentId: agent.id })}
+          onLongPress={() => setAgentMenu({ agent, visible: true })}
+        />
+      ))}
+      <View style={styles.historyLabel}>
         <SectionHeader label={t.layout.conversations} />
       </View>
     </View>
@@ -90,7 +84,7 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
   return (
     <View style={[styles.root, { backgroundColor: colors.surface, paddingTop: insets.top + 8 }]}>
       <Pressable
-        onPress={() => go('/search')}
+        onPress={() => router.push('/search')}
         accessibilityRole="search"
         accessibilityLabel={t.layout.search}
         style={[styles.search, { backgroundColor: colors.background, borderColor: colors.border }]}
@@ -100,7 +94,7 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
       </Pressable>
 
       <FlatList
-        data={conversations.data ?? []}
+        data={history}
         keyExtractor={(conversation) => conversation.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
@@ -116,30 +110,24 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
           )
         }
         renderItem={({ item: conversation }) => {
-          const active = pathname === String(conversationHref(conversation.id));
-          const color = colorOf(conversation.projectId);
+          const active = isShown({ kind: 'conversation', conversationId: conversation.id }, panel);
           const title = conversation.title ?? t.conversations.untitled;
-          const mark = conversation.running
-            ? t.conversations.running
-            : conversation.unread && !active
-              ? t.conversations.unread
-              : undefined;
+          const unread = conversation.unread && !conversation.running && !active;
           return (
             <Pressable
-              onPress={() => go(conversationHref(conversation.id))}
-              onLongPress={() => setConversationMenu({ item: conversation, visible: true })}
+              onPress={() => openPanel({ kind: 'conversation', conversationId: conversation.id })}
+              onLongPress={() => setConversationMenu({ conversation, visible: true })}
               accessibilityRole="link"
-              accessibilityLabel={mark ? `${title}, ${mark}` : title}
+              accessibilityLabel={unread ? `${title}, ${t.conversations.unread}` : title}
               accessibilityState={{ selected: active }}
               style={[styles.item, active && { backgroundColor: colors.border }]}
             >
-              {color ? <ProjectBar color={color} /> : null}
               <Text numberOfLines={1} style={styles.title}>
                 {title}
               </Text>
               {conversation.running ? (
                 <ActivityIndicator size="small" color={colors.muted} />
-              ) : mark ? (
+              ) : unread ? (
                 <View style={[styles.unread, { backgroundColor: colors.accent }]} />
               ) : null}
             </Pressable>
@@ -154,7 +142,7 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
         ]}
       >
         <Pressable
-          onPress={() => go('/settings')}
+          onPress={() => router.push('/settings')}
           accessibilityRole="link"
           accessibilityLabel={t.layout.account(account.name)}
           hitSlop={8}
@@ -162,8 +150,9 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
           <AccountAvatar size={48} />
         </Pressable>
         <Pressable
-          onPress={() => go(newConversationHref())}
+          onPress={() => openPanel({ kind: 'new', session: String(Date.now()) })}
           accessibilityRole="button"
+          accessibilityLabel={t.layout.newConversation}
           style={[styles.newButton, { backgroundColor: colors.accent }]}
         >
           <PlusIcon size={20} color={colors.accentText} />
@@ -173,18 +162,18 @@ export function ConversationsDrawer(props: DrawerContentComponentProps) {
         </Pressable>
       </View>
 
-      {conversationMenu ? (
-        <ConversationActionsSheet
-          conversation={conversationMenu.item}
-          visible={conversationMenu.visible}
-          onClose={() => setConversationMenu({ ...conversationMenu, visible: false })}
+      {agentMenu ? (
+        <AgentActionsSheet
+          agent={agentMenu.agent}
+          visible={agentMenu.visible}
+          onClose={() => setAgentMenu({ ...agentMenu, visible: false })}
         />
       ) : null}
-      {projectMenu ? (
-        <ProjectActionsSheet
-          project={projectMenu.item}
-          visible={projectMenu.visible}
-          onClose={() => setProjectMenu({ ...projectMenu, visible: false })}
+      {conversationMenu ? (
+        <ConversationActionsSheet
+          conversation={conversationMenu.conversation}
+          visible={conversationMenu.visible}
+          onClose={() => setConversationMenu({ ...conversationMenu, visible: false })}
         />
       ) : null}
     </View>
@@ -204,9 +193,8 @@ const styles = StyleSheet.create({
   },
   searchText: { fontSize: 15 },
   list: { paddingVertical: 8 },
-  sections: { paddingTop: 4 },
-  conversationsLabel: { paddingTop: 16, paddingBottom: 4 },
   sectionAction: { padding: 4 },
+  historyLabel: { paddingTop: 16, paddingBottom: 4 },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -70,3 +70,16 @@ export const PROJECT_COLOR_HEX = {
 } as const;
 
 export type ProjectColorName = keyof typeof PROJECT_COLOR_HEX;
+
+/** The colours of agents (`AgentColor`): the suite's palette, the one the web draws them in. */
+export const AGENT_COLOR_HEX = {
+  blue: PALETTE_HEX.blue,
+  cyan: PALETTE_HEX.cyan,
+  green: PALETTE_HEX.green,
+  violet: PALETTE_HEX.violet,
+  yellow: PALETTE_HEX.yellow,
+  orange: PALETTE_HEX.orange,
+  red: PALETTE_HEX.red,
+} as const;
+
+export type AgentColorName = keyof typeof AGENT_COLOR_HEX;
