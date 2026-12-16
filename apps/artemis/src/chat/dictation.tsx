@@ -1,6 +1,5 @@
 import { transcribe } from '@ismou-workspace/artemis-contracts/client';
 import { acquireSwipeLock, Text, useColors } from '@ismou-workspace/mobile-ui';
-import { useLocale } from '@ismou-workspace/translations/react';
 import {
   type AudioRecorder,
   RecordingPresets,
@@ -44,12 +43,11 @@ export interface Dictation {
 }
 
 /**
- * What the person dictates: recorded on the phone, written down by Artemis (`transcribe`) in the
- * account's language. Failures are told, briefly.
+ * What the person dictates: recorded on the phone, written down by Artemis (`transcribe`). The
+ * agent the message is for names it (none for Artemis itself). Failures are told, briefly.
  */
-export function useDictation(onError: (message: string) => void): Dictation {
+export function useDictation(onError: (message: string) => void, agentId?: string): Dictation {
   const t = useMessages();
-  const locale = useLocale();
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const [voice, setVoice] = useState<Voice>('idle');
 
@@ -85,7 +83,7 @@ export function useDictation(onError: (message: string) => void): Dictation {
       await recorder.stop();
       const uri = recorder.uri;
       if (!uri) throw new Error(t.chat.dictationFailed);
-      const text = await transcribe({ uri, name: 'dictation.m4a', type: 'audio/mp4' }, locale);
+      const text = await transcribe({ uri, name: 'dictation.m4a', type: 'audio/mp4' }, agentId);
       return text.trim();
     } catch (error) {
       onError(

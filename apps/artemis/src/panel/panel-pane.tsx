@@ -145,6 +145,7 @@ function AgentPanelContent({ agentId, messageId }: { agentId: string; messageId?
         conversationId={agent.conversationId}
         conversation={notStarted ? undefined : conversation.data}
         placeholder={t.agents.placeholder(agent.name)}
+        agentId={agent.id}
         messageId={messageId}
         canSend={canSend}
         onStarted={() => undefined}
@@ -216,6 +217,7 @@ function ConversationPanel({
       <ConversationChat
         conversationId={conversationId}
         conversation={data}
+        agentId={data.agentId ?? undefined}
         messageId={messageId}
         canSend={canSend}
         onStarted={() => undefined}

@@ -124,6 +124,8 @@ export interface ComposerProps {
   onEditCancel: () => void;
   /** What the field says it is for: the agent, Artemis. */
   placeholder?: string;
+  /** The agent the message is for (none for Artemis itself): it names the dictation. */
+  agentId?: string;
 }
 
 /**
@@ -146,6 +148,7 @@ export function Composer({
   onEditSend,
   onEditCancel,
   placeholder: placeholderOf,
+  agentId,
 }: ComposerProps) {
   const colors = useColors();
   const t = useMessages();
@@ -213,7 +216,7 @@ export function Composer({
   }));
 
   // Dictation.
-  const dictation = useDictation(notify);
+  const dictation = useDictation(notify, agentId);
   const { voice } = dictation;
   const [hover, setHover] = useState<Target | null>(null);
   const press = useRef<Press | null>(null);

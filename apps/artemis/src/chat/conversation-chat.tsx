@@ -54,6 +54,8 @@ export interface ConversationChatProps {
   intro: ReactNode;
   /** What the composer says it is for. */
   placeholder?: string;
+  /** The agent the conversation is with (none for Artemis): it names the dictation. */
+  agentId?: string;
   /** A message of the conversation to bring into view, marked a moment (from the search). */
   messageId?: string;
   /** Artemis is set up: messages can be sent. */
@@ -73,6 +75,7 @@ export function ConversationChat({
   conversation,
   intro,
   placeholder,
+  agentId,
   messageId,
   canSend,
   onStarted,
@@ -139,6 +142,7 @@ export function ConversationChat({
         if (message) start(editOf(message, text));
       }}
       placeholder={placeholder}
+      agentId={agentId}
     />
   );
 
