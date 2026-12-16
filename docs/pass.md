@@ -6,7 +6,7 @@ The Android app of [Pass](../../pass/docs/pass.md): the vault on the phone, and 
 
 - **Autofill** (`AutofillService`, Android 8+): logins, one-time codes, cards and identities into any app, and into browsers (Chrome, Firefox) through their web domains. Saves new logins and changed passwords.
 - **Credential Manager provider** (`CredentialProviderService`, Android 14+): passwords and passkeys (WebAuthn, ES256) for any app and browser that uses Credential Manager.
-- **Choosing another item**: "Open Ismou Pass" in the system's lists opens the app's picker. The person picks any item; then **just this time** or **always**. *Always* writes the calling app into the item's targets, so it's offered next time.
+- **Choosing another item**: "Open Ismou Pass" in the system's lists opens the app's picker. The person picks any item; then **just this time** or **always**. _Always_ writes the calling app into the item's targets, so it's offered next time.
 - **The app itself**: unlock (master password, the recovery key, a PIN per device), items (logins, cards, identities, notes), the generator, password health, settings.
 
 ## Architecture
@@ -47,6 +47,7 @@ The Ismou app's sign-in requests only `openid offline_access` (the core's native
 3. The core issues a rotated refresh token for the union; the Ismou app stores it; the calling app retries.
 
 Facts from the core that shape this (verified, `core/api`):
+
 - Scopes outside the client's manifest are dropped silently. `pass` must be in `ismou-mobile`'s manifest (with its apps) for any of this to work.
 - A new authorization creates a new grant unless it reuses the interaction's grant id; the Ismou app must reuse it, or grants accumulate. Replaying a rotated refresh token ends the grant.
 - Consent is per (account, app): one row per app, permissions unioned across authorizations.
