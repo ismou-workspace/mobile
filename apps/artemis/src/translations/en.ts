@@ -72,6 +72,17 @@ export const en = {
     answerFailed: 'The answer failed',
     sendFailed: 'Something went wrong',
     unknownError: 'Something went wrong.',
+    /** The line under the agent's name while an answer is written: what it is doing now. */
+    status: {
+      searching: 'Searching the web…',
+      code: 'Running code…',
+      memory: 'Consulting its memory…',
+      drawing: 'Drawing a picture…',
+      thinking: 'Thinking…',
+      working: 'Working…',
+    },
+    /** A message sent while an answer is written: shown until the answer takes it in. */
+    steerPending: 'Sent to Artemis, taken into account at its next step',
     attachmentTooLarge: (name: string, megabytes: number) =>
       `${name} is larger than ${megabytes} MB.`,
     attachmentFailed: (name: string, reason: string) => `${name} could not be attached: ${reason}`,

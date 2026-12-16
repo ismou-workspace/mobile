@@ -4,12 +4,20 @@ import {
   useKeepTurn,
   useMainConversation,
 } from '@ismou-workspace/artemis-contracts/client';
-import { BarButton, EmptyState, Loading, TopBar, useColors } from '@ismou-workspace/mobile-ui';
+import {
+  BarButton,
+  EmptyState,
+  Loading,
+  StatusLine,
+  TopBar,
+  useColors,
+} from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { ListIcon } from 'phosphor-react-native';
 import { StyleSheet, View } from 'react-native';
 import { ChatIntro } from '@/chat/chat-intro';
 import { ConversationChat } from '@/chat/conversation-chat';
+import { useStatusLine } from '@/chat/use-status-line';
 import { showPage } from '@/spatial/store';
 import { useMessages } from '@/translations';
 
@@ -54,11 +62,15 @@ export function HomePane() {
   const colors = useColors();
   const t = useMessages();
   const shared = useSharedMessages();
+  const main = useMainConversation();
+  const mainConversation = useConversation(main.data?.id);
+  const status = useStatusLine(main.data?.id, mainConversation.data ?? main.data);
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <TopBar
         options={{
           title: t.layout.appName,
+          headerSubtitle: status ? <StatusLine pulsing>{status}</StatusLine> : undefined,
           headerLeft: () => (
             <BarButton
               label={shared.ui.appFrame.openNavigation}

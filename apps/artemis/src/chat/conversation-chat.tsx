@@ -12,8 +12,8 @@ import {
   useStopTurn,
   useTurn,
 } from '@ismou-workspace/artemis-contracts/client';
-import { notify, useColors } from '@ismou-workspace/mobile-ui';
-import { type ReactNode, useState } from 'react';
+import { notify, Text, useColors } from '@ismou-workspace/mobile-ui';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AssistantMessage } from '@/answers/assistant-message';
 import { useMessages } from '@/translations';
@@ -21,7 +21,8 @@ import { ChatNotes } from './chat-notes';
 import { type ComposedMessage, Composer, type Editing, editTint } from './composer';
 import { MessageSheet } from './message-sheet';
 import { MessageVersions } from './message-versions';
-import { PersonMessage } from './person-message';
+import { type PendingSteer, steerTextsOf, unarrivedSteers } from './pending-steers';
+import { PersonBubble, PersonMessage } from './person-message';
 import { Thread } from './thread';
 import { useMessageFocus } from './use-message-focus';
 
@@ -111,7 +112,34 @@ export function ConversationChat({
       selectBranch.mutate({ conversationId, messageId }, { onError: failed(t.chat.sendFailed) });
     }
   };
-  const sendMessage = ({ text, fileIds, entities: attached }: ComposedMessage) =>
+  // What is sent while the answer is written: a steer, shown after the answer until the answer
+  // takes it in (its `data-steer` part). Nothing is pending once no answer is written.
+  const [pendingSteers, setPendingSteers] = useState<PendingSteer[]>([]);
+  const steerCount = useRef(0);
+  useEffect(() => {
+    if (!running) setPendingSteers([]);
+  }, [running]);
+  const awaitingSteers = unarrivedSteers(pendingSteers, steerTextsOf(answer?.parts ?? []));
+  const sendSteer = ({ text, fileIds, entities: attached }: ComposedMessage) => {
+    steerCount.current += 1;
+    const steer: PendingSteer = { key: `steer-${steerCount.current}`, text };
+    if (text !== '') setPendingSteers((list) => [...list, steer]);
+    send.mutate(
+      { kind: 'steer', text, fileIds, entities: attached },
+      {
+        onError: (error) => {
+          setPendingSteers((list) => list.filter((pending) => pending.key !== steer.key));
+          failed(t.chat.sendFailed)(error);
+        },
+      },
+    );
+  };
+  const sendMessage = (composed: ComposedMessage) => {
+    if (running) {
+      sendSteer(composed);
+      return;
+    }
+    const { text, fileIds, entities: attached } = composed;
     start({
       kind: 'message',
       parentId: last?.id ?? null,
@@ -119,6 +147,19 @@ export function ConversationChat({
       fileIds,
       entities: attached,
     });
+  };
+  const footer =
+    awaitingSteers.length > 0 || conversation ? (
+      <>
+        {awaitingSteers.map((steer) => (
+          <View key={steer.key} style={styles.pending}>
+            <PersonBubble text={steer.text} muted />
+            <Text style={[styles.caption, { color: colors.muted }]}>{t.chat.steerPending}</Text>
+          </View>
+        ))}
+        {conversation ? <ChatNotes conversation={conversation} /> : null}
+      </>
+    ) : null;
 
   const composer = (
     <Composer
@@ -149,7 +190,7 @@ export function ConversationChat({
         conversationKey={conversationId ?? 'new'}
         focusedId={editing?.messageId ?? focused}
         intro={intro}
-        footer={conversation ? <ChatNotes conversation={conversation} /> : null}
+        footer={footer}
         composer={composer}
         renderMessage={(message, index) => {
           const latest = index === messages.length - 1;
@@ -215,6 +256,8 @@ export function ConversationChat({
 
 const styles = StyleSheet.create({
   message: { gap: 6 },
+  pending: { alignItems: 'flex-end', gap: 4 },
+  caption: { fontSize: 12 },
   // A message opened from the search, marked a moment.
   focused: { borderRadius: 14, margin: -8, padding: 8 },
 });

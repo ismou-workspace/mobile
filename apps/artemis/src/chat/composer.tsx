@@ -112,7 +112,10 @@ export interface ComposerProps {
   entities: EntityAttachments;
   /** Entities may be attached. */
   entitiesAllowed: boolean;
-  /** An answer is being written: the send button is the stop button. */
+  /**
+   * An answer is being written: with nothing to send, the button stops it; with text, it sends
+   * (what is sent meanwhile joins the answer, see `ConversationChat`). The field stays editable.
+   */
   running: boolean;
   onSend: (message: ComposedMessage) => void;
   onStop: () => void;
@@ -173,12 +176,16 @@ export function Composer({
   const something = editing
     ? text.trim() !== ''
     : text.trim() !== '' || attachments.attachments.length > 0 || entities.entities.length > 0;
-  const canSend = something && (editing !== null || attachments.ready) && !disabled;
+  // While an answer runs, a message sent is a steer into it (the chat decides): an edit is not.
+  const canSend =
+    something && (editing !== null || attachments.ready) && !disabled && !(running && editing);
+  // Running with nothing to send: the button stops the answer. With text, it sends (a steer).
+  const stopping = running && !something;
   const refusal = useRefusal(attachments.attachments);
 
   function submit(content = text) {
     const trimmed = content.trim();
-    if (running || disabled) return;
+    if (disabled || (running && editing)) return;
     if (editing) {
       if (!trimmed) return;
       Keyboard.dismiss();
@@ -537,7 +544,7 @@ export function Composer({
               ) : (
                 <Animated.View style={[styles.sendSlot, sendSlotStyle]}>
                   <Animated.View style={[styles.sendInner, sendInnerStyle]}>
-                    {running ? (
+                    {stopping ? (
                       <Pressable
                         onPress={onStop}
                         accessibilityRole="button"

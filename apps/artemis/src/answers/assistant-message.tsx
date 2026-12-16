@@ -14,17 +14,75 @@ import {
 } from '@ismou-workspace/artemis-contracts/client';
 import { Text, useColors } from '@ismou-workspace/mobile-ui';
 import { WarningCircleIcon } from 'phosphor-react-native';
-import { useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { PersonBubble } from '@/chat/person-message';
 import { useMessages } from '@/translations';
 import { AnswerActivity } from './answer-activity';
 import { AnswerFileCard } from './answer-file';
+import { answerItemsOf } from './answer-items';
 import { AnswerMarkdown } from './answer-markdown';
 import { ChangeConfirmation } from './change-confirmation';
 import { ImageGeneration } from './image-generation';
 
 /** How long a press holds before the answer's actions open. */
 const LONG_PRESS_MS = 400;
+/** The typing bubble's three dots: one pulse each, each a beat after the last. */
+const DOT_PULSE_MS = 420;
+const DOT_STEP_MS = 140;
+
+/** A bubble of the assistant's text: a grey surface, one radius on every corner, most of the width. */
+function ReplyBubble({ children }: { children: ReactNode }) {
+  const colors = useColors();
+  return <View style={[styles.reply, { backgroundColor: colors.surface }]}>{children}</View>;
+}
+
+/** Three dots pulsing in turn: the text not written yet. */
+function TypingDots({ label }: { label: string }) {
+  const colors = useColors();
+  const reduceMotion = useReducedMotion();
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={label} style={styles.typing}>
+      {[0, 1, 2].map((dot) => (
+        <TypingDot
+          key={dot}
+          delayMs={dot * DOT_STEP_MS}
+          color={colors.muted}
+          still={reduceMotion}
+        />
+      ))}
+    </View>
+  );
+}
+
+function TypingDot({ delayMs, color, still }: { delayMs: number; color: string; still: boolean }) {
+  const opacity = useSharedValue(0.3);
+  useEffect(() => {
+    if (still) return;
+    opacity.value = withDelay(
+      delayMs,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: DOT_PULSE_MS / 2 }),
+          withTiming(0.3, { duration: DOT_PULSE_MS / 2 }),
+        ),
+        -1,
+        false,
+      ),
+    );
+  }, [opacity, delayMs, still]);
+  const style = useAnimatedStyle(() => ({ opacity: still ? 0.6 : opacity.value }));
+  return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
+}
 
 /**
  * An answer's content, as the conversation keeps it or as it streams: its activity line and
@@ -51,6 +109,7 @@ export function AssistantMessage({
   const status = metadata?.status;
   const running = status === 'running';
   const segments = useMemo(() => segmentsOf(parts), [parts]);
+  const items = useMemo(() => answerItemsOf(segments, running), [segments, running]);
   const sources = useMemo(() => sourcesOf(parts), [parts]);
   const files = useMemo(() => filesOf(parts), [parts]);
   const confirmations = running ? confirmationsOf(parts) : [];
@@ -69,25 +128,40 @@ export function AssistantMessage({
       {segments.length === 0 && running ? (
         <AnswerActivity parts={[]} active startedAt={metadata?.createdAt} />
       ) : null}
-      {segments.map((segment, index) => {
-        const last = index === segments.length - 1;
-        return segment.kind === 'activity' ? (
-          <AnswerActivity
-            key={segment.start}
-            parts={segment.parts}
-            active={running && last}
-            startedAt={index === 0 ? metadata?.createdAt : undefined}
-          />
-        ) : (
+      {items.map((item) => {
+        if (item.kind === 'activity') {
+          return (
+            <AnswerActivity
+              key={item.key}
+              parts={item.segment.parts}
+              active={running && item.last}
+              startedAt={item.first ? metadata?.createdAt : undefined}
+            />
+          );
+        }
+        if (item.kind === 'steer') return <PersonBubble key={item.key} text={item.text} />;
+        const { bubble } = item;
+        if (bubble === null) {
+          return (
+            <ReplyBubble key={item.key}>
+              <TypingDots label={t.activity.thinking} />
+            </ReplyBubble>
+          );
+        }
+        const markdown = (
           <AnswerMarkdown
-            key={segment.start}
-            text={segment.text}
+            text={bubble.markdown}
             sources={sources}
             files={files}
-            streaming={running && last}
+            streaming={running && !bubble.complete}
             onLongPress={onLongPress}
           />
         );
+        // Cards (pictures found, products) are drawn as they are: a card has no bubble around it.
+        if (bubble.kind === 'block' && bubble.block === 'card') {
+          return <View key={item.key}>{markdown}</View>;
+        }
+        return <ReplyBubble key={item.key}>{markdown}</ReplyBubble>;
       })}
       {drawing && isToolPart(drawing) ? (
         <ImageGeneration label={describeToolStep(drawing, t.tools, (type) => type).title} />
@@ -122,6 +196,15 @@ export function AssistantMessage({
 
 const styles = StyleSheet.create({
   message: { gap: 8 },
+  reply: {
+    alignSelf: 'flex-start',
+    maxWidth: '80%',
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  typing: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 20 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
   files: { gap: 6 },
   caption: { fontSize: 13 },
   failure: {

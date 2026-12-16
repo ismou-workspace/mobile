@@ -8,6 +8,7 @@ import {
   BarButton,
   EmptyState,
   Loading,
+  StatusLine,
   Text,
   TopBar,
   useColors,
@@ -19,19 +20,30 @@ import { StyleSheet, View } from 'react-native';
 import { ChatIntro } from '@/chat/chat-intro';
 import { ConversationMenuButton } from '@/chat/conversation-actions-sheet';
 import { ConversationChat } from '@/chat/conversation-chat';
+import { useStatusLine } from '@/chat/use-status-line';
 import { openPanel, type PanelTarget, showPage } from '@/spatial/store';
 import { useMessages } from '@/translations';
 
 const NOT_FOUND = 404;
 
-/** The panel's top bar: back to the home, its title, and its menu. */
-function PanelBar({ title, menu }: { title: ReactNode; menu?: ReactNode }) {
+/** The panel's top bar: back to the home, its title (and under it, what the assistant does), its menu. */
+function PanelBar({
+  title,
+  status,
+  menu,
+}: {
+  title: ReactNode;
+  /** What the assistant is doing now, while its answer is written. */
+  status?: string;
+  menu?: ReactNode;
+}) {
   const colors = useColors();
   const t = useMessages();
   return (
     <TopBar
       options={{
         headerTitle: () => title,
+        headerSubtitle: status ? <StatusLine pulsing>{status}</StatusLine> : undefined,
         headerLeft: () => (
           <BarButton label={t.layout.backToArtemis} onPress={() => showPage('home')}>
             <CaretLeftIcon size={24} color={colors.text} />
@@ -84,6 +96,7 @@ function ConversationPanel({
   const notStarted =
     conversation.error instanceof ApiError && conversation.error.status === NOT_FOUND;
   const data = conversation.data;
+  const status = useStatusLine(conversationId, data);
 
   if (conversation.isError && !notStarted) {
     return (
@@ -108,6 +121,7 @@ function ConversationPanel({
       bar={
         <PanelBar
           title={titleText(data?.title ?? t.conversations.untitled)}
+          status={status}
           menu={data ? <ConversationMenuButton conversation={data} /> : undefined}
         />
       }

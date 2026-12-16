@@ -65,6 +65,17 @@ export const fr: Translation<ArtemisMessages> = {
     answerFailed: 'La réponse a échoué',
     sendFailed: 'Un problème est survenu',
     unknownError: 'Un problème est survenu.',
+    /** La ligne sous le nom de l’agent pendant qu’une réponse s’écrit : ce qu’il fait maintenant. */
+    status: {
+      searching: 'Recherche sur le web…',
+      code: 'Exécution de code…',
+      memory: 'Consultation de sa mémoire…',
+      drawing: 'Dessin d’une image…',
+      thinking: 'Réflexion…',
+      working: 'Travail en cours…',
+    },
+    /** Un message envoyé pendant qu’une réponse s’écrit : affiché jusqu’à ce que la réponse le prenne en compte. */
+    steerPending: 'Envoyé à Artemis, pris en compte à sa prochaine étape',
     attachmentTooLarge: (name: string, megabytes: number) => `${name} dépasse ${megabytes} Mo.`,
     attachmentFailed: (name: string, reason: string) => `${name} n’a pas pu être joint : ${reason}`,
     dictationFailed: 'Votre dictée n’a pas pu être écrite',
