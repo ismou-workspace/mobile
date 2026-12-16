@@ -1,5 +1,5 @@
 import { FurMascot } from '@ismou-workspace/mascot';
-import { useEffect, useRef } from 'react';
+import { Component, type ReactNode, useEffect, useRef } from 'react';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -267,5 +267,33 @@ export function Mascot({ size, body, color, eyeColor, thinking = false, label }:
     thinking,
     label,
   };
-  return <FurMascot {...props} fallback={<FlatMascot {...props} />} />;
+  const flat = <FlatMascot {...props} />;
+  return (
+    <FurBoundary fallback={flat}>
+      <FurMascot {...props} fallback={flat} />
+    </FurBoundary>
+  );
+}
+
+/**
+ * Catches a fluffy coat that throws while rendering: the screen that shows the mascot must not
+ * crash with it, the flat mascot takes its place.
+ */
+class FurBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn('Mascot: the fluffy coat failed, drawing flat', error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
