@@ -11,7 +11,7 @@
   "dependencies": {
     "@expo-google-fonts/geist": "catalog:",
     "@ismou-workspace/app-client": "catalog:",
-    "@ismou-workspace/artemis-contracts": "link:../../../artemis/contracts",
+    "@ismou-workspace/artemis-contracts": "catalog:",
     "@ismou-workspace/contracts": "catalog:",
     "@ismou-workspace/mobile-account": "workspace:*",
     "@ismou-workspace/mobile-native-core": "workspace:*",
