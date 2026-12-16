@@ -1,5 +1,5 @@
 import { useAppSession } from '@ismou-workspace/app-client';
-import { BrandMark, Button, Text, useColors } from '@ismou-workspace/mobile-ui';
+import { Button, Mascot, Text, useColors } from '@ismou-workspace/mobile-ui';
 import { type Href, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMessages } from '@/translations';
@@ -16,7 +16,7 @@ export function ChatIntro({ canSend }: { canSend: boolean }) {
 
   return (
     <View style={styles.intro}>
-      <BrandMark size={72} />
+      <Mascot size={72} label={t.chat.intro.mascot} />
       {canSend ? (
         <>
           <Text style={styles.title}>{t.thread.emptyTitle}</Text>
