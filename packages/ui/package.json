@@ -17,16 +17,14 @@
   },
   "dependencies": {
     "@ismou-workspace/contracts": "catalog:",
-    "@ismou-workspace/mascot": "link:../../../mascot",
     "@ismou-workspace/translations": "catalog:",
-    "@ismou-workspace/ui": "catalog:"
+    "@ismou-workspace/ui": "catalog:",
+    "open-bot-avatar": "catalog:"
   },
   "peerDependencies": {
     "@expo-google-fonts/geist": "*",
     "expo-clipboard": "*",
     "expo-font": "*",
-    "expo-gl": "*",
-    "@shopify/react-native-skia": "*",
     "expo-linear-gradient": "*",
     "phosphor-react-native": "*",
     "react": "*",
@@ -47,8 +45,6 @@
     "expo": "catalog:",
     "expo-clipboard": "catalog:",
     "expo-font": "catalog:",
-    "expo-gl": "catalog:",
-    "@shopify/react-native-skia": "catalog:",
     "expo-linear-gradient": "catalog:",
     "phosphor-react-native": "catalog:",
     "react": "catalog:",
