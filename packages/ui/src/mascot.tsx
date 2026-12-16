@@ -1,3 +1,4 @@
+import { FurMascot } from '@ismou-workspace/mascot';
 import { useEffect, useRef } from 'react';
 import Animated, {
   cancelAnimation,
@@ -108,8 +109,8 @@ function Eye({ cx, cy, size, sclera, pupil, lookX, lookY, blink }: EyeProps) {
   );
 }
 
-/** A mascot: its fluffy body in a colour, its eyes cut out and alive. */
-export function Mascot({ size, body, color, eyeColor, thinking = false, label }: MascotProps) {
+/** The flat mascot: its body in a colour, its eyes cut out and alive. The fallback where a coat can't be drawn. */
+export function FlatMascot({ size, body, color, eyeColor, thinking = false, label }: MascotProps) {
   const colors = useColors();
   const unit = size / 100;
   const breath = useSharedValue(0);
@@ -250,4 +251,21 @@ export function Mascot({ size, body, color, eyeColor, thinking = false, label }:
       ))}
     </Animated.View>
   );
+}
+
+/**
+ * The platform's mascot: its fluffy coat where the device can draw it (see @ismou-workspace/mascot),
+ * the flat one otherwise. Its body is the primary, its eyes the background, as on the web.
+ */
+export function Mascot({ size, body, color, eyeColor, thinking = false, label }: MascotProps) {
+  const colors = useColors();
+  const props = {
+    size,
+    body,
+    color: color ?? colors.accent,
+    eyeColor: eyeColor ?? colors.background,
+    thinking,
+    label,
+  };
+  return <FurMascot {...props} fallback={<FlatMascot {...props} />} />;
 }
