@@ -10,6 +10,7 @@ import {
   EmptyState,
   Loading,
   Text,
+  ThemeProvider,
   TopBar,
   useColors,
 } from '@ismou-workspace/mobile-ui';
@@ -67,8 +68,18 @@ function titleText(text: string) {
   );
 }
 
-/** An agent's chat, its mascot and name in the bar; its menu edits or deletes it. */
+/** An agent's page takes the agent's colour: its composer, bubbles and primary. Elsewhere, pink. */
 function AgentPanel({ agentId, messageId }: { agentId: string; messageId?: string }) {
+  const agent = useAgents().data?.find((entry) => entry.id === agentId);
+  return (
+    <ThemeProvider primary={agent?.color ?? 'pink'}>
+      <AgentPanelContent agentId={agentId} messageId={messageId} />
+    </ThemeProvider>
+  );
+}
+
+/** An agent's chat, its mascot and name in the bar; its menu edits or deletes it. */
+function AgentPanelContent({ agentId, messageId }: { agentId: string; messageId?: string }) {
   const t = useMessages();
   const colors = useColors();
   const agents = useAgents();
