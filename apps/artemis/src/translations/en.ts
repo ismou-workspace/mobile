@@ -265,7 +265,8 @@ export const en = {
       descriptions: {
         melious:
           'GLM 5.3 Flash answers, searches the web, runs code and transcribes speech. Artemis needs it to work at all.',
-        brave: 'Image search: Artemis shows pictures and products.',
+        brave:
+          'Image search: Artemis shows pictures and products. Up to three keys are used in turn: the credit error comes only when all of them are spent.',
         openai: 'Pictures drawn and edited (GPT Image).',
       } satisfies Record<Service, string>,
       removeDescriptions: {
@@ -275,11 +276,17 @@ export const en = {
       } satisfies Record<Service, string>,
       configured: 'Set up',
       notConfigured: 'Not set up',
+      keyCount: (count: number, limit: number) => `${count} of ${limit} keys set`,
       key: 'Key',
       keyReplaced: 'A new key replaces the saved one.',
       keyTooShort: (length: number) => `At least ${length} characters.`,
       saved: (name: string) => `${name} saved`,
       saveFailed: 'The service could not be saved',
+      removeKey: (keyHint: string) => `Remove the key ending ${keyHint}?`,
+      removeAll: 'Remove all keys',
+      keyRemoveFailed: 'The key could not be removed',
+      removeKeys: (count: number) =>
+        count === 1 ? 'Its key is removed.' : `All ${count} keys are removed.`,
       removeTitle: (name: string) => `Remove ${name}?`,
       removeFailed: 'The service could not be removed',
     },

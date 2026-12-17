@@ -42,7 +42,7 @@ function Services() {
       </View>
       {services.data.map((setting) => (
         // Saved: the card starts again from what the server says.
-        <ServiceCard key={`${setting.service}:${setting.updatedAt ?? 'none'}`} setting={setting} />
+        <ServiceCard key={`${setting.service}:${setting.keys.map((saved) => saved.id).join(',')}`} setting={setting} />
       ))}
     </SettingsPage>
   );

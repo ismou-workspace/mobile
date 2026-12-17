@@ -259,7 +259,8 @@ export const fr: Translation<ArtemisMessages> = {
       descriptions: {
         melious:
           'GLM 5.3 Flash répond, recherche sur le web, exécute du code et transcrit la voix. Artemis en a besoin pour fonctionner.',
-        brave: 'Recherche d’images : Artemis affiche des images et des produits.',
+        brave:
+          'La recherche d’images, pour qu’Artemis affiche des photos et des produits dans ses réponses. Jusqu’à trois clés sont utilisées à tour de rôle : l’erreur de crédit n’apparaît que lorsqu’elles sont toutes épuisées.',
         openai: 'Images dessinées et retouchées (GPT Image).',
       },
       removeDescriptions: {
@@ -270,11 +271,17 @@ export const fr: Translation<ArtemisMessages> = {
       },
       configured: 'Configuré',
       notConfigured: 'Non configuré',
+      keyCount: (count: number, limit: number) => `${count} clé(s) sur ${limit} enregistrée(s)`,
       key: 'Clé',
       keyReplaced: 'Une nouvelle clé remplace celle enregistrée.',
       keyTooShort: (length: number) => `${length} caractères au minimum.`,
       saved: (name: string) => `${name} enregistré`,
       saveFailed: 'Le service n’a pas pu être enregistré',
+      removeKey: (keyHint: string) => `Retirer la clé qui se termine par ${keyHint} ?`,
+      removeAll: 'Retirer toutes les clés',
+      keyRemoveFailed: 'La clé n’a pas pu être retirée',
+      removeKeys: (count: number) =>
+        count === 1 ? 'Sa clé sera retirée.' : `Les ${count} clés seront retirées.`,
       removeTitle: (name: string) => `Retirer ${name} ?`,
       removeFailed: 'Le service n’a pas pu être retiré',
     },
