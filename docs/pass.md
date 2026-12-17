@@ -111,3 +111,7 @@ Not in the core, and not needed: an app-audience access token minted by the core
 ## Not verifiable here
 
 No device or emulator is available in this environment, so the Android services, the autofill matrix (Chrome, Firefox, DuckDuckGo, native apps), the inline strip on each keyboard (Gboard, Samsung Keyboard, SwiftKey), biometric unlock (the Keystore key, the prompt, invalidation on enrolment) and Credential Manager are verified by unit tests and by reading the platform's contracts, not by running them. The unit tests cover the browser allow-list, the strip's selection, and the biometric sealing format; the Keystore and the prompt are only checked on a device. The Play Console declarations for the Autofill and Credential Provider policies are a manual step.
+
+## Same rules as the web client
+
+A vault is opened on both, so the limits are the web's: a generated password up to 128 characters, a master password of 10 characters at least and hard enough to guess (zxcvbn, English and French dictionaries, score 3 or more: `domain/strength.ts`, loaded on first use), and one-time codes in SHA-1, SHA-256 and SHA-512 (`domain/sha.ts`, checked against the platform's digests and RFC 6238's vectors).

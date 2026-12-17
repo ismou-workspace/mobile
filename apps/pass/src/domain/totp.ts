@@ -1,7 +1,7 @@
 /*
  * RFC 6238 one-time codes (TOTP), from an `otpauth://totp/` address or a base32 secret alone: no
- * network, no clock but the one given. The SHA-1 and SHA-256 variants; SHA-512 is not supported
- * (`parseTotp` says so by returning nothing).
+ * network, no clock but the one given. The SHA-1, SHA-256 and SHA-512 variants, as the web client
+ * reads them.
  */
 import { type HashName, hmac } from './sha';
 
@@ -47,7 +47,7 @@ export function parseTotp(input: string): TotpAccount | undefined {
   const secret = base32Decode(params.get('secret') ?? '');
   if (!secret) return undefined;
   const algorithm = (params.get('algorithm') ?? 'SHA1').toUpperCase();
-  if (algorithm !== 'SHA1' && algorithm !== 'SHA256') return undefined;
+  if (algorithm !== 'SHA1' && algorithm !== 'SHA256' && algorithm !== 'SHA512') return undefined;
   const digits = Number(params.get('digits') ?? '6');
   if (digits !== 6 && digits !== 7 && digits !== 8) return undefined;
   const period = Number(params.get('period') ?? '30');

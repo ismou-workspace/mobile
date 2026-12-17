@@ -26,6 +26,7 @@ import { copyText } from '../clipboard';
 import { AUTO_LOCK_CHOICES } from '../domain/auto-lock';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
 import { hostOf, NEVER_SAVE_MAX, patchSettings } from '../domain/settings';
+import { isStrongEnough } from '../domain/strength';
 import { useMessages } from '../translations';
 import { enableBiometrics } from '../vault/biometric';
 import { type AutofillStatus, type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
@@ -88,6 +89,16 @@ export function SettingsScreen() {
 
   // On: one biometric check seals the key here. Off: the sealed key is deleted; the master password stays.
   const toggleBiometric = (on: boolean) => {
+    // Never a dead switch: when it cannot be turned on, say why (or that the phone could not be asked).
+    if (on && biometric === null) {
+      notify(t.settings.biometricUnreadable);
+      reloadBiometric();
+      return;
+    }
+    if (on && biometric && !biometric.available) {
+      notify(t.settings.biometricReason[biometric.reason]);
+      return;
+    }
     if (on) {
       enableBiometrics({
         title: t.settings.biometricEnableTitle,
@@ -117,6 +128,10 @@ export function SettingsScreen() {
   };
 
   const toggleSuggestions = (on: boolean) => {
+    if (on && !biometric?.enabled) {
+      notify(t.settings.suggestionsNeedBiometric);
+      return;
+    }
     vault
       .setSuggestionsEnabled(on)
       .then(reloadSuggestions)
@@ -208,10 +223,11 @@ export function SettingsScreen() {
     });
 
   // The master password changes; the vault key stays, so the recovery key and biometric unlock keep working.
-  const changePassword = () => {
+  const changePassword = async () => {
     const problem = masterPasswordProblem(newPassword, again);
     if (problem === 'short') return notify(t.setup.tooShort(MIN_MASTER_PASSWORD));
     if (problem === 'mismatch') return notify(t.setup.mismatch);
+    if (!(await isStrongEnough(newPassword))) return notify(t.setup.tooWeak);
     vault
       .changePassword(newPassword)
       .then(() => {
@@ -281,7 +297,6 @@ export function SettingsScreen() {
           trailing={
             <Switch
               value={biometric?.enabled ?? false}
-              disabled={!biometric?.available}
               onValueChange={toggleBiometric}
               label={t.settings.biometric}
             />
@@ -293,7 +308,7 @@ export function SettingsScreen() {
           trailing={
             <Switch
               value={suggestions ?? false}
-              disabled={suggestions === null || !biometric?.enabled}
+              disabled={suggestions === null}
               onValueChange={toggleSuggestions}
               label={t.settings.suggestions}
             />

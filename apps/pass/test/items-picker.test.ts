@@ -197,7 +197,7 @@ describe('vault settings', () => {
     };
     const settings = settingsOf(raw);
     expect(settings.autoLockMinutes).toBe(30);
-    expect(settings.generator.length).toBe(64);
+    expect(settings.generator.length).toBe(99);
     expect(settings.generator.symbols).toBe(false);
     expect(settings.generator.uppercase).toBe(true);
     const saved = patchSettings(raw, { ...settings, autoLockMinutes: 60 });

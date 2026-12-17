@@ -19,6 +19,7 @@ export const en = {
     confirm: 'Type it again',
     create: 'Create the vault',
     tooShort: (min: number) => `Use at least ${min} characters.`,
+    tooWeak: 'Too easy to guess: add a word or two.',
     mismatch: 'The two passwords are not the same.',
     recoveryTitle: 'Save your recovery key',
     recoveryDescription:

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PASS_BRAND } from '../brand';
 import { copyText } from '../clipboard';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
+import { isStrongEnough } from '../domain/strength';
 import { useMessages } from '../translations';
 import { vault } from '../vault/bridge';
 
@@ -54,6 +55,10 @@ export function SetupScreen({ recoveryKey, onCreated, onSaved }: SetupScreenProp
     setBusy(true);
     setFailure(null);
     try {
+      if (!(await isStrongEnough(password))) {
+        setFailure(t.setup.tooWeak);
+        return;
+      }
       const created = await vault.setUp(password);
       setPassword('');
       setAgain('');

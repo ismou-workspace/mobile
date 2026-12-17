@@ -3,6 +3,7 @@ import { KeyboardStatusScreen } from '@ismou-workspace/mobile-ui/keyboard';
 import { useEffect, useRef, useState } from 'react';
 import { PASS_BRAND } from '../brand';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
+import { isStrongEnough } from '../domain/strength';
 import { useMessages } from '../translations';
 import { type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
 
@@ -100,10 +101,11 @@ export function UnlockScreen({
     // Once per lock: the prompt is opened by the first status that enables it.
   }, [biometric]);
 
-  const unlockWithKey = () => {
+  const unlockWithKey = async () => {
     const problem = masterPasswordProblem(newPassword, again);
     if (problem === 'short') return setFailure(t.setup.tooShort(MIN_MASTER_PASSWORD));
     if (problem === 'mismatch') return setFailure(t.setup.mismatch);
+    if (!(await isStrongEnough(newPassword))) return setFailure(t.setup.tooWeak);
     return run(() => vault.unlockWithRecoveryKey(recoveryKey.trim(), newPassword));
   };
 

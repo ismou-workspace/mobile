@@ -1,7 +1,10 @@
-/** The rules of a new master password (setup, and a recovery that sets a new one). */
+/**
+ * The rules of a new master password (setup, and a recovery that sets a new one): the web client's,
+ * 10 characters at least (here), and hard enough to guess (`strength.ts`, asynchronous).
+ */
 
 /** The shortest master password a new vault takes, in characters. */
-export const MIN_MASTER_PASSWORD = 12;
+export const MIN_MASTER_PASSWORD = 10;
 
 export type PasswordProblem = 'short' | 'mismatch';
 

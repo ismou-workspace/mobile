@@ -18,6 +18,7 @@ export const fr: typeof en = {
     confirm: 'Retapez-le',
     create: 'Créer le coffre',
     tooShort: (min: number) => `Utilisez au moins ${min} caractères.`,
+    tooWeak: 'Trop facile à deviner : ajoutez un mot ou deux.',
     mismatch: 'Les deux mots de passe ne sont pas identiques.',
     recoveryTitle: 'Gardez votre clé de récupération',
     recoveryDescription:

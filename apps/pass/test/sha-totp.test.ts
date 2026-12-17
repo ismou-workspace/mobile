@@ -1,5 +1,7 @@
+/// <reference types="node" />
+import { createHash, createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { hmac, sha1, sha256, toHex } from '../src/domain/sha';
+import { hmac, sha1, sha256, sha512, toHex } from '../src/domain/sha';
 import { base32Decode, formatCode, parseTotp, secondsLeft, totpCode } from '../src/domain/totp';
 
 const ascii = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0));
@@ -43,7 +45,38 @@ describe('SHA-1 and SHA-256', () => {
   });
 });
 
+describe('SHA-512', () => {
+  it('matches the platform on messages of every length around the blocks', () => {
+    for (const length of [0, 1, 3, 111, 112, 113, 127, 128, 129, 239, 240, 300]) {
+      const message = Uint8Array.from({ length }, (_, i) => (i * 7 + 3) & 0xff);
+      expect(toHex(sha512(message))).toBe(createHash('sha512').update(message).digest('hex'));
+    }
+  });
+
+  it('computes HMAC as the platform does, long keys included', () => {
+    for (const keyLength of [5, 64, 128, 200]) {
+      const key = Uint8Array.from({ length: keyLength }, (_, i) => (i * 13 + 1) & 0xff);
+      const data = ascii('Hi There, a message longer than nothing');
+      expect(toHex(hmac('SHA512', key, data))).toBe(
+        createHmac('sha512', key).update(data).digest('hex'),
+      );
+    }
+  });
+});
+
 describe('TOTP (RFC 6238, Appendix B)', () => {
+  it('gives the SHA-512 codes of the appendix', () => {
+    const account = {
+      secret: ascii('1234567890123456789012345678901234567890123456789012345678901234'),
+      algorithm: 'SHA512' as const,
+      digits: 8 as const,
+      period: 30,
+    };
+    expect(totpCode(account, 59_000)).toBe('90693936');
+    expect(totpCode(account, 1111111109_000)).toBe('25091201');
+    expect(totpCode(account, 20000000000_000)).toBe('47863826');
+  });
+
   const sha1Account = {
     secret: ascii('12345678901234567890'),
     algorithm: 'SHA1' as const,
@@ -112,7 +145,7 @@ describe('parseTotp', () => {
   it('refuses what it cannot compute', () => {
     expect(parseTotp('otpauth://hotp/Example?secret=GEZDGNBVGY3TQOJQ&counter=1')).toBeUndefined();
     expect(parseTotp('otpauth://totp/Example?issuer=none')).toBeUndefined();
-    expect(parseTotp('otpauth://totp/E?secret=GEZDGNBVGY3TQOJQ&algorithm=SHA512')).toBeUndefined();
+    expect(parseTotp('otpauth://totp/E?secret=GEZDGNBVGY3TQOJQ&algorithm=MD5')).toBeUndefined();
     expect(parseTotp('otpauth://totp/E?secret=GEZDGNBVGY3TQOJQ&digits=5')).toBeUndefined();
     expect(parseTotp('not base32!')).toBeUndefined();
     expect(parseTotp('')).toBeUndefined();

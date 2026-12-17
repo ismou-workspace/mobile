@@ -47,10 +47,10 @@ const phrase = (patch: Partial<GeneratorOptions> = {}): GeneratorOptions =>
   options({ kind: 'passphrase', ...patch });
 
 describe('generatePassword', () => {
-  it('makes a password of the length asked, clamped to 8 to 64', () => {
+  it('makes a password of the length asked, clamped to 8 to 128', () => {
     expect(generatePassword(options({ length: 20 }), seeded(1))).toHaveLength(20);
     expect(generatePassword(options({ length: 3 }), seeded(1))).toHaveLength(8);
-    expect(generatePassword(options({ length: 900 }), seeded(1))).toHaveLength(64);
+    expect(generatePassword(options({ length: 900 }), seeded(1))).toHaveLength(128);
     expect(clampLength(Number.NaN)).toBe(DEFAULT_GENERATOR_OPTIONS.length);
   });
 

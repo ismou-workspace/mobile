@@ -246,7 +246,8 @@ class PassVaultModule : Module() {
           vault()
           mapOf(
             "available" to Biometrics.available(context),
-            "enabled" to PassHost.biometric().isEnabled,
+            // A keystore that cannot be read must not hide what the phone can do: the row says "off", not nothing.
+            "enabled" to runCatching { PassHost.biometric().isEnabled }.getOrDefault(false),
             "reason" to Biometrics.reason(context),
           )
         }

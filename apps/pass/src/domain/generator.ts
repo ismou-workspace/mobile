@@ -1,5 +1,5 @@
 /*
- * The password generator: a password of 8 to 64 characters from the character classes picked, each
+ * The password generator: a password of 8 to 128 characters from the character classes picked, each
  * class present at least once, or a passphrase of words from EFF's long list (the pass repository's
  * generator, same options and defaults). Pure: the random source is passed in (the app's is the
  * platform's CSPRNG, `src/random.ts`), so the rules are tested with a fixed one.
@@ -28,7 +28,7 @@ export interface GeneratorOptions {
   includeNumber: boolean;
 }
 
-export const GENERATOR_LENGTH = { min: 8, max: 64 } as const;
+export const GENERATOR_LENGTH = { min: 8, max: 128 } as const;
 export const GENERATOR_WORDS = { min: 3, max: 12 } as const;
 /** The separators a passphrase can use. */
 export const SEPARATORS = ['-', '.', '_', ' '] as const;
