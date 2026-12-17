@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConversationActionsSheet } from '@/chat/conversation-actions-sheet';
+import { useMainRunning } from '@/chat/use-main-running';
 import { isShown, openPanel, showPage, useSpatialState } from '@/spatial/store';
 import { useMessages } from '@/translations';
 import { AccountAvatar } from './account-avatar';
@@ -32,7 +33,7 @@ export function Sidebar() {
   // Side chats are folded until opened: the section's own choice, not kept.
   const [sideChatsOpen, setSideChatsOpen] = useState(false);
   const sideChats = (conversations.data ?? []).filter((conversation) => !conversation.isMain);
-  const mainRunning = conversations.data?.find((conversation) => conversation.isMain)?.running;
+  const mainRunning = useMainRunning();
 
   const header = (
     <View>
@@ -41,7 +42,7 @@ export function Sidebar() {
         accessibilityRole="link"
         style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.border }]}
       >
-        <Mascot size={28} thinking={mainRunning ?? false} />
+        <Mascot size={28} thinking={mainRunning} />
         <Text style={styles.title}>{t.layout.appName}</Text>
       </Pressable>
       <View style={styles.sideChatsLabel}>

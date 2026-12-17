@@ -20,6 +20,7 @@ import { StyleSheet, View } from 'react-native';
 import { ChatIntro } from '@/chat/chat-intro';
 import { ConversationMenuButton } from '@/chat/conversation-actions-sheet';
 import { ConversationChat } from '@/chat/conversation-chat';
+import { useMainRunning } from '@/chat/use-main-running';
 import { useStatusLine } from '@/chat/use-status-line';
 import { openPanel, type PanelTarget, showPage } from '@/spatial/store';
 import { useMessages } from '@/translations';
@@ -83,9 +84,11 @@ function titleText(text: string) {
 function ConversationPanel({
   conversationId,
   messageId,
+  mainRunning,
 }: {
   conversationId: string;
   messageId?: string;
+  mainRunning: boolean;
 }) {
   const t = useMessages();
   const shared = useSharedMessages();
@@ -131,22 +134,29 @@ function ConversationPanel({
         conversation={data}
         messageId={messageId}
         canSend={canSend}
-        onStarted={() => undefined}
+        onStarted={showStarted}
+        mainRunning={mainRunning}
         intro={<ChatIntro canSend={canSend} />}
       />
     </PanelFrame>
   );
 }
 
+/** Shows a side chat a question started (from the panel), in the panel. */
+function showStarted(conversationId: string) {
+  openPanel({ kind: 'conversation', conversationId });
+}
+
 /** A new side chat: its first message starts it, and the panel then shows it. */
-function NewPanel() {
+function NewPanel({ mainRunning }: { mainRunning: boolean }) {
   const t = useMessages();
   const canSend = useCapabilities().data?.assistant ?? true;
   return (
     <PanelFrame bar={<PanelBar title={titleText(t.chats.new)} />}>
       <ConversationChat
         canSend={canSend}
-        onStarted={(conversationId) => openPanel({ kind: 'conversation', conversationId })}
+        onStarted={showStarted}
+        mainRunning={mainRunning}
         intro={<ChatIntro canSend={canSend} />}
       />
     </PanelFrame>
@@ -156,6 +166,8 @@ function NewPanel() {
 /** The panel on the right: what the target shows, keyed by it so a new target starts afresh. */
 export function PanelPane({ target }: { target: PanelTarget | null }) {
   const colors = useColors();
+  // While the main chat writes its answer, what the panel sends starts a side chat of its own.
+  const mainRunning = useMainRunning();
   if (target === null) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   if (target.kind === 'conversation') {
     return (
@@ -163,10 +175,11 @@ export function PanelPane({ target }: { target: PanelTarget | null }) {
         key={`conversation:${target.conversationId}`}
         conversationId={target.conversationId}
         messageId={target.messageId}
+        mainRunning={mainRunning}
       />
     );
   }
-  return <NewPanel key={`new:${target.session}`} />;
+  return <NewPanel key={`new:${target.session}`} mainRunning={mainRunning} />;
 }
 
 const styles = StyleSheet.create({

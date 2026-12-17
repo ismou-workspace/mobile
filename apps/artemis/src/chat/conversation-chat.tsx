@@ -60,6 +60,11 @@ export interface ConversationChatProps {
   canSend: boolean;
   /** A new conversation started: its id. */
   onStarted: (conversationId: string) => void;
+  /**
+   * In the panel: the main chat is writing its answer, so a question is not a steer into this
+   * conversation but a new side chat of its own, started by the question and shown in the panel.
+   */
+  mainRunning?: boolean;
 }
 
 /**
@@ -76,6 +81,7 @@ export function ConversationChat({
   messageId,
   canSend,
   onStarted,
+  mainRunning = false,
 }: ConversationChatProps) {
   const t = useMessages();
   const kept = conversation?.messages ?? [];
@@ -91,9 +97,11 @@ export function ConversationChat({
   const attachments = useAttachments();
   const entities = useEntityAttachments();
   const send = useSendTurn(conversationId, onStarted);
+  // A question asked while the main chat writes its answer starts a side chat (no id until sent).
+  const sendSide = useSendTurn(undefined, onStarted);
   const stop = useStopTurn();
   const selectBranch = useSelectBranch();
-  const busy = running || send.isPending;
+  const busy = running || send.isPending || sendSide.isPending;
   // Opened from the search at one of its messages: that one, marked a moment.
   const focused = useMessageFocus(conversation, running, messageId);
   const colors = useColors();
@@ -134,6 +142,14 @@ export function ConversationChat({
     );
   };
   const sendMessage = (composed: ComposedMessage) => {
+    if (mainRunning) {
+      const { text, fileIds, entities: attached } = composed;
+      sendSide.mutate(
+        { kind: 'message', parentId: null, text, fileIds, entities: attached },
+        { onError: failed(t.chat.sendFailed) },
+      );
+      return;
+    }
     if (running) {
       sendSteer(composed);
       return;
@@ -167,7 +183,7 @@ export function ConversationChat({
       onStop={() => {
         if (conversationId) stop.mutate(conversationId, { onError: failed(t.chat.sendFailed) });
       }}
-      disabled={!canSend || send.isPending}
+      disabled={!canSend || send.isPending || sendSide.isPending}
       editing={editing}
       onEditCancel={() => setEditing(null)}
       onEditSend={(text) => {
