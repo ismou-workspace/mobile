@@ -76,15 +76,19 @@ internal object CredentialResponses {
     val passkey = options.filterIsInstance<BeginGetPublicKeyCredentialOption>().firstOrNull()
     val requestedRpId = passkey?.requestJson?.let { PasskeyJson.rpIdOf(it) } ?: (caller as? Caller.Web)?.host
     val locked = !PassHost.isUnlocked()
-    val items = if (locked) emptyList() else AutofillResponses.unlockedItems()
-    val entries = CredentialPlanner.planGet(
-      caller = caller,
-      items = items,
-      locked = locked,
-      wantPasswords = password != null,
-      wantPasskeys = passkey != null,
-      requestedRpId = requestedRpId,
-    )
+    // Locked, the logins come from the suggestion index when it is on: each one authenticates its own item.
+    val index = if (locked) PassHost.lockedSuggestions() else null
+    val entries = when {
+      index != null -> CredentialPlanner.planLockedGet(caller, index, wantPasswords = password != null)
+      else -> CredentialPlanner.planGet(
+        caller = caller,
+        items = if (locked) emptyList() else AutofillResponses.unlockedItems(),
+        locked = locked,
+        wantPasswords = password != null,
+        wantPasskeys = passkey != null,
+        requestedRpId = requestedRpId,
+      )
+    }
     val pickerKind = if (passkey != null && password == null) PickKind.PASSKEY else PickKind.LOGIN
     val builder = BeginGetCredentialResponse.Builder()
     for (entry in entries) {
@@ -101,7 +105,13 @@ internal object CredentialResponses {
           )
         }
         is CredentialEntry.Password -> password?.let { option ->
-          val intent = entryIntent(context, PickKind.LOGIN, caller, entry.itemId, null)
+          val intent = if (index != null) {
+            // Locked: the item's own authentication answers the entry (ItemAuthActivity), with the same answer.
+            val extras = FlowCodec.encode(PickRequest(PickKind.LOGIN, PickPurpose.FILL, caller)) + (FlowCodec.EXTRA_ITEM_ID to entry.itemId)
+            PassIntents.itemAuthIntent(context, extras, PassIntents.SOURCE_CREDENTIAL)
+          } else {
+            entryIntent(context, PickKind.LOGIN, caller, entry.itemId, null)
+          }
           builder.addCredentialEntry(
             PasswordCredentialEntry.Builder(
               context,

@@ -32,6 +32,8 @@ dependencies {
   implementation "androidx.credentials:credentials:1.6.0"
   // The inline suggestions' UI (Android 11+): the slices the keyboard draws in its suggestion strip.
   implementation "androidx.autofill:autofill:1.1.0"
+  // The biometric prompt that releases the vault key on the locked item's authentication (ItemAuthActivity), strong biometrics only.
+  implementation "androidx.biometric:biometric:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
   // The reference org.json for the JVM tests: Android's own is a stub there.

@@ -3,6 +3,7 @@ package net.ismou.pass.autofill
 import net.ismou.pass.vault.match.Matching
 import net.ismou.pass.vault.model.DecryptedItem
 import net.ismou.pass.vault.model.LoginContent
+import net.ismou.pass.vault.model.SiteTargets
 import net.ismou.pass.vault.passkey.WebAuthn
 
 /** One row the provider offers in Credential Manager. */
@@ -69,6 +70,18 @@ object CredentialPlanner {
     }
     out += CredentialEntry.OpenPicker
     return out
+  }
+
+  /**
+   * The entries of a get request while the vault is locked, from the suggestion index: the logins of the page, as
+   * passwords (the index keeps no passkey), then the picker's entry. The index has no login for the page, or the
+   * request wants passkeys only: the unlock entry, as before.
+   */
+  fun planLockedGet(caller: Caller, index: List<SiteTargets>, wantPasswords: Boolean): List<CredentialEntry> {
+    if (!wantPasswords) return listOf(CredentialEntry.Authenticate)
+    val logins = Matching.rankLogins(index, caller.page)
+    if (logins.isEmpty()) return listOf(CredentialEntry.Authenticate)
+    return logins.map { CredentialEntry.Password(it.item.id, it.item.title, it.item.username) } + CredentialEntry.OpenPicker
   }
 
   /**

@@ -133,14 +133,20 @@ data class NoteContent(
 
 /** A decrypted item, with what the server knows of it. */
 data class DecryptedItem(
-  val id: String,
+  override val id: String,
   val vaultId: String,
   val revision: Int,
   val trashedAt: String?,
   val createdAt: String,
   val updatedAt: String,
   val content: ItemContent,
-) {
+) : SiteTargets {
   /** The instant the lists sort by: the latest use, else the latest change. */
   val lastActivity: String get() = content.common.lastUsedAt ?: updatedAt
+
+  override val kind: ItemType get() = content.type
+  override val title: String get() = content.common.title
+  override val username: String get() = (content as? LoginContent)?.username.orEmpty()
+  override val urls: List<String> get() = (content as? LoginContent)?.urls.orEmpty()
+  override val isTrashed: Boolean get() = trashedAt != null
 }

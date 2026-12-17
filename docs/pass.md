@@ -21,6 +21,24 @@ Off by default, turned on in the settings with one biometric check. The vault ke
 
 The PIN is in `pass-vault-core` (the server counts the wrong tries) but not wired to the app yet.
 
+## The suggestion index (locked)
+
+Opt-in, and on only with biometric unlock: the list and the keyboard's suggestions show items while the phone is locked. The index (`pass-vault-core`'s `SuggestionIndex`, file `pass/suggestions.bin`) keeps, per item, only its id, kind, title, a login's username and its addresses. It is sealed by an Android Keystore key that needs **no** user authentication, so it reads without a prompt, and it never holds a password, a TOTP secret, a card number, a note, a passkey, a custom field or history. Trashed items are not kept.
+
+The trade-off, stated plainly: while the phone is locked, Pass's own process can read those titles, usernames and sites. They are what the keyboard strip shows anyway. Turning biometric unlock off, or the suggestions off, deletes the index; so do sign-out, a changed fingerprint or face, and the uninstall.
+
+A locked suggestion opens with a biometric check over the calling app (`ItemAuthActivity`, translucent, not exported): the vault unlocks for the auto-lock window, and the field is filled without leaving the app. A cancelled or refused check forwards to the Pass app, where the master password works. Without the index, the keyboard shows one chip, "Unlock Ismou Pass", so the strip is never empty.
+
+## Site icons
+
+A login's icon is its site's, fetched by Pass' server (`GET /api/site-icons/:host`, public icons only) and cached on the phone (`SiteIconStore`, files under `pass/icons/`): 256 KB at most, 7 days found, 6 hours none, 2 minutes unreachable, four at a time. It follows the vault's `siteIcons` setting, the same privacy trade-off as the web (`../../pass/docs/pass.md`): the server learns the names of the sites. The app sends only plausible public host names (two or more labels, no IP); the server decides the rest and answers 404 for a site it won't serve. Where the web uses `tldts` for the public suffix, the app does not (no dependency for it).
+
+## Settings
+
+Unlock (biometric: always shown, with the reason it is off when it cannot be used; the suggestions without unlocking; the auto-lock; lock now), autofill (whether Pass is the autofill service and the credential provider, the sign-up email, the sites' icons, the sites never offered a save), security (the master password, changed without changing the vault key; a new recovery key), the account, the version. Import, export, account deletion and the device PIN stay on the web.
+
+The first steps (autofill service, fingerprint or face unlock) show on the items list until done or hidden; hidden is kept in the vault's settings, so every device agrees.
+
 ## Architecture
 
 Autofill and Credential Manager run without the app's screens, so the vault can't live in JavaScript. Two layers:

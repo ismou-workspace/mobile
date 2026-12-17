@@ -1,9 +1,13 @@
 package net.ismou.pass.vault.bridge
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.credentials.CredentialManager
+import android.os.Build
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.util.Log
+import android.view.autofill.AutofillManager
 import androidx.fragment.app.FragmentActivity
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
@@ -11,10 +15,13 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import net.ismou.core.AppSessionException
 import net.ismou.core.SignInRequiredException
+import net.ismou.pass.autofill.BiometricException
+import net.ismou.pass.autofill.Biometrics
 import net.ismou.pass.autofill.Caller
 import net.ismou.pass.autofill.FlowRequest
 import net.ismou.pass.autofill.LinkChoice
 import net.ismou.pass.autofill.PassAccount
+import net.ismou.pass.autofill.PassCredentialProviderService
 import net.ismou.pass.autofill.PassFlowHost
 import net.ismou.pass.autofill.PassFlows
 import net.ismou.pass.autofill.PassHost
@@ -29,6 +36,8 @@ import net.ismou.pass.vault.WrongPinException
 import net.ismou.pass.vault.WrongRecoveryKeyException
 import net.ismou.pass.vault.api.ItemRecord
 import net.ismou.pass.vault.api.VaultKeyRecord
+import net.ismou.pass.vault.cache.IndexedItem
+import net.ismou.pass.vault.match.SiteIconHost
 import net.ismou.pass.vault.model.DecryptedItem
 import net.ismou.pass.vault.model.ItemCodec
 import net.ismou.pass.vault.model.ItemContent
@@ -39,6 +48,10 @@ import net.ismou.pass.vault.session.VaultState
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import javax.crypto.Cipher
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
 
 /**
  * The Expo module of Ismou Pass (`src/index.ts`): the vault for the app's screens, over the Kotlin
@@ -192,6 +205,7 @@ class PassVaultModule : Module() {
       AsyncFunction("getSettings") {
         guarded {
           val settings = vault().settings()
+          PassHost.icons().setAllowed(settings.content.siteIcons)
           jsonToMap(JSONObject(RecordCodec.encodeSettings(settings.content)))
         }
       }
@@ -200,7 +214,8 @@ class PassVaultModule : Module() {
         guarded {
           val vault = vault()
           val current = vault.settings()
-          vault.saveSettings(current, RecordCodec.decodeSettings(jsonOf(content).toString()))
+          val saved = vault.saveSettings(current, RecordCodec.decodeSettings(jsonOf(content).toString()))
+          PassHost.icons().setAllowed(saved.content.siteIcons)
         }
       }
 
@@ -244,7 +259,7 @@ class PassVaultModule : Module() {
           val biometric = PassHost.biometric()
           // A new key, the old one forgotten: a cancelled prompt leaves biometric unlock off.
           val cipher = biometric.enrollCipher()
-          val authenticated = Biometrics.authenticate(fragmentActivity(), cipher, title, subtitle, cancel)
+          val authenticated = authenticate(cipher, title, subtitle, cancel)
           vault.withKey { key -> biometric.seal(authenticated, key) }
         }
       }
@@ -252,7 +267,7 @@ class PassVaultModule : Module() {
       AsyncFunction("disableBiometricUnlock") {
         guarded {
           vault()
-          PassHost.biometric().disable()
+          PassHost.forgetBiometricUnlock()
         }
       }
 
@@ -264,12 +279,83 @@ class PassVaultModule : Module() {
             biometric.unlockCipher() ?: throw BiometricException("BIOMETRIC_UNAVAILABLE")
           } catch (error: KeyPermanentlyInvalidatedException) {
             // A fingerprint or face was enrolled since: the key is gone for good, the master password opens the vault.
-            biometric.disable()
+            PassHost.forgetBiometricUnlock()
             throw error
           }
-          val authenticated = Biometrics.authenticate(fragmentActivity(), cipher, title, subtitle, cancel)
+          val authenticated = authenticate(cipher, title, subtitle, cancel)
           vault.unlockWith(biometric.open(authenticated))
           afterUnlock(vault)
+        }
+      }
+
+      // The suggestion index: titles, usernames and addresses, readable while locked. On only with biometric unlock.
+      AsyncFunction("suggestionsEnabled") {
+        guarded {
+          vault()
+          PassHost.suggestions().isEnabled && PassHost.biometric().isEnabled
+        }
+      }
+
+      AsyncFunction("setSuggestionsEnabled") { enabled: Boolean ->
+        guarded {
+          val vault = vault()
+          if (enabled) {
+            if (vault.state !is VaultState.Unlocked) throw fail("LOCKED")
+            if (!PassHost.biometric().isEnabled) throw fail("NEEDS_BIOMETRIC")
+          }
+          vault.setSuggestionsEnabled(enabled)
+        }
+      }
+
+      // The items the index keeps, readable while the vault is locked (on only with biometric unlock): the list
+      // shows them, opening one asks for the unlock. Only titles, usernames and addresses: never a secret.
+      AsyncFunction("indexedItems") {
+        guarded {
+          vault()
+          val index = PassHost.suggestions()
+          if (!index.isEnabled || !PassHost.biometric().isEnabled) {
+            emptyList<Map<String, Any?>>()
+          } else {
+            index.load().orEmpty().map { indexedMap(it) }
+          }
+        }
+      }
+
+      // The sites' icons on this device: the file:// address of each cached icon of the hosts, fetched first when missing.
+      AsyncFunction("siteIcons") { hosts: List<String> ->
+        guarded {
+          vault()
+          val icons = PassHost.icons()
+          if (!icons.isAllowed) {
+            emptyMap<String, String>()
+          } else {
+            val valid = hosts.filter { SiteIconHost.isSiteIconHost(it) }.distinct()
+            icons.prefetch(valid)
+            valid.mapNotNull { host -> icons.get(host)?.let { host to "file://" + it.absolutePath } }.toMap()
+          }
+        }
+      }
+
+      // Whether Ismou Pass is the device's autofill service, and its Credential Manager provider (Android 14+).
+      AsyncFunction("autofillStatus") {
+        guarded {
+          val manager = context.getSystemService(AutofillManager::class.java)
+          val autofill = manager?.hasEnabledAutofillServices() == true
+          val credentials = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            context.getSystemService(CredentialManager::class.java)
+              ?.isEnabledCredentialProviderService(ComponentName(context, PassCredentialProviderService::class.java)) == true
+          mapOf("autofill" to autofill, "credentials" to credentials)
+        }
+      }
+
+      // The master password changes; the vault key stays, so the cache and the biometric unlock stay valid.
+      AsyncFunction("changePassword") { newPassword: String ->
+        guarded {
+          val vault = vault()
+          if (vault.state !is VaultState.Unlocked) throw fail("LOCKED")
+          val record = vault.vaultKeyRecord() ?: throw fail("NOT_SET_UP")
+          vault.setPassword(record, newPassword)
+          Unit
         }
       }
 
@@ -313,7 +399,20 @@ class PassVaultModule : Module() {
 
   private fun afterUnlock(vault: PassVault) {
     syncBestEffort(vault)
+    rememberIconsSettingBestEffort(vault)
     notifyVault(vault)
+  }
+
+  /**
+   * The "show sites' icons" setting, remembered on the device once the vault is open: the icons are fetched and
+   * kept while the vault is locked too (the setting itself is only readable unlocked). A failure keeps the last one.
+   */
+  private fun rememberIconsSettingBestEffort(vault: PassVault) {
+    try {
+      PassHost.icons().setAllowed(vault.settings().content.siteIcons)
+    } catch (error: Exception) {
+      Log.w(TAG, "The icons setting was not read: ${error.javaClass.simpleName}")
+    }
   }
 
   /** Refreshes the cache for autofill; a failure leaves the cache as it was (the next sync or write fills it). */
@@ -353,6 +452,22 @@ class PassVaultModule : Module() {
     "content" to jsonToMap(JSONObject(ItemCodec.encode(item.content))),
   )
 
+  /** An index entry in the shape of a vault item, with only the fields the index keeps (no revision: it is not synced here). */
+  private fun indexedMap(item: IndexedItem): Map<String, Any?> = mapOf(
+    "id" to item.id,
+    "vaultId" to "",
+    "revision" to 0,
+    "trashed" to false,
+    "kind" to item.kind.wire,
+    "content" to buildMap {
+      put("title", item.title)
+      if (item.kind == ItemType.LOGIN) {
+        put("username", item.username)
+        put("urls", item.urls)
+      }
+    },
+  )
+
   private fun flowMap(request: FlowRequest?): Map<String, Any?>? = when (request) {
     null -> null
     FlowRequest.Unlock -> mapOf("kind" to "unlock")
@@ -383,6 +498,20 @@ class PassVaultModule : Module() {
     throw fail(codeOf(error), error)
   }
 
+  /** One biometric check on the app's activity, for [cipher]: resolves with the authenticated cipher, or throws the `BIOMETRIC_*` code. */
+  private suspend fun authenticate(cipher: Cipher, title: String, subtitle: String, cancel: String): Cipher =
+    suspendCoroutine { continuation ->
+      Biometrics.show(
+        fragmentActivity(),
+        cipher,
+        title,
+        subtitle,
+        cancel,
+        onSuccess = { continuation.resume(it) },
+        onFailure = { continuation.resumeWithException(BiometricException(it)) },
+      )
+    }
+
   /** The activity the biometric prompt is shown on: the app's main activity, a fragment host. */
   private fun fragmentActivity(): FragmentActivity =
     appContext.currentActivity as? FragmentActivity ?: throw BiometricException("BIOMETRIC_UNAVAILABLE")
@@ -412,6 +541,7 @@ class PassVaultModule : Module() {
     "BIOMETRIC_CHANGED" -> "The fingerprint or face changed: the master password is needed."
     "BIOMETRIC_UNAVAILABLE" -> "Biometric unlock is not available on this phone."
     "BIOMETRIC_FAILED" -> "The biometric check failed."
+    "NEEDS_BIOMETRIC" -> "Turn on biometric unlock first."
     else -> "Ismou Pass could not do that."
   }
 

@@ -58,12 +58,34 @@ internal object PassIntents {
 
   /** The sender an autofill entry starts: the flow, with the page's ids and fields as extras. */
   fun autofillSender(context: Context, action: String, extras: Map<String, String>, target: AutofillTarget): IntentSender {
-    val intent = flowIntent(context, action, extras, SOURCE_AUTOFILL)
-      .putParcelableArrayListExtra(EXTRA_AUTOFILL_IDS, ArrayList(target.ids))
-      .putStringArrayListExtra(EXTRA_AUTOFILL_FIELDS, ArrayList(FlowCodec.encodeFields(target.fields)))
-      .putExtra(EXTRA_AUTOFILL_INLINE, target.inline)
+    val intent = putAutofillTarget(flowIntent(context, action, extras, SOURCE_AUTOFILL), target)
     return activityPendingIntent(context, intent).intentSender
   }
+
+  /**
+   * The sender of an item that is locked: the item's authentication ([ItemAuthActivity]) answers the dataset of
+   * [itemId] for the page. The picker the fallback opens is the same flow as [autofillSender]'s.
+   */
+  fun itemAuthSender(context: Context, itemId: String, kind: PickKind, target: AutofillTarget): IntentSender {
+    val extras = FlowCodec.encode(PickRequest(kind, PickPurpose.FILL, target.caller)) + (FlowCodec.EXTRA_ITEM_ID to itemId)
+    val intent = putAutofillTarget(itemAuthIntent(context, extras, SOURCE_AUTOFILL), target)
+    return activityPendingIntent(context, intent).intentSender
+  }
+
+  /** The intent of [ItemAuthActivity] for the item [itemId], with the flow [extras] and the [source] it answers. */
+  fun itemAuthIntent(context: Context, extras: Map<String, String>, source: String): Intent {
+    val intent = Intent(ItemAuthActivity.ACTION)
+      .setClassName(context.packageName, ItemAuthActivity::class.java.name)
+      .putExtra(FlowCodec.EXTRA_SOURCE, source)
+    for ((key, value) in extras) intent.putExtra(key, value)
+    return intent
+  }
+
+  /** The page of an autofill request, as the extras of the flows carry it. */
+  private fun putAutofillTarget(intent: Intent, target: AutofillTarget): Intent = intent
+    .putParcelableArrayListExtra(EXTRA_AUTOFILL_IDS, ArrayList(target.ids))
+    .putStringArrayListExtra(EXTRA_AUTOFILL_FIELDS, ArrayList(FlowCodec.encodeFields(target.fields)))
+    .putExtra(EXTRA_AUTOFILL_INLINE, target.inline)
 
   /** The autofill page an intent carries, `null` when it carries none (or a malformed one). */
   @Suppress("DEPRECATION")

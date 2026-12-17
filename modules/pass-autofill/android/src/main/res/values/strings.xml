@@ -11,4 +11,7 @@
   <string name="pass_credential_save">Save in Ismou Pass</string>
   <string name="pass_credential_failed">Ismou Pass could not answer this request.</string>
   <string name="pass_save_failed">Ismou Pass could not save this login.</string>
+  <string name="pass_item_auth_title">Unlock Ismou Pass</string>
+  <string name="pass_item_auth_subtitle">Fill with this login</string>
+  <string name="pass_item_auth_cancel">Use the master password</string>
 </resources>

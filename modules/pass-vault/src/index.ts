@@ -47,6 +47,7 @@ export type VaultErrorCode =
   | 'BIOMETRIC_CHANGED'
   | 'BIOMETRIC_UNAVAILABLE'
   | 'BIOMETRIC_FAILED'
+  | 'NEEDS_BIOMETRIC'
   | 'UNKNOWN';
 
 /** Why biometric unlock is usable here: `AVAILABLE`, or the reason it is not (a strong biometric is needed). */
@@ -56,6 +57,9 @@ export type BiometricReason =
   | 'NO_HARDWARE'
   | 'WEAK_ONLY'
   | 'UNAVAILABLE';
+
+/** Whether Ismou Pass is the device's autofill service: the keyboard and the apps only ask it when it is. */
+export type AutofillStatus = { autofill: boolean; credentials: boolean };
 
 /** The texts of the biometric prompt: its title, its subtitle, and the negative button that answers with the master password. */
 export type BiometricPromptText = { title: string; subtitle: string; cancel: string };
@@ -74,6 +78,7 @@ declare class PassVaultModule extends NativeModule<Events> {
   lock(): Promise<void>;
   touch(): Promise<void>;
   listItems(): Promise<Item[]>;
+  indexedItems(): Promise<Item[]>;
   createItem(kind: ItemKind, content: Record<string, unknown>): Promise<Item>;
   updateItem(id: string, content: Record<string, unknown>): Promise<Item>;
   setTrashed(id: string, trashed: boolean): Promise<void>;
@@ -87,6 +92,11 @@ declare class PassVaultModule extends NativeModule<Events> {
   enableBiometricUnlock(text: BiometricPromptText): Promise<void>;
   disableBiometricUnlock(): Promise<void>;
   unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
+  suggestionsEnabled(): Promise<boolean>;
+  setSuggestionsEnabled(on: boolean): Promise<void>;
+  siteIcons(hosts: string[]): Promise<Record<string, string>>;
+  autofillStatus(): Promise<AutofillStatus>;
+  changePassword(newPassword: string): Promise<void>;
 }
 
 const native = requireNativeModule<PassVaultModule>('PassVault');
@@ -115,6 +125,9 @@ export const touch = () => native.touch();
 
 /** Every item of the account, the trash included (`trashed`). Rejects `LOCKED` when the vault is locked. */
 export const listItems = () => native.listItems();
+
+/** The items the suggestion index keeps, readable while locked (titles, usernames, addresses only); none when the index is off. */
+export const indexedItems = () => native.indexedItems();
 
 /** Creates an item of `kind` in the account's default vault. */
 export const createItem = (kind: ItemKind, content: Record<string, unknown>) =>
@@ -155,6 +168,25 @@ export const disableBiometricUnlock = () => native.disableBiometricUnlock();
 /** Unlocks with a biometric check. Rejects `BIOMETRIC_CHANGED` when a fingerprint or face was enrolled since (biometric unlock is then off), `BIOMETRIC_CANCELLED` when the person answers with the master password instead. */
 export const unlockWithBiometrics = (text: BiometricPromptText) =>
   native.unlockWithBiometrics(text);
+
+/** Whether the suggestion index is on: the locked autofill and list read it. On only with biometric unlock turned on. */
+export const suggestionsEnabled = () => native.suggestionsEnabled();
+
+/** Turns the suggestion index on (the vault must be unlocked, and biometric unlock on: `NEEDS_BIOMETRIC` otherwise) or off (its file is deleted). */
+export const setSuggestionsEnabled = (on: boolean) => native.setSuggestionsEnabled(on);
+
+/**
+ * The file:// address of each cached site icon of [hosts] (public host names only), keyed by host. Missing icons are fetched
+ * first, four at a time; nothing is fetched or returned while the "show sites' icons" setting is off. Works while locked.
+ */
+export const siteIcons = (hosts: string[]) => native.siteIcons(hosts);
+
+/** Whether Ismou Pass is the device's autofill service, and its Credential Manager provider (`credentials`: Android 14 and later). */
+/** Whether Ismou Pass is the device's autofill service. */
+export const autofillStatus = () => native.autofillStatus();
+
+/** Changes the master password, the vault key staying: the vault must be unlocked (`LOCKED`), the server must answer (`OFFLINE`). */
+export const changePassword = (newPassword: string) => native.changePassword(newPassword);
 
 /** The flow waiting for the app, if one was started. The app reads it at start and on `flowPending`. */
 export const pendingFlow = () => native.pendingFlow();

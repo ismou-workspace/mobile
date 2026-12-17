@@ -36,6 +36,17 @@
         android:resource="@xml/credential_provider" />
     </service>
 
+    <!--
+      The authentication of a locked item (ItemAuthActivity): translucent, over the app the person is in, never in
+      recents or history. Started by the system from an autofill dataset or a credential entry, never by another app.
+    -->
+    <activity
+      android:name="net.ismou.pass.autofill.ItemAuthActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
     <!-- The settings both services name: it opens the Pass app's settings, and shows nothing itself. -->
     <activity
       android:name="net.ismou.pass.autofill.PassSettingsActivity"

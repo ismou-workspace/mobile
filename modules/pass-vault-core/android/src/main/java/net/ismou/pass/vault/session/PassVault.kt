@@ -13,6 +13,8 @@ import net.ismou.pass.vault.api.VaultKeyRecord
 import net.ismou.pass.vault.api.VaultRecord
 import net.ismou.pass.vault.cache.CacheSnapshot
 import net.ismou.pass.vault.cache.EncryptedCache
+import net.ismou.pass.vault.cache.IndexedItem
+import net.ismou.pass.vault.cache.SuggestionIndex
 import net.ismou.pass.vault.crypto.Aad
 import net.ismou.pass.vault.crypto.Blob
 import net.ismou.pass.vault.crypto.Pin
@@ -57,11 +59,14 @@ data class DecryptedSettings(val content: SettingsContent, val revision: Int)
  *
  * With a [cache], every write keeps the cached records in step with the server: the revision it
  * answered, or the record gone. A cache that holds nothing yet is left alone: [syncCache] fills it.
+ *
+ * With a [suggestions] index, it is kept in step with the cache while it is on (see [setSuggestionsEnabled]).
  */
 class PassVault(
   private val api: PassApi,
   private val clock: () -> Long = System::currentTimeMillis,
   private val cache: EncryptedCache? = null,
+  private val suggestions: SuggestionIndex? = null,
 ) {
   private var key: VaultKey? = null
   private var lastActivityMs = 0L
@@ -142,15 +147,33 @@ class PassVault(
   fun syncCache() {
     val store = cache ?: return
     current()
-    store.save(
-      CacheSnapshot(
-        vaultKey = api.getVaultKey(),
-        vaults = api.listVaults(),
-        items = api.listItems(),
-        settings = api.getSettings(),
-        savedAtMs = clock(),
-      ),
+    val snapshot = CacheSnapshot(
+      vaultKey = api.getVaultKey(),
+      vaults = api.listVaults(),
+      items = api.listItems(),
+      settings = api.getSettings(),
+      savedAtMs = clock(),
     )
+    store.save(snapshot)
+    refreshIndex(snapshot)
+  }
+
+  /** Whether the suggestion index is on: the locked autofill and list read it, the vault keeps it up to date. */
+  val suggestionsEnabled: Boolean get() = suggestions?.isEnabled == true
+
+  /**
+   * Turns the suggestion index on (written now from the cache, so the vault must be unlocked) or off (deleted).
+   * Nothing here checks the biometric unlock: the caller does, the index is only for it.
+   */
+  @Synchronized
+  fun setSuggestionsEnabled(enabled: Boolean) {
+    val index = suggestions ?: return
+    if (!enabled) {
+      index.delete()
+      return
+    }
+    current()
+    index.save(IndexedItem.of(decryptItems(cache?.load()?.items.orEmpty()).items))
   }
 
   /** The vault a new item goes to: the first one, or a default vault made now when the account has none. */
@@ -261,7 +284,24 @@ class PassVault(
   private fun updateCache(change: (CacheSnapshot) -> CacheSnapshot) {
     val store = cache ?: return
     val snapshot = store.load() ?: return
-    store.save(change(snapshot).copy(savedAtMs = clock()))
+    val next = change(snapshot).copy(savedAtMs = clock())
+    store.save(next)
+    refreshIndex(next)
+  }
+
+  /**
+   * Keeps the suggestion index in step with the cache it was written from, while it is on and the vault is
+   * unlocked. A write that fails takes the index off rather than leave it stale: a deleted item must not be
+   * suggested. Trashed items are left out by [IndexedItem.of].
+   */
+  private fun refreshIndex(snapshot: CacheSnapshot) {
+    val index = suggestions ?: return
+    if (!index.isEnabled || key == null) return
+    try {
+      index.save(IndexedItem.of(decryptItems(snapshot.items).items))
+    } catch (error: Exception) {
+      index.delete()
+    }
   }
 
   private fun putCachedItem(record: ItemRecord) =

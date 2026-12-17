@@ -20,15 +20,20 @@ internal object AutofillResponses {
   private const val ACTION_UNLOCK = PassFlows.ACTION_UNLOCK
 
   /**
-   * The response to a fill request. Null when the page has nothing Pass fills. Never reads the items while locked.
+   * The response to a fill request. Null when the page has nothing Pass fills. While the vault is locked, the
+   * items come from the suggestion index (when it is on), never from the vault.
    * [inline] is the keyboard's request for inline suggestions (null when it shows none): the datasets then carry a presentation for its strip.
    */
   fun fill(context: Context, structure: AssistStructure, inline: InlineSuggestionsRequest?): FillResponse? {
     if (!PassAccount.ensureInstalled(context)) return null
     val page = StructureReader.read(context, structure)
     if (page.fields.isEmpty()) return null
-    val unlocked = PassHost.isUnlocked()
-    val plan = FillPlanner.plan(page.fields, page.caller, if (unlocked) unlockedItems() else emptyList(), locked = !unlocked)
+    val plan = if (PassHost.isUnlocked()) {
+      FillPlanner.plan(page.fields, page.caller, unlockedItems(), locked = false)
+    } else {
+      PassHost.lockedSuggestions()?.let { FillPlanner.planLocked(page.fields, page.caller, it) }
+        ?: FillPlanner.plan(page.fields, page.caller, emptyList(), locked = true)
+    }
     return responseFor(context, page.target(inline), plan)
   }
 
@@ -36,24 +41,41 @@ internal object AutofillResponses {
   fun responseFor(context: Context, target: AutofillTarget, plan: FillPlan): FillResponse? {
     return when (plan) {
       FillPlan.Nothing -> null
-      is FillPlan.Locked -> FillResponse.Builder()
-        .setAuthentication(
-          plan.fieldIndexes.map { target.ids[it] }.toTypedArray(),
-          PassIntents.autofillSender(context, ACTION_UNLOCK, FlowCodec.encodeCaller(target.caller), target),
-          presentation(context, context.getString(R.string.pass_autofill_unlock)),
-        )
-        .build()
+      is FillPlan.Locked -> {
+        val label = context.getString(R.string.pass_autofill_unlock)
+        val ids = plan.fieldIndexes.map { target.ids[it] }.toTypedArray()
+        val sender = PassIntents.autofillSender(context, ACTION_UNLOCK, FlowCodec.encodeCaller(target.caller), target)
+        val builder = FillResponse.Builder()
+        // The single entry is the strip's first suggestion: it shows even while the vault is locked.
+        val inlineEntry = if (inlineMax(target) > 0) target.inline?.let { InlinePresentations.of(context, it, 0, label) } else null
+        if (inlineEntry != null) {
+          builder.setAuthentication(ids, sender, presentation(context, label), inlineEntry)
+        } else {
+          builder.setAuthentication(ids, sender, presentation(context, label))
+        }
+        builder.build()
+      }
+      is FillPlan.LockedItems -> if (plan.datasets.isEmpty()) null else {
+        val builder = FillResponse.Builder()
+        addDatasets(context, target, plan.datasets, builder, locked = true)
+        builder.build()
+      }
       is FillPlan.Unlocked -> if (plan.datasets.isEmpty()) null else {
         val builder = FillResponse.Builder()
-        // The strip's datasets are the first few, in the order of the strip; the others are in the popup only.
-        val inlinePositions = InlineSelection.choose(plan.datasets, inlineMax(target)).withIndex().associate { (position, index) -> index to position }
-        for ((index, planned) in plan.datasets.withIndex()) {
-          val inline = inlinePositions[index]?.let { position -> inlineOf(context, target, position, planned) }
-          builder.addDataset(datasetOf(context, target, planned, inline))
-        }
+        addDatasets(context, target, plan.datasets, builder, locked = false)
         saveInfoOf(target)?.let { builder.setSaveInfo(it) }
         builder.build()
       }
+    }
+  }
+
+  /** The datasets of a plan, in order; the first ones that fit the keyboard's strip also get its inline presentation. */
+  private fun addDatasets(context: Context, target: AutofillTarget, datasets: List<PlannedDataset>, builder: FillResponse.Builder, locked: Boolean) {
+    // The strip's datasets are the first few, in the order of the strip; the others are in the popup only.
+    val inlinePositions = InlineSelection.choose(datasets, inlineMax(target)).withIndex().associate { (position, index) -> index to position }
+    for ((index, planned) in datasets.withIndex()) {
+      val inline = inlinePositions[index]?.let { position -> inlineOf(context, target, position, planned) }
+      builder.addDataset(datasetOf(context, target, planned, inline, locked))
     }
   }
 
@@ -116,7 +138,7 @@ internal object AutofillResponses {
     return InlinePresentations.of(context, request, position, label)
   }
 
-  private fun datasetOf(context: Context, target: AutofillTarget, planned: PlannedDataset, inline: InlinePresentation?): Dataset {
+  private fun datasetOf(context: Context, target: AutofillTarget, planned: PlannedDataset, inline: InlinePresentation?, locked: Boolean): Dataset {
     val label = when (val title = planned.title) {
       is DatasetTitle.Item -> title.title.ifBlank { context.getString(R.string.pass_autofill_untitled) }
       is DatasetTitle.OtherItems -> context.getString(R.string.pass_autofill_other_items)
@@ -126,11 +148,16 @@ internal object AutofillResponses {
     for ((index, value) in planned.values) {
       builder.setValue(target.ids[index], value?.let { AutofillValue.forText(it) }, presentation)
     }
-    val title = planned.title
-    if (title is DatasetTitle.OtherItems) {
-      // The picker's entry: it opens the Pass app, and its answer is this dataset with the chosen item's values.
-      val extras = FlowCodec.encode(PickRequest(pickKindOf(title.kind), PickPurpose.FILL, target.caller))
-      builder.setAuthentication(PassIntents.autofillSender(context, ACTION_PICK, extras, target))
+    when (val title = planned.title) {
+      is DatasetTitle.OtherItems -> {
+        // The picker's entry: it opens the Pass app, and its answer is this dataset with the chosen item's values.
+        val extras = FlowCodec.encode(PickRequest(pickKindOf(title.kind), PickPurpose.FILL, target.caller))
+        builder.setAuthentication(PassIntents.autofillSender(context, ACTION_PICK, extras, target))
+      }
+      // A locked item: its own authentication answers this dataset (ItemAuthActivity), with the same values.
+      is DatasetTitle.Item -> if (locked) {
+        builder.setAuthentication(PassIntents.itemAuthSender(context, title.itemId, pickKindOf(title.kind), target))
+      }
     }
     if (inline != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) builder.setInlinePresentation(inline)
     return builder.build()

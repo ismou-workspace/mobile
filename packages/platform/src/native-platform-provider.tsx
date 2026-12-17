@@ -27,8 +27,8 @@ import { randomUUID } from 'expo-crypto';
 import type * as React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
 import { type ConsentState, useConsentStart } from './consent-start';
+import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
 import { createNativeTransport, type NativeTransport } from './native-transport';
 import { codeOf, gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
 

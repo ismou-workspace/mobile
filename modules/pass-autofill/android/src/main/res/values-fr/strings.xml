@@ -11,4 +11,7 @@
   <string name="pass_credential_save">Enregistrer dans Ismou Pass</string>
   <string name="pass_credential_failed">Ismou Pass n\'a pas pu répondre à cette demande.</string>
   <string name="pass_save_failed">Ismou Pass n\'a pas pu enregistrer cette connexion.</string>
+  <string name="pass_item_auth_title">Déverrouiller Ismou Pass</string>
+  <string name="pass_item_auth_subtitle">Remplir avec cette connexion</string>
+  <string name="pass_item_auth_cancel">Utiliser le mot de passe principal</string>
 </resources>

@@ -6,7 +6,9 @@ import net.ismou.pass.vault.model.Common
 import net.ismou.pass.vault.model.DecryptedItem
 import net.ismou.pass.vault.model.IdentityContent
 import net.ismou.pass.vault.model.ItemContent
+import net.ismou.pass.vault.model.ItemType
 import net.ismou.pass.vault.model.LoginContent
+import net.ismou.pass.vault.model.SiteTargets
 
 /** What a field of the page asks for: its autofill hint, or a password input type (as [PASSWORD]). */
 enum class Hint {
@@ -39,6 +41,12 @@ sealed interface FillPlan {
 
   /** The datasets to offer, with the item entries first and the picker's entry after each kind's. */
   data class Unlocked(val datasets: List<PlannedDataset>, val kinds: Set<ItemKind>) : FillPlan
+
+  /**
+   * The vault is locked and the suggestion index is on: the datasets of the page's items, with their ids and no
+   * values. Each item opens its own authentication (`ItemAuthActivity`); the picker's entry opens the app as before.
+   */
+  data class LockedItems(val datasets: List<PlannedDataset>, val kinds: Set<ItemKind>) : FillPlan
 }
 
 /** What a save decides: nothing, a new login, or a new password for an existing one. */
@@ -72,12 +80,7 @@ object FillPlanner {
    * [locked] the plan is one authentication entry and no item is read.
    */
   fun plan(fields: List<FieldInfo>, caller: Caller, items: List<DecryptedItem>, locked: Boolean): FillPlan {
-    val hasPassword = fields.any { Hint.PASSWORD in it.hints }
-    val byKind = LinkedHashMap<ItemKind, MutableList<FieldInfo>>()
-    for (field in fields) {
-      val kind = kindOf(field, hasPassword) ?: continue
-      byKind.getOrPut(kind) { mutableListOf() }.add(field)
-    }
+    val byKind = byKindOf(fields)
     if (byKind.isEmpty()) return FillPlan.Nothing
     val kinds = byKind.keys.toSet()
     if (locked) return FillPlan.Locked(byKind.values.flatten().map { it.index }.sorted(), kinds)
@@ -88,7 +91,7 @@ object FillPlanner {
       for (item in candidates(kind, caller, items).take(MAX_ITEMS_PER_KIND)) {
         val values = valuesOf(item.content, kindFields)
         if (values.isNotEmpty()) {
-          datasets += PlannedDataset(DatasetTitle.Item(item.id, item.content.common.title, kind), values)
+          datasets += PlannedDataset(DatasetTitle.Item(item.id, item.title, kind), values)
         }
       }
       datasets += PlannedDataset(DatasetTitle.OtherItems(kind), kindFields.associate { it.index to null })
@@ -96,14 +99,48 @@ object FillPlanner {
     return FillPlan.Unlocked(datasets, kinds)
   }
 
+  /**
+   * The plan while the vault is locked, from the suggestion [index]: the same candidates as [plan] (the same
+   * rules, on the same fields), but no value is read: each item is a dataset with its id and placeholders.
+   * Without an item for the page, the plan is the single unlock entry ([FillPlan.Locked]).
+   */
+  fun planLocked(fields: List<FieldInfo>, caller: Caller, index: List<SiteTargets>): FillPlan {
+    val byKind = byKindOf(fields)
+    if (byKind.isEmpty()) return FillPlan.Nothing
+    val kinds = byKind.keys.toSet()
+    val datasets = mutableListOf<PlannedDataset>()
+    for (kind in ItemKind.entries) {
+      val kindFields = byKind[kind] ?: continue
+      for (item in candidates(kind, caller, index).take(MAX_ITEMS_PER_KIND)) {
+        datasets += PlannedDataset(DatasetTitle.Item(item.id, item.title, kind), kindFields.associate { it.index to null })
+      }
+      datasets += PlannedDataset(DatasetTitle.OtherItems(kind), kindFields.associate { it.index to null })
+    }
+    if (datasets.none { it.title is DatasetTitle.Item }) {
+      return FillPlan.Locked(byKind.values.flatten().map { it.index }.sorted(), kinds)
+    }
+    return FillPlan.LockedItems(datasets, kinds)
+  }
+
+  /** The fields grouped by the kind of item they take their values from (fields of no kind are left out). */
+  private fun byKindOf(fields: List<FieldInfo>): Map<ItemKind, List<FieldInfo>> {
+    val hasPassword = fields.any { Hint.PASSWORD in it.hints }
+    val byKind = LinkedHashMap<ItemKind, MutableList<FieldInfo>>()
+    for (field in fields) {
+      val kind = kindOf(field, hasPassword) ?: continue
+      byKind.getOrPut(kind) { mutableListOf() }.add(field)
+    }
+    return byKind
+  }
+
   /** The values one item gives [fields] (only the fields its kind fills), by field index; empty values are left out. */
   fun valuesFor(item: DecryptedItem, fields: List<FieldInfo>): Map<Int, String> = valuesOf(item.content, fields)
 
   /** The decrypted items a kind of field can be filled from, in the vault's order, trash left out. */
-  fun candidates(kind: ItemKind, caller: Caller, items: List<DecryptedItem>): List<DecryptedItem> = when (kind) {
+  fun <T : SiteTargets> candidates(kind: ItemKind, caller: Caller, items: List<T>): List<T> = when (kind) {
     ItemKind.LOGIN -> Matching.rankLogins(items, caller.page).map { it.item }
-    ItemKind.CARD -> items.filter { it.trashedAt == null && it.content is CardContent }
-    ItemKind.IDENTITY -> items.filter { it.trashedAt == null && it.content is IdentityContent }
+    ItemKind.CARD -> items.filter { !it.isTrashed && it.kind == ItemType.CARD }
+    ItemKind.IDENTITY -> items.filter { !it.isTrashed && it.kind == ItemType.IDENTITY }
   }
 
   /**

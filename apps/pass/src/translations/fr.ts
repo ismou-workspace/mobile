@@ -41,6 +41,7 @@ export const fr: typeof en = {
     newPassword: 'Nouveau mot de passe principal',
     recoverySubmit: 'Déverrouiller avec la clé de récupération',
     back: 'Retour au mot de passe principal',
+    notNow: 'Retour aux éléments',
     show: 'Afficher',
     hide: 'Masquer',
     wrongPassword: 'Ce mot de passe principal n’est pas le bon.',
@@ -79,6 +80,8 @@ export const fr: typeof en = {
     passkey: 'Clé d’accès',
   },
   items: {
+    indexedNote:
+      'Verrouillé : déverrouillez Ismou Pass pour ouvrir un élément ou copier un mot de passe.',
     title: 'Éléments',
     search: 'Rechercher dans vos éléments',
     clearSearch: 'Effacer la recherche',
@@ -289,8 +292,52 @@ export const fr: typeof en = {
     recoveryConfirmMessage:
       'La clé de récupération actuelle cesse de fonctionner immédiatement. Gardez la nouvelle en lieu sûr, loin de ce téléphone.',
     recoveryConfirm: 'Régénérer',
+    suggestions: 'Suggestions sans déverrouillage',
+    suggestionsDescription:
+      'Les éléments s’affichent dans le clavier et dans la liste quand le coffre est verrouillé. Leurs titres, identifiants et sites restent sur ce téléphone, scellés ; les mots de passe demandent toujours le déverrouillage.',
+    suggestionsNeedBiometric: 'Activez d’abord le déverrouillage par empreinte ou visage.',
+    autofill: 'Remplissage automatique',
+    autofillDescription:
+      'Ismou Pass remplit les identifiants, cartes et identités dans les applications et navigateurs. Choisissez-le dans les réglages de remplissage automatique du téléphone.',
+    autofillService: 'Service de remplissage automatique',
+    autofillActive: 'Ismou Pass est le service de remplissage automatique.',
+    autofillInactive:
+      'Une autre application remplit vos mots de passe. Choisissez Ismou Pass dans les réglages de remplissage automatique du téléphone.',
+    siteIcons: 'Afficher les icônes des sites',
+    siteIconsDescription:
+      'Récupère l’icône de chaque site depuis le serveur de Pass, qui apprend alors le nom de vos sites (jamais leur contenu).',
+    signUpEmail: 'Courriel d’inscription',
+    signUpEmailAccount: 'Le courriel de votre compte',
+    save: 'Enregistrer',
+    neverSave: 'Ne jamais proposer d’enregistrer',
+    neverSaveDescription: 'Pass ne propose pas d’enregistrer un identifiant sur ces sites.',
+    neverSaveEmpty: 'Aucun site',
+    neverSaveAdd: 'Un site, comme exemple.fr',
+    neverSaveAction: 'Ajouter ce site',
+    siteInvalid: 'Saisissez un site, comme exemple.fr.',
+    neverSaveFull: 'La liste est pleine.',
+    removeSiteTitle: (host: string) => `Proposer à nouveau d’enregistrer sur ${host} ?`,
+    removeSiteMessage: 'Pass proposera à nouveau d’enregistrer les identifiants de ce site.',
+    removeSite: 'Retirer',
+    security: 'Sécurité',
+    securityDescription:
+      'Le mot de passe principal déverrouille le coffre ; un nouveau garde la clé du coffre, donc la clé de récupération et le déverrouillage biométrique marchent toujours.',
+    changePassword: 'Changer le mot de passe principal',
+    newPassword: 'Nouveau mot de passe principal',
+    passwordChanged: 'Le mot de passe principal est changé.',
+    passwordFailed: 'Pass n’a pas pu changer le mot de passe principal. Réessayez.',
+    aboutWeb: 'L’import, l’export et la suppression du compte se font sur le web.',
     recoveryFailed: 'Pass n’a pas pu créer une nouvelle clé de récupération. Réessayez.',
     cancel: 'Annuler',
+  },
+  onboarding: {
+    title: 'Premiers pas',
+    description: 'Deux étapes rendent Pass prêt. Vous pouvez les masquer.',
+    autofill: 'Activer le remplissage automatique',
+    autofillDescription:
+      'Choisissez Ismou Pass comme service de remplissage automatique dans les réglages du téléphone. Vos identifiants apparaîtront alors dans les applications et navigateurs.',
+    biometric: 'Déverrouiller par empreinte ou visage',
+    dismiss: 'Masquer ces étapes',
   },
   picker: {
     title: 'Choisir un élément',

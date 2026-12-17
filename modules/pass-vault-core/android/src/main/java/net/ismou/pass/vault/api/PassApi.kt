@@ -1,6 +1,7 @@
 package net.ismou.pass.vault.api
 
 import net.ismou.pass.vault.PassApiException
+import net.ismou.pass.vault.match.SiteIconHost
 import net.ismou.pass.vault.PassUnreachableException
 import net.ismou.pass.vault.RevisionConflictException
 import net.ismou.pass.vault.UnauthorizedException
@@ -16,6 +17,9 @@ import java.net.URL
 /** One request's answer: the status and the body text (never logged: it can hold encrypted records). */
 data class PassReply(val status: Int, val body: String)
 
+/** One request's answer when it is bytes (a site's icon): the status and the body, read whole. */
+class BinaryReply(val status: Int, val body: ByteArray)
+
 /**
  * Sends a request to Pass. The implementation is the only thing that touches the network: tests use
  * a fake. [bearer] is the Pass session's token, already chosen by [PassApi].
@@ -23,6 +27,11 @@ data class PassReply(val status: Int, val body: String)
 interface PassTransport {
   @Throws(PassUnreachableException::class)
   fun send(method: String, path: String, bearer: String, body: String?): PassReply
+
+  /** A request whose answer is bytes, read whole (a site's icon). The HTTP transport does it; a fake may not need to. */
+  @Throws(PassUnreachableException::class)
+  fun sendBinary(method: String, path: String, bearer: String): BinaryReply =
+    throw UnsupportedOperationException("Binary answers are not supported by this transport.")
 }
 
 /**
@@ -169,6 +178,19 @@ class PassApi(private val transport: PassTransport, private val bearer: (renew: 
     return reply
   }
 
+  /**
+   * The icon the server holds for [host] (`GET /api/site-icons/:host`): a 404 when the site has none. Only a
+   * public host name is asked for (see [SiteIconHost]); the answer is bytes, not text.
+   */
+  fun siteIcon(host: String): BinaryReply {
+    require(SiteIconHost.isSiteIconHost(host)) { "Not a public host name." }
+    val path = "$SITE_ICONS/$host"
+    var reply = transport.sendBinary("GET", path, bearer(false))
+    if (reply.status == 401) reply = transport.sendBinary("GET", path, bearer(true))
+    if (reply.status == 401) throw UnauthorizedException()
+    return reply
+  }
+
   private fun expect(reply: PassReply, status: Int) {
     if (reply.status != status) throw PassApiException(reply.status, "Pass answered ${reply.status}.")
   }
@@ -211,6 +233,7 @@ class PassApi(private val transport: PassTransport, private val bearer: (renew: 
     const val TRASH = "/api/trash"
     const val SETTINGS = "/api/settings"
     const val UNLOCK_KEYS = "/api/unlock-keys"
+    const val SITE_ICONS = "/api/site-icons"
     private val UUID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }
 }
@@ -235,6 +258,16 @@ class HttpUrlConnectionTransport(
   }
 
   override fun send(method: String, path: String, bearer: String, body: String?): PassReply {
+    val (status, bytes) = exchange(method, path, bearer, body)
+    return PassReply(status, bytes.toString(Charsets.UTF_8))
+  }
+
+  override fun sendBinary(method: String, path: String, bearer: String): BinaryReply {
+    val (status, bytes) = exchange(method, path, bearer, null)
+    return BinaryReply(status, bytes)
+  }
+
+  private fun exchange(method: String, path: String, bearer: String, body: String?): Pair<Int, ByteArray> {
     val connection = try {
       URL(base + path).openConnection() as HttpURLConnection
     } catch (error: IOException) {
@@ -254,8 +287,7 @@ class HttpUrlConnectionTransport(
       }
       val status = connection.responseCode
       val stream = if (status >= 400) connection.errorStream else connection.inputStream
-      val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-      return PassReply(status, text)
+      return Pair(status, stream?.use { it.readBytes() } ?: ByteArray(0))
     } catch (error: IOException) {
       throw PassUnreachableException(error)
     } finally {

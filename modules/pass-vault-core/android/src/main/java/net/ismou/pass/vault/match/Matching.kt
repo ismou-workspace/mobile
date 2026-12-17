@@ -1,8 +1,8 @@
 package net.ismou.pass.vault.match
 
 import com.google.common.net.InternetDomainName
-import net.ismou.pass.vault.model.DecryptedItem
-import net.ismou.pass.vault.model.LoginContent
+import net.ismou.pass.vault.model.ItemType
+import net.ismou.pass.vault.model.SiteTargets
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
@@ -22,7 +22,7 @@ data class Site(
 )
 
 /** A login that matches a page, with its score (2 the same host, 1 the same registrable domain). */
-data class Candidate(val item: DecryptedItem, val score: Int)
+data class Candidate<T : SiteTargets>(val item: T, val score: Int)
 
 /**
  * The registrable domain of a host, with private suffixes too (`a.github.io` and `b.github.io` are
@@ -149,12 +149,11 @@ object Matching {
    * The logins that match a page, best first (ties keep the order of [items]: the vault's order).
    * The trash is skipped, and so is anything that isn't a login.
    */
-  fun rankLogins(items: List<DecryptedItem>, page: String): List<Candidate> =
+  fun <T : SiteTargets> rankLogins(items: List<T>, page: String): List<Candidate<T>> =
     items
       .mapNotNull { item ->
-        val content = item.content
-        if (item.trashedAt != null || content !is LoginContent) return@mapNotNull null
-        val score = matchLogin(content.urls, page)
+        if (item.isTrashed || item.kind != ItemType.LOGIN) return@mapNotNull null
+        val score = matchLogin(item.urls, page)
         if (score > 0) Candidate(item, score) else null
       }
       .sortedByDescending { it.score }

@@ -4,7 +4,10 @@
  * functions are its own. Every call is a promise: a failure rejects with a `code`.
  */
 
-import type { BiometricReason } from '@ismou-workspace/mobile-pass-vault';
+import type { AutofillStatus, BiometricReason } from '@ismou-workspace/mobile-pass-vault';
+
+export type { AutofillStatus };
+
 import * as native from '@ismou-workspace/mobile-pass-vault';
 import type { ItemKind, Raw } from '../domain/items';
 import type { Caller } from '../domain/linking';
@@ -39,6 +42,7 @@ export type VaultErrorCode =
   | 'BIOMETRIC_CHANGED'
   | 'BIOMETRIC_UNAVAILABLE'
   | 'BIOMETRIC_FAILED'
+  | 'NEEDS_BIOMETRIC'
   | 'UNKNOWN';
 
 /** The texts of the biometric prompt: title, subtitle, and the negative button (the master password). */
@@ -82,6 +86,8 @@ export interface VaultApi {
   lock(): Promise<void>;
   touch(): Promise<void>;
   listItems(): Promise<VaultItem[]>;
+  /** The items the suggestion index keeps, readable while locked (titles, usernames, addresses). */
+  indexedItems(): Promise<VaultItem[]>;
   createItem(kind: ItemKind, content: Raw): Promise<VaultItem>;
   updateItem(id: string, content: Raw): Promise<VaultItem>;
   setTrashed(id: string, trashed: boolean): Promise<void>;
@@ -95,6 +101,16 @@ export interface VaultApi {
   enableBiometricUnlock(text: BiometricPromptText): Promise<void>;
   disableBiometricUnlock(): Promise<void>;
   unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
+  /** Whether the suggestion index is on (the locked autofill and list read it); only with biometric unlock on. */
+  suggestionsEnabled(): Promise<boolean>;
+  /** Turns the suggestion index on (unlocked, biometric unlock on: else `NEEDS_BIOMETRIC`) or off (deleted). */
+  setSuggestionsEnabled(on: boolean): Promise<void>;
+  /** The file:// address of each cached site icon of the hosts (public names), fetched when missing; empty while the setting is off. */
+  siteIcons(hosts: string[]): Promise<Record<string, string>>;
+  /** Whether Ismou Pass is the device's autofill service. */
+  autofillStatus(): Promise<AutofillStatus>;
+  /** Changes the master password; the vault key stays. Unlocked only. */
+  changePassword(newPassword: string): Promise<void>;
   /** Subscriptions: the vault's state changes, and a flow the system starts in the app. */
   onVaultChanged(listener: (status: VaultStatus) => void): { remove(): void };
   onFlowPending(listener: (flow: PendingFlow | null) => void): { remove(): void };
@@ -118,6 +134,7 @@ const ERROR_CODES: readonly VaultErrorCode[] = [
   'BIOMETRIC_CHANGED',
   'BIOMETRIC_UNAVAILABLE',
   'BIOMETRIC_FAILED',
+  'NEEDS_BIOMETRIC',
   'UNKNOWN',
 ];
 

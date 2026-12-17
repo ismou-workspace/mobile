@@ -1,6 +1,7 @@
 /*
- * The vault's settings (the vault stores them, encrypted, with the items): the auto-lock and the
- * generator's last choices. A write keeps every key the app doesn't know.
+ * The vault's settings (the vault stores them, encrypted, with the items): the auto-lock, the
+ * generator's last choices, the sites' icons, the sign-up email and the sites never offered a save.
+ * A write keeps every key the app doesn't know.
  */
 import { autoLockMinutesOf, DEFAULT_AUTO_LOCK_MINUTES } from './auto-lock';
 import {
@@ -13,14 +14,29 @@ import {
 } from './generator';
 import type { Raw } from './items';
 
+/** At most this many sites in the never-save list (the same bound as the web and the server). */
+export const NEVER_SAVE_MAX = 1_000;
+
 export interface VaultSettings {
   autoLockMinutes: number;
   generator: GeneratorOptions;
+  /** Logins show their site's icon, which Pass' server fetches (it then learns the names of the sites). */
+  siteIcons: boolean;
+  /** The email sign-ups fill in; empty: the account's own. */
+  signUpEmail: string;
+  /** Sites (host names) where Pass never offers to save a login. */
+  neverSave: string[];
+  /** The first-steps card of the items list is dismissed (kept with the vault, so every device agrees). */
+  onboardingDismissed: boolean;
 }
 
 export const DEFAULT_SETTINGS: VaultSettings = {
   autoLockMinutes: DEFAULT_AUTO_LOCK_MINUTES,
   generator: DEFAULT_GENERATOR_OPTIONS,
+  siteIcons: true,
+  signUpEmail: '',
+  neverSave: [],
+  onboardingDismissed: false,
 };
 
 type BooleanOption =
@@ -62,11 +78,22 @@ export function generatorOf(value: unknown): GeneratorOptions {
   };
 }
 
+/** The never-save list: the strings only, without repeats, bounded. */
+export function neverSaveOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const sites = value.filter((site): site is string => typeof site === 'string' && site !== '');
+  return [...new Set(sites)].slice(0, NEVER_SAVE_MAX);
+}
+
 /** The settings of the vault's content. */
 export function settingsOf(raw: Raw): VaultSettings {
   return {
     autoLockMinutes: autoLockMinutesOf(raw.autoLockMinutes),
     generator: generatorOf(raw.generator),
+    siteIcons: typeof raw.siteIcons === 'boolean' ? raw.siteIcons : DEFAULT_SETTINGS.siteIcons,
+    signUpEmail: typeof raw.signUpEmail === 'string' ? raw.signUpEmail : '',
+    neverSave: neverSaveOf(raw.neverSave),
+    onboardingDismissed: raw.onboardingDismissed === true,
   };
 }
 
@@ -77,5 +104,17 @@ export function patchSettings(raw: Raw, settings: VaultSettings): Raw {
     ...raw,
     autoLockMinutes: settings.autoLockMinutes,
     generator: { ...generator, ...settings.generator },
+    siteIcons: settings.siteIcons,
+    signUpEmail: settings.signUpEmail,
+    neverSave: settings.neverSave,
+    onboardingDismissed: settings.onboardingDismissed,
   };
+}
+
+/** The host of a typed site: lower case, no scheme, no path. Empty when nothing usable is typed. */
+export function hostOf(typed: string): string {
+  const trimmed = typed.trim().toLowerCase();
+  const withoutScheme = trimmed.replace(/^[a-z]+:\/\//, '');
+  const host = withoutScheme.split(/[/?#]/)[0] ?? '';
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) ? host : '';
 }

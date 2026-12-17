@@ -16,7 +16,14 @@ import { type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
  * The lock: the master password, or the recovery key with a new master password. Shown over the
  * app while the vault is locked, the picker included.
  */
-export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
+export function UnlockScreen({
+  onUnlocked,
+  onCancel,
+}: {
+  onUnlocked: () => void;
+  /** Given when the lock opens over a list it can leave (the items the index shows): the way back to it. */
+  onCancel?: () => void;
+}) {
   const t = useMessages();
   const [recovery, setRecovery] = useState(false);
   const [password, setPassword] = useState('');
@@ -188,6 +195,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           setFailure(null);
         }}
       />
+      {onCancel ? <Button label={t.unlock.notNow} tone="secondary" onPress={onCancel} /> : null}
     </StatusScreen>
   );
 }
