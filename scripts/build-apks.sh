@@ -4,6 +4,8 @@
 #   scripts/build-apks.sh <app>      # one
 #   scripts/build-apks.sh --clean <app>   # regenerates apps/<app>/android/ from scratch first
 # One after the other: the apps share the native modules' build folders, so side by side they corrupt each other.
+# Test builds skip R8 and resource shrinking (the slowest steps, minutes each): RELEASE=1 turns them back on,
+# and is what a build to publish must use.
 # The generated android/ folder is kept between builds, so Gradle reuses what it already compiled.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,6 +26,8 @@ if [ -z "$apps" ]; then
   exit 1
 fi
 mkdir -p dist
+minify=false
+[ "${RELEASE:-0}" = 1 ] && minify=true
 
 build_app() {
   app=$1
@@ -34,6 +38,7 @@ build_app() {
   # lintVital only re-checks what the typecheck and the tests already did.
   (cd "apps/$app/android" && ./gradlew :app:assembleRelease --console=plain --build-cache --parallel \
     -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease \
+    -Pandroid.enableMinifyInReleaseBuilds="$minify" -Pandroid.enableShrinkResourcesInReleaseBuilds="$minify" \
     -PreactNativeArchitectures=arm64-v8a \
     "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g")
   version=$(node -p "require('./apps/$app/app.json').expo.version")
