@@ -154,13 +154,21 @@ export function SettingsScreen() {
         <ListRow title={t.settings.lockNow} onPress={lockNow} />
       </FormSection>
 
-      {biometric?.available ? (
-        <FormSection title={t.settings.biometric} footer={t.settings.biometricDescription}>
+      {biometric !== null ? (
+        <FormSection
+          title={t.settings.biometric}
+          footer={
+            biometric.available
+              ? t.settings.biometricDescription
+              : t.settings.biometricReason[biometric.reason]
+          }
+        >
           <ListRow
             title={t.settings.biometric}
             trailing={
               <Switch
                 value={biometric.enabled}
+                disabled={!biometric.available}
                 onValueChange={toggleBiometric}
                 label={t.settings.biometric}
               />

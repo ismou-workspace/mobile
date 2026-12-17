@@ -229,7 +229,11 @@ class PassVaultModule : Module() {
       AsyncFunction("biometricStatus") {
         guarded {
           vault()
-          mapOf("available" to Biometrics.available(context), "enabled" to PassHost.biometric().isEnabled)
+          mapOf(
+            "available" to Biometrics.available(context),
+            "enabled" to PassHost.biometric().isEnabled,
+            "reason" to Biometrics.reason(context),
+          )
         }
       }
 

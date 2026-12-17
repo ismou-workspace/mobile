@@ -3,6 +3,8 @@
  * Kotlin vault (`modules/pass-vault`). The contract is written here, with its types; the module's
  * functions are its own. Every call is a promise: a failure rejects with a `code`.
  */
+
+import type { BiometricReason } from '@ismou-workspace/mobile-pass-vault';
 import * as native from '@ismou-workspace/mobile-pass-vault';
 import type { ItemKind, Raw } from '../domain/items';
 import type { Caller } from '../domain/linking';
@@ -51,6 +53,8 @@ export interface BiometricStatus {
   available: boolean;
   /** The vault key is sealed for it here. */
   enabled: boolean;
+  /** Why it is not available (`AVAILABLE` when it is). */
+  reason: BiometricReason;
 }
 
 /** The flow the system opened the app for: a picker (an item for a caller) or an unlock. */

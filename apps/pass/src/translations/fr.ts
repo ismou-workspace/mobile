@@ -274,6 +274,17 @@ export const fr: typeof en = {
     biometricEnableSubtitle:
       'Confirmez que c’est vous pour garder la clé du coffre sur ce téléphone, scellée.',
     biometricFailed: 'Pass n’a pas pu activer le déverrouillage biométrique.',
+    biometricReason: {
+      AVAILABLE: '',
+      NONE_ENROLLED:
+        'Aucune empreinte ni aucun visage n’est configuré sur ce téléphone. Configurez-en un dans les réglages du téléphone pour déverrouiller Pass avec.',
+      NO_HARDWARE:
+        'Ce téléphone n’a ni capteur d’empreinte ni déverrouillage par visage utilisable par Pass.',
+      WEAK_ONLY:
+        'Le seul moyen biométrique de ce téléphone est faible (un visage que le téléphone ne retient pas pour les applications). Pass demande une empreinte ou un visage fiable.',
+      UNAVAILABLE:
+        'Le déverrouillage biométrique n’est pas disponible sur ce téléphone pour le moment.',
+    },
     recoveryConfirmTitle: 'Régénérer la clé de récupération ?',
     recoveryConfirmMessage:
       'La clé de récupération actuelle cesse de fonctionner immédiatement. Gardez la nouvelle en lieu sûr, loin de ce téléphone.',

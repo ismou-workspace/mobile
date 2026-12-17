@@ -271,6 +271,15 @@ export const en = {
     biometricEnableTitle: 'Turn on biometric unlock',
     biometricEnableSubtitle: 'Confirm it is you to keep the vault key on this phone, sealed.',
     biometricFailed: 'Pass could not turn biometric unlock on.',
+    biometricReason: {
+      AVAILABLE: '',
+      NONE_ENROLLED:
+        'No fingerprint or face is set up on this phone. Set one up in the phone’s settings to unlock Pass with it.',
+      NO_HARDWARE: 'This phone has no fingerprint sensor or face unlock Pass can use.',
+      WEAK_ONLY:
+        'The only biometric on this phone is a weak one (a face the phone does not trust for apps). Pass needs a fingerprint or a strong face unlock.',
+      UNAVAILABLE: 'Biometric unlock is not available on this phone right now.',
+    },
     recoveryConfirmTitle: 'Regenerate the recovery key?',
     recoveryConfirmMessage:
       'The current recovery key stops working at once. Keep the new one somewhere safe, away from this phone.',

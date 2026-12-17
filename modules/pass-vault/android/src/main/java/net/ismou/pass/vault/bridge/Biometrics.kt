@@ -26,6 +26,22 @@ internal object Biometrics {
     BiometricManager.from(context).canAuthenticate(STRONG) == BiometricManager.BIOMETRIC_SUCCESS
 
   /**
+   * Why biometric unlock is usable or not here: `AVAILABLE`, or the reason it is not. A phone whose only
+   * biometric is weak (some face unlocks) is `WEAK_ONLY`: the vault key needs a strong one.
+   */
+  fun reason(context: Context): String {
+    val manager = BiometricManager.from(context)
+    return when (manager.canAuthenticate(STRONG)) {
+      BiometricManager.BIOMETRIC_SUCCESS -> "AVAILABLE"
+      BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> "NONE_ENROLLED"
+      BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> "NO_HARDWARE"
+      else ->
+        if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS) "WEAK_ONLY"
+        else "UNAVAILABLE"
+    }
+  }
+
+  /**
    * Shows the prompt on [activity] for [cipher], and resolves with it once the person is authenticated
    * (the prompt returns the same cipher, now usable). Throws [BiometricException] when cancelled, locked out, or failed.
    */

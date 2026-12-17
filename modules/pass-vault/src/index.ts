@@ -49,6 +49,14 @@ export type VaultErrorCode =
   | 'BIOMETRIC_FAILED'
   | 'UNKNOWN';
 
+/** Why biometric unlock is usable here: `AVAILABLE`, or the reason it is not (a strong biometric is needed). */
+export type BiometricReason =
+  | 'AVAILABLE'
+  | 'NONE_ENROLLED'
+  | 'NO_HARDWARE'
+  | 'WEAK_ONLY'
+  | 'UNAVAILABLE';
+
 /** The texts of the biometric prompt: its title, its subtitle, and the negative button that answers with the master password. */
 export type BiometricPromptText = { title: string; subtitle: string; cancel: string };
 
@@ -75,7 +83,7 @@ declare class PassVaultModule extends NativeModule<Events> {
   completePick(result: PickAnswer): Promise<void>;
   completeUnlock(): Promise<void>;
   pendingFlow(): Promise<PendingFlow | null>;
-  biometricStatus(): Promise<{ available: boolean; enabled: boolean }>;
+  biometricStatus(): Promise<{ available: boolean; enabled: boolean; reason: BiometricReason }>;
   enableBiometricUnlock(text: BiometricPromptText): Promise<void>;
   disableBiometricUnlock(): Promise<void>;
   unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
