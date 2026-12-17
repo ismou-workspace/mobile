@@ -17,7 +17,6 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AssistantMessage } from '@/answers/assistant-message';
 import { useMessages } from '@/translations';
-import { ChatNotes } from './chat-notes';
 import { type ComposedMessage, Composer, type Editing, editTint } from './composer';
 import { MessageSheet } from './message-sheet';
 import { MessageVersions } from './message-versions';
@@ -149,17 +148,14 @@ export function ConversationChat({
     });
   };
   const footer =
-    awaitingSteers.length > 0 || conversation ? (
-      <>
-        {awaitingSteers.map((steer) => (
+    awaitingSteers.length > 0
+      ? awaitingSteers.map((steer) => (
           <View key={steer.key} style={styles.pending}>
             <PersonBubble text={steer.text} muted />
             <Text style={[styles.caption, { color: colors.muted }]}>{t.chat.steerPending}</Text>
           </View>
-        ))}
-        {conversation ? <ChatNotes conversation={conversation} /> : null}
-      </>
-    ) : null;
+        ))
+      : null;
 
   const composer = (
     <Composer

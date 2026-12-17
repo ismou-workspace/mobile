@@ -87,8 +87,6 @@ export const en = {
       `${name} is larger than ${megabytes} MB.`,
     attachmentFailed: (name: string, reason: string) => `${name} could not be attached: ${reason}`,
     dictationFailed: 'Your dictation could not be written',
-    longConversation:
-      'This conversation is long: each answer now costs five times as much. A new conversation costs less.',
     intro: {
       mascot: 'Artemis',
       unavailable: 'An administrator needs to give Artemis its Melious key before it can answer.',
@@ -155,7 +153,6 @@ export const en = {
     version: (index: number, count: number) => `${index}/${count}`,
     options: 'Long press for options',
     conversationActions: 'Conversation actions',
-    dismiss: 'Dismiss',
     entitiesUnavailable: (names: string) => `${names} can’t be reached right now.`,
   },
   /** What an answer shows of the files it made. */
