@@ -30,6 +30,8 @@ dependencies {
   api nativeCore
   // The Credential Manager provider API (passwords and passkeys, Android 14+ for the passkeys).
   implementation "androidx.credentials:credentials:1.6.0"
+  // The inline suggestions' UI (Android 11+): the slices the keyboard draws in its suggestion strip.
+  implementation "androidx.autofill:autofill:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
   // The reference org.json for the JVM tests: Android's own is a stub there.

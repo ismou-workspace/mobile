@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Pass mark (the app's icon.svg-style mark, on its teal tile), for the keyboard's suggestion strip. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <path
+    android:fillColor="#0f919c"
+    android:pathData="M6.75,0H17.25A6.75,6.75 0 0 1 24,6.75V17.25A6.75,6.75 0 0 1 17.25,24H6.75A6.75,6.75 0 0 1 0,17.25V6.75A6.75,6.75 0 0 1 6.75,0Z" />
+  <group
+    android:translateX="2.4"
+    android:translateY="2.4"
+    android:scaleX="0.8"
+    android:scaleY="0.8">
+    <path
+      android:fillColor="#ffffff"
+      android:fillType="evenOdd"
+      android:pathData="M2.82,7.42A5.42,5.42 0 1 1 13.66,7.42A5.42,5.42 0 1 1 2.82,7.42ZM6.11,7.42A2.13,2.13 0 1 1 10.37,7.42A2.13,2.13 0 1 1 6.11,7.42Z" />
+    <path
+      android:fillColor="#ffffff"
+      android:pathData="M9.88,10.98L11.8,9.06L20.63,17.89Q21.18,18.44 20.63,18.99L18.17,21.45Q17.62,22 17.07,21.45L16.11,20.49Q15.57,19.95 16.11,19.4L17.21,18.3L16.46,17.55L15.09,18.92Q14.54,19.47 13.99,18.92L13.03,17.96Q12.49,17.41 13.03,16.87L14.4,15.5Z" />
+  </group>
+</vector>

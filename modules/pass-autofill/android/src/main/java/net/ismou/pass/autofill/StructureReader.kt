@@ -8,6 +8,7 @@ import android.os.Build
 import android.text.InputType
 import android.view.View
 import android.view.autofill.AutofillId
+import android.view.inputmethod.InlineSuggestionsRequest
 import java.security.MessageDigest
 
 /** What an autofill structure says of its page: the caller, the fillable fields, and the text typed in each (for a save). */
@@ -17,7 +18,7 @@ internal class PageRead(
   val ids: List<AutofillId>,
   val typed: Map<Int, String>,
 ) {
-  fun target(): AutofillTarget = AutofillTarget(caller, fields, ids)
+  fun target(inline: InlineSuggestionsRequest? = null): AutofillTarget = AutofillTarget(caller, fields, ids, inline)
 }
 
 /** Reads an [AssistStructure]: the framework's view tree, reduced to the plain data the planner takes. */

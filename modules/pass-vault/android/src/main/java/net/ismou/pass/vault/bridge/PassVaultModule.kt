@@ -2,8 +2,11 @@ package net.ismou.pass.vault.bridge
 
 import android.content.Context
 import android.content.Intent
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.util.Log
+import androidx.fragment.app.FragmentActivity
 import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import net.ismou.core.AppSessionException
@@ -221,6 +224,51 @@ class PassVaultModule : Module() {
         }
       }
 
+      // Biometric unlock: the vault key, sealed on this device, opened by a strong biometric check.
+      // The three texts are the app's (translated); the prompt shows them, the app's negative answer is the master password.
+      AsyncFunction("biometricStatus") {
+        guarded {
+          vault()
+          mapOf("available" to Biometrics.available(context), "enabled" to PassHost.biometric().isEnabled)
+        }
+      }
+
+      AsyncFunction("enableBiometricUnlock") Coroutine { title: String, subtitle: String, cancel: String ->
+        guarded {
+          val vault = vault()
+          if (vault.state !is VaultState.Unlocked) throw fail("LOCKED")
+          val biometric = PassHost.biometric()
+          // A new key, the old one forgotten: a cancelled prompt leaves biometric unlock off.
+          val cipher = biometric.enrollCipher()
+          val authenticated = Biometrics.authenticate(fragmentActivity(), cipher, title, subtitle, cancel)
+          vault.withKey { key -> biometric.seal(authenticated, key) }
+        }
+      }
+
+      AsyncFunction("disableBiometricUnlock") {
+        guarded {
+          vault()
+          PassHost.biometric().disable()
+        }
+      }
+
+      AsyncFunction("unlockWithBiometrics") Coroutine { title: String, subtitle: String, cancel: String ->
+        guarded {
+          val vault = vault()
+          val biometric = PassHost.biometric()
+          val cipher = try {
+            biometric.unlockCipher() ?: throw BiometricException("BIOMETRIC_UNAVAILABLE")
+          } catch (error: KeyPermanentlyInvalidatedException) {
+            // A fingerprint or face was enrolled since: the key is gone for good, the master password opens the vault.
+            biometric.disable()
+            throw error
+          }
+          val authenticated = Biometrics.authenticate(fragmentActivity(), cipher, title, subtitle, cancel)
+          vault.unlockWith(biometric.open(authenticated))
+          afterUnlock(vault)
+        }
+      }
+
       AsyncFunction("pendingFlow") {
         guarded {
           handleActivityIntent()
@@ -331,12 +379,18 @@ class PassVaultModule : Module() {
     throw fail(codeOf(error), error)
   }
 
+  /** The activity the biometric prompt is shown on: the app's main activity, a fragment host. */
+  private fun fragmentActivity(): FragmentActivity =
+    appContext.currentActivity as? FragmentActivity ?: throw BiometricException("BIOMETRIC_UNAVAILABLE")
+
   private fun codeOf(error: Throwable): String = when (error) {
     is WrongPasswordException, is WrongRecoveryKeyException, is WrongPinException -> "WRONG_PASSWORD"
     is LockedException -> "LOCKED"
     is RevisionConflictException -> "REVISION_CONFLICT"
     is UnauthorizedException, is SignInRequiredException, is AppSessionException -> "UNAUTHORIZED"
     is PassUnreachableException, is IOException -> "OFFLINE"
+    is BiometricException -> error.code
+    is KeyPermanentlyInvalidatedException -> "BIOMETRIC_CHANGED"
     else -> "UNKNOWN"
   }
 
@@ -349,6 +403,11 @@ class PassVaultModule : Module() {
     "LOCKED" -> "The vault is locked."
     "REVISION_CONFLICT" -> "The item changed elsewhere since it was read: read it again."
     "UNAUTHORIZED" -> "Sign in to Ismou again."
+    "BIOMETRIC_CANCELLED" -> "The biometric check was cancelled."
+    "BIOMETRIC_LOCKED_OUT" -> "Too many attempts: use the master password."
+    "BIOMETRIC_CHANGED" -> "The fingerprint or face changed: the master password is needed."
+    "BIOMETRIC_UNAVAILABLE" -> "Biometric unlock is not available on this phone."
+    "BIOMETRIC_FAILED" -> "The biometric check failed."
     else -> "Ismou Pass could not do that."
   }
 

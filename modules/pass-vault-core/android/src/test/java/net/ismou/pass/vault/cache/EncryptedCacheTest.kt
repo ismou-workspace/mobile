@@ -6,9 +6,7 @@ import net.ismou.pass.vault.api.ItemRecord
 import net.ismou.pass.vault.api.SettingsRecord
 import net.ismou.pass.vault.api.VaultRecord
 import net.ismou.pass.vault.crypto.Blob
-import net.ismou.pass.vault.crypto.VaultKey
 import org.junit.After
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,31 +15,9 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
-
-/** A JVM double of the Keystore key: AES-GCM with a key held in memory (the Android one is [KeystoreKeyWrapper]). */
-private class MemoryKeyWrapper : KeyWrapper {
-  private val key: SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-
-  override fun wrap(plain: ByteArray): ByteArray {
-    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-    cipher.init(Cipher.ENCRYPT_MODE, key)
-    return cipher.iv + cipher.doFinal(plain)
-  }
-
-  override fun unwrap(wrapped: ByteArray): ByteArray {
-    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-    cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, wrapped.copyOfRange(0, 12)))
-    return cipher.doFinal(wrapped.copyOfRange(12, wrapped.size))
-  }
-}
 
 class EncryptedCacheTest {
   private lateinit var directory: File
-  private val wrapper = MemoryKeyWrapper()
 
   @Before
   fun makeDirectory() {
@@ -65,7 +41,7 @@ class EncryptedCacheTest {
 
   @Test
   fun theCacheHoldsTheServersRecordsAndNoPlainText() {
-    val cache = EncryptedCache(directory, wrapper)
+    val cache = EncryptedCache(directory)
     cache.save(
       CacheSnapshot(
         vaultKey = null,
@@ -86,41 +62,24 @@ class EncryptedCacheTest {
   }
 
   @Test
-  fun theVaultKeyIsPersistedOnlyWrapped() {
-    val cache = EncryptedCache(directory, wrapper)
-    val raw = hex("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f")
-    cache.persistVaultKey(VaultKey(raw))
-
-    // The wrapped form carries an IV and a tag: never the raw key's bytes.
-    val onDisk = File(directory, EncryptedCache.KEY_FILE).readBytes()
-    assertTrue(onDisk.size > raw.size)
-    assertFalse(String(onDisk, Charsets.ISO_8859_1).contains(String(raw, Charsets.ISO_8859_1)))
-    assertArrayEquals(raw, cache.restoreVaultKey()!!.copyBytes())
-
-    cache.forgetVaultKey()
-    assertNull(cache.restoreVaultKey())
-  }
-
-  @Test
   fun aDamagedCacheIsDroppedNotFatal() {
-    val cache = EncryptedCache(directory, wrapper)
+    val cache = EncryptedCache(directory)
     File(directory, EncryptedCache.SNAPSHOT_FILE).writeText("{not json")
     assertNull(cache.load())
     assertFalse(File(directory, EncryptedCache.SNAPSHOT_FILE).exists())
   }
 
   @Test
-  fun aKeyThatNoLongerUnwrapsIsForgotten() {
-    val cache = EncryptedCache(directory, wrapper)
-    cache.persistVaultKey(VaultKey(ByteArray(32)))
-    val other = EncryptedCache(directory, MemoryKeyWrapper())
-    assertNull(other.restoreVaultKey())
-    assertFalse(File(directory, EncryptedCache.KEY_FILE).exists())
+  fun clearingTheCacheRemovesTheRecords() {
+    val cache = EncryptedCache(directory)
+    cache.save(CacheSnapshot(null, emptyList(), listOf(item), null, 0L))
+    cache.clear()
+    assertNull(cache.load())
   }
 
   @Test
   fun theBlobsInTheCacheStillOpenWithTheirKey() {
-    val cache = EncryptedCache(directory, wrapper)
+    val cache = EncryptedCache(directory)
     cache.save(CacheSnapshot(null, emptyList(), listOf(item), null, 0L))
     val stored = cache.load()!!.items.single()
     val plain = Blob.open(hex("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f"), stored.content, "pass:item:${item.id}")

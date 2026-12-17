@@ -27,6 +27,8 @@ def passAutofill = rootProject.allprojects.find { it.name.endsWith('mobile-pass-
 dependencies {
   api passVaultCore
   implementation passAutofill
+  // The biometric prompt that releases the vault key (biometric unlock), strong biometrics only.
+  implementation "androidx.biometric:biometric:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
 }

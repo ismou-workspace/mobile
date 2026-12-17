@@ -2,14 +2,14 @@
   "expo": {
     "name": "Ismou Pass",
     "slug": "pass",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "ismou-pass",
     "userInterfaceStyle": "light",
     "android": {
       "package": "net.ismou.pass",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#0f919c",
         "foregroundImage": "./assets/adaptive-icon.png",

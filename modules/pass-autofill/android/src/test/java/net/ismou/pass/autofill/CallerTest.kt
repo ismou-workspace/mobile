@@ -91,7 +91,7 @@ class CallerTest {
   @Test
   fun everyTrustedBrowserHasItsReleaseDigestsFromTheList() {
     val byPackage = BrowserAllowList.browsers.associate { it.packageName to it.certificateDigests }
-    assertEquals(11, byPackage.size)
+    assertEquals(12, byPackage.size)
     assertTrue(byPackage.values.all { it.isNotEmpty() })
     assertEquals(2, byPackage.getValue("com.chrome.beta").size)
     assertEquals(1, byPackage.getValue("com.opera.browser").size)
@@ -111,6 +111,7 @@ class CallerTest {
       "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary",
       "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix",
       "com.microsoft.emmx", "com.brave.browser", "com.sec.android.app.sbrowser", "com.opera.browser",
+      "com.duckduckgo.mobile.android",
     )))
   }
 
@@ -135,5 +136,33 @@ class CallerTest {
     assertEquals(null, CallerResolver.validHost("example.com/path"))
     assertEquals(null, CallerResolver.validHost("example.com:443"))
     assertEquals(null, CallerResolver.validHost("under_score.com"))
+  }
+
+  private val duckduckgo = "com.duckduckgo.mobile.android"
+  private val duckduckgoSigned = listOf("BB:7B:B3:1C:57:3C:46:A1:DA:7F:C5:C5:28:A6:AC:F4:32:10:84:56:FE:EC:50:81:0C:7F:33:69:4E:B3:D2:D4")
+
+  @Test
+  fun duckDuckGoIsABrowserWhenItsReleaseIsSigned() {
+    // DuckDuckGo's release certificate (Google's privileged-apps list): its pages are its origin.
+    assertEquals(
+      Caller.Web(duckduckgo, "https", "login.example.com"),
+      CallerResolver.resolve(duckduckgo, duckduckgoSigned, "https", "login.example.com"),
+    )
+    assertTrue(BrowserAllowList.isTrusted(duckduckgo, duckduckgoSigned))
+  }
+
+  @Test
+  fun duckDuckGoWithAnotherCertificateIsAnApp() {
+    // The package name alone, or the debug build's certificate: the app is the caller, never a page.
+    assertEquals(Caller.App(duckduckgo), CallerResolver.resolve(duckduckgo, emptyList(), "https", "example.com"))
+    assertEquals(
+      Caller.App(duckduckgo),
+      CallerResolver.resolve(duckduckgo, listOf("C4:F0:9E:2B:D7:25:AD:F5:AD:92:0B:A2:80:27:66:AC:16:4A:C1:53:B3:EA:9E:08:48:B0:57:98:37:F7:6A:29"), "https", "example.com"),
+    )
+  }
+
+  @Test
+  fun theDebugPackageOfDuckDuckGoIsNotABrowser() {
+    assertFalse(BrowserAllowList.isTrusted("com.duckduckgo.mobile.android.debug", duckduckgoSigned))
   }
 }

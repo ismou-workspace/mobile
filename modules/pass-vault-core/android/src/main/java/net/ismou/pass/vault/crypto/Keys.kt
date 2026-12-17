@@ -25,7 +25,7 @@ object Hkdf {
 
 /**
  * The vault key: 256 bits, in memory only while the vault is unlocked. Never printed, never
- * written to disk in the clear: the local cache wraps it with the Keystore key (see `KeyWrapper`).
+ * written to disk in the clear: biometric unlock keeps it sealed with a Keystore key (see `BiometricUnlock`).
  */
 class VaultKey(material: ByteArray) {
   private val material: ByteArray

@@ -4,10 +4,22 @@ The Android app of [Pass](../../pass/docs/pass.md): the vault on the phone, and 
 
 ## What it does
 
-- **Autofill** (`AutofillService`, Android 8+): logins, one-time codes, cards and identities into any app, and into browsers (Chrome, Firefox) through their web domains. Saves new logins and changed passwords.
+- **Autofill** (`AutofillService`, Android 8+): logins, one-time codes, cards and identities into any app, and into browsers through their web domains: Chrome, Firefox, Edge, Brave, Samsung Internet, Opera and DuckDuckGo, each by its release certificate (`BrowserAllowList`). Saves new logins and changed passwords.
+- **Inline suggestions** (Android 11+): on a keyboard that shows them (Gboard, SwiftKey, Samsung Keyboard where it offers them), the matching items are chips in the keyboard's suggestion strip, the picker's "Open Ismou Pass" chip last. Any other keyboard gets the popup, as before.
 - **Credential Manager provider** (`CredentialProviderService`, Android 14+): passwords and passkeys (WebAuthn, ES256) for any app and browser that uses Credential Manager.
 - **Choosing another item**: "Open Ismou Pass" in the system's lists opens the app's picker. The person picks any item; then **just this time** or **always**. _Always_ writes the calling app into the item's targets, so it's offered next time.
-- **The app itself**: unlock (master password, the recovery key, a PIN per device), items (logins, cards, identities, notes), the generator, password health, settings.
+- **The app itself**: unlock (master password, the recovery key, and fingerprint or face once turned on: see below), items (logins, cards, identities, notes), the generator, password health, settings.
+
+## Biometric unlock
+
+Off by default, turned on in the settings with one biometric check. The vault key is then kept on the phone sealed by a Keystore key (`pass-vault-core`'s `BiometricUnlock`, `AndroidBiometricKeys`): AES-256-GCM, never exported, usable only after a **strong** biometric check on every use (`BIOMETRIC_STRONG`, per use: `setUserAuthenticationParameters(0, …)` on Android 11+, `setUserAuthenticationValidityDurationSeconds(-1)` before). The master password is never kept.
+
+- Only strong biometrics count: a device PIN or pattern never releases the key, and the prompt's negative button answers with the master password. Whether a face counts is the phone's decision (many phones class face unlock as weak); the switch is shown only when the phone reports a usable strong biometric.
+- A new fingerprint or face enrolled on the phone invalidates the key (`setInvalidatedByBiometricEnrollment`): biometric unlock turns off, the master password is asked.
+- Lock keeps it. Sign-out deletes it. A password change or a new recovery key keeps the same vault key, so it stays valid.
+- Autofill never prompts from the service: a locked vault opens the unlock screen, which prompts once.
+
+The PIN is in `pass-vault-core` (the server counts the wrong tries) but not wired to the app yet.
 
 ## Architecture
 
@@ -18,7 +30,9 @@ Autofill and Credential Manager run without the app's screens, so the vault can'
 3. **`modules/pass-vault`** (Expo module): the JavaScript API (`src/index.ts`) and its Kotlin glue (`PassVaultModule`). It hands the Expo lifecycle's intents to `PassFlowHost`, and reads the Pass session through the device account. It depends on `pass-vault-core` and `pass-autofill`.
 4. **`apps/pass`** (Expo): the screens (unlock, items, item, form, generator, settings, picker). It reads and writes through `modules/pass-vault`. Built only from `@ismou-workspace/mobile-ui`.
 
-Minimum Android version: 8.0 (API 26), for the autofill service; passkeys need Android 14 (API 34).
+Minimum Android version: 8.0 (API 26), for the autofill service; inline suggestions need Android 11 (API 30), biometric unlock Android 8 or later, with a strong biometric (`androidx.biometric`); passkeys need Android 14 (API 34).
+
+The inline suggestions (`InlinePresentations`, `InlineSelection`): the keyboard's `InlineSuggestionsRequest` gives the number of suggestions and their specs; the strip gets the first items, then the picker's entry, and the popup keeps every dataset as before. Each strip chip is a title and the Pass mark, no username, no password.
 
 The web's matching and crypto stay the reference: the Kotlin side is tested against vectors generated from `pass/contracts` (`contracts/test/vectors`, to add), so both clients read each other's blobs.
 
@@ -74,4 +88,4 @@ Not in the core, and not needed: an app-audience access token minted by the core
 
 ## Not verifiable here
 
-No device or emulator is available in this environment, so the Android services, the autofill matrix (Chrome, Firefox, native apps) and Credential Manager are verified by unit tests and by reading the platform's contracts, not by running them. The Play Console declarations for the Autofill and Credential Provider policies are a manual step.
+No device or emulator is available in this environment, so the Android services, the autofill matrix (Chrome, Firefox, DuckDuckGo, native apps), the inline strip on each keyboard (Gboard, Samsung Keyboard, SwiftKey), biometric unlock (the Keystore key, the prompt, invalidation on enrolment) and Credential Manager are verified by unit tests and by reading the platform's contracts, not by running them. The unit tests cover the browser allow-list, the strip's selection, and the biometric sealing format; the Keystore and the prompt are only checked on a device. The Play Console declarations for the Autofill and Credential Provider policies are a manual step.

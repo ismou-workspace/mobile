@@ -6,7 +6,6 @@ import net.ismou.pass.vault.api.SettingsRecord
 import net.ismou.pass.vault.api.VaultKeyRecord
 import net.ismou.pass.vault.api.VaultRecord
 import net.ismou.pass.vault.api.Wire
-import net.ismou.pass.vault.crypto.VaultKey
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -14,7 +13,7 @@ import java.io.File
 /**
  * What the device has of the account from the server: the records exactly as the server keeps them,
  * every blob still encrypted. Autofill can list the logins offline and after the app process died;
- * reading them needs the vault key, which is unlocked (typed, or restored from [EncryptedCache.restoreVaultKey]).
+ * reading them needs the vault key, which is unlocked (typed, or with biometrics: [BiometricUnlock]).
  */
 data class CacheSnapshot(
   val vaultKey: VaultKeyRecord?,
@@ -26,10 +25,10 @@ data class CacheSnapshot(
 
 /**
  * The encrypted local cache, in the app's private directory. It writes the server's records (blobs
- * included, never decrypted), atomically (a temporary file, then a rename). The vault key is
- * persisted only through [persistVaultKey], wrapped by a [KeyWrapper]: never in the clear.
+ * included, never decrypted), atomically (a temporary file, then a rename). It never holds the vault
+ * key: that is only ever kept sealed, by [BiometricUnlock].
  */
-class EncryptedCache(private val directory: File, private val wrapper: KeyWrapper) {
+class EncryptedCache(private val directory: File) {
 
   /** Replaces the cached records with [snapshot]. */
   @Synchronized
@@ -65,47 +64,10 @@ class EncryptedCache(private val directory: File, private val wrapper: KeyWrappe
     }
   }
 
-  /** Keeps the vault key on the device, wrapped. Only when the person asks for it: the default is none. */
-  @Synchronized
-  fun persistVaultKey(key: VaultKey) {
-    val raw = key.copyBytes()
-    try {
-      directory.mkdirs()
-      writeAtomically(File(directory, KEY_FILE), wrapper.wrap(raw))
-    } finally {
-      raw.fill(0)
-    }
-  }
-
-  /** The persisted vault key, unwrapped, or `null` when none is kept or it can no longer be unwrapped. */
-  @Synchronized
-  fun restoreVaultKey(): VaultKey? {
-    val file = File(directory, KEY_FILE)
-    if (!file.exists()) return null
-    val raw = try {
-      wrapper.unwrap(file.readBytes())
-    } catch (error: Exception) {
-      forgetVaultKey()
-      return null
-    }
-    return try {
-      VaultKey(raw)
-    } finally {
-      raw.fill(0)
-    }
-  }
-
-  /** Forgets the persisted vault key (locking for good, or signing out). */
-  @Synchronized
-  fun forgetVaultKey() {
-    File(directory, KEY_FILE).delete()
-  }
-
-  /** Removes everything cached, the key included. */
+  /** Removes the cached records (signing out). The biometric unlock is [BiometricUnlock.disable]'s to remove. */
   @Synchronized
   fun clear() {
     File(directory, SNAPSHOT_FILE).delete()
-    forgetVaultKey()
   }
 
   private fun array(o: JSONObject, key: String): List<JSONObject> {
@@ -125,6 +87,5 @@ class EncryptedCache(private val directory: File, private val wrapper: KeyWrappe
 
   companion object {
     const val SNAPSHOT_FILE = "pass-cache.json"
-    const val KEY_FILE = "vault-key.bin"
   }
 }

@@ -48,6 +48,15 @@ export const fr: typeof en = {
     offline: 'Pass ne joint pas son serveur. Vérifiez la connexion et réessayez.',
     notSetUp: 'Ce téléphone n’a pas encore de coffre.',
     failed: 'Pass n’a pas pu déverrouiller. Réessayez.',
+    biometric: 'Déverrouiller par empreinte ou visage',
+    biometricTitle: 'Déverrouiller Pass',
+    biometricSubtitle: 'Confirmez que c’est vous',
+    biometricCancel: 'Utiliser le mot de passe principal',
+    biometricChanged:
+      'Votre empreinte ou votre visage a changé. Déverrouillez avec le mot de passe principal, puis réactivez le déverrouillage biométrique.',
+    biometricLockedOut: 'Trop de tentatives. Utilisez le mot de passe principal.',
+    biometricFailed:
+      'Pass n’a pas pu vérifier votre empreinte ou votre visage. Réessayez, ou utilisez le mot de passe principal.',
   },
   tabs: {
     items: 'Éléments',
@@ -258,6 +267,13 @@ export const fr: typeof en = {
     recovery: 'Clé de récupération',
     recoveryDescription: 'Une nouvelle clé de récupération remplace la clé actuelle.',
     recoveryRow: 'Régénérer la clé de récupération',
+    biometric: 'Déverrouiller par empreinte ou visage',
+    biometricDescription:
+      'Ouvrez Pass avec une empreinte ou un visage au lieu du mot de passe principal. Le mot de passe principal reste valable. Les biométries retenues dépendent du téléphone : un visage n’est utilisé que là où le téléphone lui fait confiance pour les applications.',
+    biometricEnableTitle: 'Activer le déverrouillage biométrique',
+    biometricEnableSubtitle:
+      'Confirmez que c’est vous pour garder la clé du coffre sur ce téléphone, scellée.',
+    biometricFailed: 'Pass n’a pas pu activer le déverrouillage biométrique.',
     recoveryConfirmTitle: 'Régénérer la clé de récupération ?',
     recoveryConfirmMessage:
       'La clé de récupération actuelle cesse de fonctionner immédiatement. Gardez la nouvelle en lieu sûr, loin de ce téléphone.',

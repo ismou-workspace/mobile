@@ -10,19 +10,20 @@ import {
   ListRow,
   notify,
   StatusScreen,
+  Switch,
   Text,
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { PASS_BRAND } from '../brand';
 import { copyText } from '../clipboard';
 import { AUTO_LOCK_CHOICES } from '../domain/auto-lock';
 import { patchSettings } from '../domain/settings';
 import { useMessages } from '../translations';
-import { vault, vaultErrorCode } from '../vault/bridge';
+import { type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
 import { useVaultSettings } from '../vault/use-vault';
 import { useVault } from '../vault/vault-gate';
 
@@ -38,6 +39,39 @@ export function SettingsScreen() {
   const { raw, settings, reload } = useVaultSettings(status?.state === 'unlocked');
   const [choosing, setChoosing] = useState(false);
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
+  const [biometric, setBiometric] = useState<BiometricStatus | null>(null);
+
+  const reloadBiometric = () => {
+    vault
+      .biometricStatus()
+      .then(setBiometric)
+      .catch(() => setBiometric(null));
+  };
+
+  useEffect(reloadBiometric, []);
+
+  // On: one biometric check seals the key here. Off: the sealed key is deleted; the master password stays.
+  const toggleBiometric = (on: boolean) => {
+    if (on) {
+      vault
+        .enableBiometricUnlock({
+          title: t.settings.biometricEnableTitle,
+          subtitle: t.settings.biometricEnableSubtitle,
+          cancel: t.settings.cancel,
+        })
+        .then(reloadBiometric)
+        .catch((error: unknown) => {
+          // A cancelled check is not an error: the switch simply stays off.
+          if (vaultErrorCode(error) !== 'BIOMETRIC_CANCELLED') notify(t.settings.biometricFailed);
+          reloadBiometric();
+        });
+    } else {
+      vault
+        .disableBiometricUnlock()
+        .then(reloadBiometric)
+        .catch(() => notify(t.item.actionFailed));
+    }
+  };
 
   const minutesLabel = (minutes: number) =>
     minutes >= 60 && minutes % 60 === 0
@@ -119,6 +153,21 @@ export function SettingsScreen() {
       <FormSection title={t.settings.lockNow} footer={t.settings.lockNowDescription}>
         <ListRow title={t.settings.lockNow} onPress={lockNow} />
       </FormSection>
+
+      {biometric?.available ? (
+        <FormSection title={t.settings.biometric} footer={t.settings.biometricDescription}>
+          <ListRow
+            title={t.settings.biometric}
+            trailing={
+              <Switch
+                value={biometric.enabled}
+                onValueChange={toggleBiometric}
+                label={t.settings.biometric}
+              />
+            }
+          />
+        </FormSection>
+      ) : null}
 
       <FormSection title={t.settings.recovery} footer={t.settings.recoveryDescription}>
         <ListRow title={t.settings.recoveryRow} onPress={askRegenerate} />

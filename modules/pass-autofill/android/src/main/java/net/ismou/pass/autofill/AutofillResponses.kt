@@ -2,11 +2,14 @@ package net.ismou.pass.autofill
 
 import android.app.assist.AssistStructure
 import android.content.Context
+import android.os.Build
 import android.service.autofill.Dataset
 import android.service.autofill.FillResponse
+import android.service.autofill.InlinePresentation
 import android.service.autofill.SaveInfo
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
+import android.view.inputmethod.InlineSuggestionsRequest
 import android.widget.RemoteViews
 import net.ismou.pass.vault.model.DecryptedItem
 import net.ismou.pass.vault.model.LoginContent
@@ -16,14 +19,17 @@ internal object AutofillResponses {
   private const val ACTION_PICK = PassFlows.ACTION_PICK
   private const val ACTION_UNLOCK = PassFlows.ACTION_UNLOCK
 
-  /** The response to a fill request. Null when the page has nothing Pass fills. Never reads the items while locked. */
-  fun fill(context: Context, structure: AssistStructure): FillResponse? {
+  /**
+   * The response to a fill request. Null when the page has nothing Pass fills. Never reads the items while locked.
+   * [inline] is the keyboard's request for inline suggestions (null when it shows none): the datasets then carry a presentation for its strip.
+   */
+  fun fill(context: Context, structure: AssistStructure, inline: InlineSuggestionsRequest?): FillResponse? {
     if (!PassAccount.ensureInstalled(context)) return null
     val page = StructureReader.read(context, structure)
     if (page.fields.isEmpty()) return null
-    val unlocked = PassHost.tryRestoreKey()
+    val unlocked = PassHost.isUnlocked()
     val plan = FillPlanner.plan(page.fields, page.caller, if (unlocked) unlockedItems() else emptyList(), locked = !unlocked)
-    return responseFor(context, page.target(), plan)
+    return responseFor(context, page.target(inline), plan)
   }
 
   /** The response for a plan against [target]: the unlock entry when locked, else the datasets (and the save). */
@@ -39,7 +45,12 @@ internal object AutofillResponses {
         .build()
       is FillPlan.Unlocked -> if (plan.datasets.isEmpty()) null else {
         val builder = FillResponse.Builder()
-        for (planned in plan.datasets) builder.addDataset(datasetOf(context, target, planned))
+        // The strip's datasets are the first few, in the order of the strip; the others are in the popup only.
+        val inlinePositions = InlineSelection.choose(plan.datasets, inlineMax(target)).withIndex().associate { (position, index) -> index to position }
+        for ((index, planned) in plan.datasets.withIndex()) {
+          val inline = inlinePositions[index]?.let { position -> inlineOf(context, target, position, planned) }
+          builder.addDataset(datasetOf(context, target, planned, inline))
+        }
         saveInfoOf(target)?.let { builder.setSaveInfo(it) }
         builder.build()
       }
@@ -70,7 +81,7 @@ internal object AutofillResponses {
     val username = page.fields.firstOrNull { it.index != passwordField.index && (Hint.USERNAME in it.hints || Hint.EMAIL in it.hints) }
       ?.let { page.typed[it.index] }
       .orEmpty()
-    if (!PassHost.tryRestoreKey()) return
+    if (!PassHost.isUnlocked()) return
     val vault = PassHost.vault()
     val items = unlockedItems()
     when (val decision = FillPlanner.decideSave(page.caller, items, username, password)) {
@@ -88,7 +99,24 @@ internal object AutofillResponses {
     }
   }
 
-  private fun datasetOf(context: Context, target: AutofillTarget, planned: PlannedDataset): Dataset {
+  /** How many suggestions the keyboard's strip takes: none below Android 11, or without a request. */
+  private fun inlineMax(target: AutofillTarget): Int {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return 0
+    return target.inline?.maxSuggestionCount ?: 0
+  }
+
+  /** The inline presentation of the dataset at [position] of the strip: an item's title, or the picker's "Open Ismou Pass". */
+  private fun inlineOf(context: Context, target: AutofillTarget, position: Int, planned: PlannedDataset): InlinePresentation? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    val request = target.inline ?: return null
+    val label = when (val title = planned.title) {
+      is DatasetTitle.Item -> title.title.ifBlank { context.getString(R.string.pass_autofill_untitled) }
+      is DatasetTitle.OtherItems -> context.getString(R.string.pass_autofill_open)
+    }
+    return InlinePresentations.of(context, request, position, label)
+  }
+
+  private fun datasetOf(context: Context, target: AutofillTarget, planned: PlannedDataset, inline: InlinePresentation?): Dataset {
     val label = when (val title = planned.title) {
       is DatasetTitle.Item -> title.title.ifBlank { context.getString(R.string.pass_autofill_untitled) }
       is DatasetTitle.OtherItems -> context.getString(R.string.pass_autofill_other_items)
@@ -104,6 +132,7 @@ internal object AutofillResponses {
       val extras = FlowCodec.encode(PickRequest(pickKindOf(title.kind), PickPurpose.FILL, target.caller))
       builder.setAuthentication(PassIntents.autofillSender(context, ACTION_PICK, extras, target))
     }
+    if (inline != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) builder.setInlinePresentation(inline)
     return builder.build()
   }
 

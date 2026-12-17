@@ -11,7 +11,6 @@ import net.ismou.pass.vault.api.VaultRecord
 import net.ismou.pass.vault.api.Wire
 import net.ismou.pass.vault.cache.CacheSnapshot
 import net.ismou.pass.vault.cache.EncryptedCache
-import net.ismou.pass.vault.cache.KeyWrapper
 import net.ismou.pass.vault.crypto.VaultKey
 import net.ismou.pass.vault.model.DecryptedItem
 import net.ismou.pass.vault.model.LoginContent
@@ -39,12 +38,6 @@ class CacheRefreshTest {
   private val itemId = item.getString("itemId")
   private val vaultId = "1c7b8e63-2d7f-4a6b-8e44-3b2a1d8f9c22"
 
-  /** Keeps the key as it is: the tests check the records, not the Keystore. */
-  private val identity = object : KeyWrapper {
-    override fun wrap(plain: ByteArray): ByteArray = plain
-    override fun unwrap(wrapped: ByteArray): ByteArray = wrapped
-  }
-
   private fun itemRecord(revision: Int = 5, trashedAt: String? = null, id: String = itemId) = ItemRecord(
     id = id,
     vaultId = vaultId,
@@ -64,7 +57,7 @@ class CacheRefreshTest {
   }
 
   private fun cacheWith(snapshot: CacheSnapshot?): EncryptedCache {
-    val cache = EncryptedCache(folder.newFolder("pass"), identity)
+    val cache = EncryptedCache(folder.newFolder("pass"))
     if (snapshot != null) cache.save(snapshot)
     return cache
   }

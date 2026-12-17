@@ -48,6 +48,15 @@ export const en = {
     offline: 'Pass cannot reach its server. Check the connection and try again.',
     notSetUp: 'This phone has no vault yet.',
     failed: 'Pass could not unlock. Try again.',
+    biometric: 'Unlock with fingerprint or face',
+    biometricTitle: 'Unlock Pass',
+    biometricSubtitle: 'Confirm it is you',
+    biometricCancel: 'Use the master password',
+    biometricChanged:
+      'Your fingerprint or face changed. Unlock with the master password, then turn biometric unlock on again.',
+    biometricLockedOut: 'Too many attempts. Use the master password.',
+    biometricFailed:
+      'Pass could not check your fingerprint or face. Try again, or use the master password.',
   },
   tabs: {
     items: 'Items',
@@ -256,6 +265,12 @@ export const en = {
     recovery: 'Recovery key',
     recoveryDescription: 'A new recovery key replaces the current one.',
     recoveryRow: 'Regenerate the recovery key',
+    biometric: 'Unlock with fingerprint or face',
+    biometricDescription:
+      'Open Pass with a fingerprint or face instead of the master password. The master password still works. Which biometrics count is up to the phone: a face is used only where the phone trusts it for apps.',
+    biometricEnableTitle: 'Turn on biometric unlock',
+    biometricEnableSubtitle: 'Confirm it is you to keep the vault key on this phone, sealed.',
+    biometricFailed: 'Pass could not turn biometric unlock on.',
     recoveryConfirmTitle: 'Regenerate the recovery key?',
     recoveryConfirmMessage:
       'The current recovery key stops working at once. Keep the new one somewhere safe, away from this phone.',

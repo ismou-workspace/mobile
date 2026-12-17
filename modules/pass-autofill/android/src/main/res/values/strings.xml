@@ -5,6 +5,7 @@
   <string name="pass_autofill_unlock">Unlock Ismou Pass</string>
   <string name="pass_autofill_other_items">Other Ismou Pass items</string>
   <string name="pass_autofill_untitled">Untitled</string>
+  <string name="pass_autofill_open">Open Ismou Pass</string>
   <string name="pass_credential_open">Open Ismou Pass</string>
   <string name="pass_credential_unlock">Unlock Ismou Pass</string>
   <string name="pass_credential_save">Save in Ismou Pass</string>

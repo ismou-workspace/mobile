@@ -32,7 +32,26 @@ export type VaultErrorCode =
   | 'LOCKED'
   | 'REVISION_CONFLICT'
   | 'UNAUTHORIZED'
+  | 'BIOMETRIC_CANCELLED'
+  | 'BIOMETRIC_LOCKED_OUT'
+  | 'BIOMETRIC_CHANGED'
+  | 'BIOMETRIC_UNAVAILABLE'
+  | 'BIOMETRIC_FAILED'
   | 'UNKNOWN';
+
+/** The texts of the biometric prompt: title, subtitle, and the negative button (the master password). */
+export interface BiometricPromptText {
+  title: string;
+  subtitle: string;
+  cancel: string;
+}
+
+export interface BiometricStatus {
+  /** A strong biometric is enrolled and usable on this phone. */
+  available: boolean;
+  /** The vault key is sealed for it here. */
+  enabled: boolean;
+}
 
 /** The flow the system opened the app for: a picker (an item for a caller) or an unlock. */
 export type PendingFlow =
@@ -68,6 +87,10 @@ export interface VaultApi {
   completePick(result: PickResult): Promise<void>;
   completeUnlock(): Promise<void>;
   pendingFlow(): Promise<PendingFlow>;
+  biometricStatus(): Promise<BiometricStatus>;
+  enableBiometricUnlock(text: BiometricPromptText): Promise<void>;
+  disableBiometricUnlock(): Promise<void>;
+  unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
   /** Subscriptions: the vault's state changes, and a flow the system starts in the app. */
   onVaultChanged(listener: (status: VaultStatus) => void): { remove(): void };
   onFlowPending(listener: (flow: PendingFlow | null) => void): { remove(): void };
@@ -86,6 +109,11 @@ const ERROR_CODES: readonly VaultErrorCode[] = [
   'LOCKED',
   'REVISION_CONFLICT',
   'UNAUTHORIZED',
+  'BIOMETRIC_CANCELLED',
+  'BIOMETRIC_LOCKED_OUT',
+  'BIOMETRIC_CHANGED',
+  'BIOMETRIC_UNAVAILABLE',
+  'BIOMETRIC_FAILED',
   'UNKNOWN',
 ];
 

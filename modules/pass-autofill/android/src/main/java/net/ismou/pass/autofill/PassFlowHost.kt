@@ -54,14 +54,14 @@ object PassFlowHost {
     val directItem = extras[FlowCodec.EXTRA_ITEM_ID]
     if (flow is FlowRequest.Pick && directItem != null) {
       val choice = PickResult.Chosen(directItem, LinkChoice.ONCE)
-      if (PassHost.tryRestoreKey()) {
+      if (PassHost.isUnlocked()) {
         deliver(activity, source, flow, choice)
         return false
       }
       PassFlows.start(FlowRequest.Unlock) { result -> afterUnlock(activity, source, flow, result) { deliver(activity, source, flow, choice) } }
       return true
     }
-    if (flow is FlowRequest.Pick && !PassHost.tryRestoreKey()) {
+    if (flow is FlowRequest.Pick && !PassHost.isUnlocked()) {
       // A picker needs the vault: the unlock comes first, then the picker it was asked for.
       PassFlows.start(FlowRequest.Unlock) { result -> afterUnlock(activity, source, flow, result) { PassFlows.start(flow) { deliver(activity, source, flow, it) } } }
       return true
@@ -79,7 +79,7 @@ object PassFlowHost {
   }
 
   private fun afterUnlock(activity: Activity, source: Source, flow: FlowRequest, result: PickResult, then: () -> Unit) {
-    if (result == PickResult.Unlocked && PassHost.tryRestoreKey()) then() else deliver(activity, source, flow, PickResult.Cancelled)
+    if (result == PickResult.Unlocked && PassHost.isUnlocked()) then() else deliver(activity, source, flow, PickResult.Cancelled)
   }
 
   private fun deliver(activity: Activity, source: Source, flow: FlowRequest, result: PickResult) {
@@ -105,7 +105,7 @@ object PassFlowHost {
   private fun answer(context: Context, source: Source, flow: FlowRequest, result: PickResult): Answer = when (result) {
     PickResult.Cancelled -> Answer.CANCELLED
     PickResult.Unlocked ->
-      if (flow == FlowRequest.Unlock && PassHost.tryRestoreKey()) unlocked(context, source) else Answer.CANCELLED
+      if (flow == FlowRequest.Unlock && PassHost.isUnlocked()) unlocked(context, source) else Answer.CANCELLED
     is PickResult.Chosen ->
       if (flow is FlowRequest.Pick) chosen(context, source, flow.request, result) else Answer.CANCELLED
   }

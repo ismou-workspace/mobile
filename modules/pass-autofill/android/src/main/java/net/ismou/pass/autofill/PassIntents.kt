@@ -6,13 +6,20 @@ import android.content.IntentSender
 import android.content.Intent
 import android.os.Build
 import android.view.autofill.AutofillId
+import android.view.inputmethod.InlineSuggestionsRequest
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The page a fill request is for, as the flows need it: its caller, its fields (the index of each is
- * its position in [ids]) and the AutofillIds to fill. The picker and the unlock receive it as extras.
+ * its position in [ids]), the AutofillIds to fill, and the inline request of the keyboard (null when
+ * it shows no inline suggestions). The picker and the unlock receive it as extras.
  */
-internal class AutofillTarget(val caller: Caller, val fields: List<FieldInfo>, val ids: List<AutofillId>)
+internal class AutofillTarget(
+  val caller: Caller,
+  val fields: List<FieldInfo>,
+  val ids: List<AutofillId>,
+  val inline: InlineSuggestionsRequest? = null,
+)
 
 /** The intents and pending intents that start the Pass app's flows. */
 internal object PassIntents {
@@ -22,6 +29,7 @@ internal object PassIntents {
   /** The extras that carry an autofill page: the AutofillIds, and the fields (see [FlowCodec.encodeFields]). */
   const val EXTRA_AUTOFILL_IDS = "net.ismou.pass.extra.AUTOFILL_IDS"
   const val EXTRA_AUTOFILL_FIELDS = "net.ismou.pass.extra.AUTOFILL_FIELDS"
+  const val EXTRA_AUTOFILL_INLINE = "net.ismou.pass.extra.AUTOFILL_INLINE"
 
   const val SOURCE_AUTOFILL = "autofill"
   const val SOURCE_CREDENTIAL = "credential"
@@ -53,6 +61,7 @@ internal object PassIntents {
     val intent = flowIntent(context, action, extras, SOURCE_AUTOFILL)
       .putParcelableArrayListExtra(EXTRA_AUTOFILL_IDS, ArrayList(target.ids))
       .putStringArrayListExtra(EXTRA_AUTOFILL_FIELDS, ArrayList(FlowCodec.encodeFields(target.fields)))
+      .putExtra(EXTRA_AUTOFILL_INLINE, target.inline)
     return activityPendingIntent(context, intent).intentSender
   }
 
@@ -63,7 +72,8 @@ internal object PassIntents {
     val ids = intent.getParcelableArrayListExtra<AutofillId>(EXTRA_AUTOFILL_IDS) ?: return null
     val fields = FlowCodec.decodeFields(intent.getStringArrayListExtra(EXTRA_AUTOFILL_FIELDS) ?: return null)
     if (fields.any { it.index !in ids.indices }) return null
-    return AutofillTarget(caller, fields, ids)
+    val inline = intent.getParcelableExtra<InlineSuggestionsRequest>(EXTRA_AUTOFILL_INLINE)
+    return AutofillTarget(caller, fields, ids, inline)
   }
 
   /** The string extras of an intent, the Pass ones only. */

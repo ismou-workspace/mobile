@@ -42,8 +42,9 @@ data class TrustedBrowser(val packageName: String, val certificateDigests: Set<S
  *
  * The digests are the release signing certificates' SHA-256, from Google's privileged-apps list that
  * Credential Manager checks origins against: https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
- * (fetched 2026-12-14; each package's `build: "release"` entries). The `userdebug` entries are left out.
- * A browser with a digest is trusted only when signed with one of them; a package name alone is refused.
+ * (fetched 2026-12-17; each package's `build: "release"` entries). The `userdebug` entries, and the
+ * `.debug` builds of a browser, are left out. A browser with a digest is trusted only when signed with
+ * one of them; a package name alone is refused.
  */
 object BrowserAllowList {
   val browsers: List<TrustedBrowser> = listOf(
@@ -88,6 +89,10 @@ object BrowserAllowList {
     TrustedBrowser(
       "com.brave.browser",
       setOf("9C:2D:B7:05:13:51:5F:DB:FB:BC:58:5B:3E:DF:3D:71:23:D4:DC:67:C9:4F:FD:30:63:61:C1:D7:9B:BF:18:AC"),
+    ),
+    TrustedBrowser(
+      "com.duckduckgo.mobile.android",
+      setOf("BB:7B:B3:1C:57:3C:46:A1:DA:7F:C5:C5:28:A6:AC:F4:32:10:84:56:FE:EC:50:81:0C:7F:33:69:4E:B3:D2:D4"),
     ),
     TrustedBrowser(
       "com.sec.android.app.sbrowser",

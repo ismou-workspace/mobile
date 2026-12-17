@@ -42,7 +42,15 @@ export type VaultErrorCode =
   | 'LOCKED'
   | 'REVISION_CONFLICT'
   | 'UNAUTHORIZED'
+  | 'BIOMETRIC_CANCELLED'
+  | 'BIOMETRIC_LOCKED_OUT'
+  | 'BIOMETRIC_CHANGED'
+  | 'BIOMETRIC_UNAVAILABLE'
+  | 'BIOMETRIC_FAILED'
   | 'UNKNOWN';
+
+/** The texts of the biometric prompt: its title, its subtitle, and the negative button that answers with the master password. */
+export type BiometricPromptText = { title: string; subtitle: string; cancel: string };
 
 type Events = {
   vaultChanged(event: VaultStatus): void;
@@ -67,6 +75,10 @@ declare class PassVaultModule extends NativeModule<Events> {
   completePick(result: PickAnswer): Promise<void>;
   completeUnlock(): Promise<void>;
   pendingFlow(): Promise<PendingFlow | null>;
+  biometricStatus(): Promise<{ available: boolean; enabled: boolean }>;
+  enableBiometricUnlock(text: BiometricPromptText): Promise<void>;
+  disableBiometricUnlock(): Promise<void>;
+  unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
 }
 
 const native = requireNativeModule<PassVaultModule>('PassVault');
@@ -121,6 +133,20 @@ export const completePick = (result: PickAnswer) => native.completePick(result);
 
 /** Answers the unlock the system asked for; the vault must be unlocked first. */
 export const completeUnlock = () => native.completeUnlock();
+
+/** Whether this phone can use biometrics for the vault (a strong fingerprint or face) and whether the vault key is sealed for them here. Rejects `UNAUTHORIZED` without an account. */
+export const biometricStatus = () => native.biometricStatus();
+
+/** Turns biometric unlock on: the vault must be unlocked; one biometric check seals its key on this device. Rejects `BIOMETRIC_CANCELLED` when the check is cancelled (it stays off). */
+export const enableBiometricUnlock = (text: BiometricPromptText) =>
+  native.enableBiometricUnlock(text);
+
+/** Turns biometric unlock off here: the sealed key is deleted. The master password still works. */
+export const disableBiometricUnlock = () => native.disableBiometricUnlock();
+
+/** Unlocks with a biometric check. Rejects `BIOMETRIC_CHANGED` when a fingerprint or face was enrolled since (biometric unlock is then off), `BIOMETRIC_CANCELLED` when the person answers with the master password instead. */
+export const unlockWithBiometrics = (text: BiometricPromptText) =>
+  native.unlockWithBiometrics(text);
 
 /** The flow waiting for the app, if one was started. The app reads it at start and on `flowPending`. */
 export const pendingFlow = () => native.pendingFlow();

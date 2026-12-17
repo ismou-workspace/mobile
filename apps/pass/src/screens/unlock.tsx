@@ -6,11 +6,11 @@ import {
   SecureField,
   StatusScreen,
 } from '@ismou-workspace/mobile-ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PASS_BRAND } from '../brand';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
 import { useMessages } from '../translations';
-import { vault, vaultErrorCode } from '../vault/bridge';
+import { type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
 
 /**
  * The lock: the master password, or the recovery key with a new master password. Shown over the
@@ -25,6 +25,9 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [biometric, setBiometric] = useState<BiometricStatus | null>(null);
+  // The biometric prompt opens by itself once per lock (this screen is shown again at each lock).
+  const prompted = useRef(false);
   const mark = <AppIcon brand={PASS_BRAND} size={72} label={t.app.name} />;
 
   /** What a failed call says, by its code: a wrong password is said, anything else generically. */
@@ -36,6 +39,13 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         return t.unlock.notSetUp;
       case 'OFFLINE':
         return t.unlock.offline;
+      case 'BIOMETRIC_CHANGED':
+        return t.unlock.biometricChanged;
+      case 'BIOMETRIC_LOCKED_OUT':
+        return t.unlock.biometricLockedOut;
+      case 'BIOMETRIC_FAILED':
+      case 'BIOMETRIC_UNAVAILABLE':
+        return t.unlock.biometricFailed;
       default:
         return t.unlock.failed;
     }
@@ -49,6 +59,15 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       await action();
       onUnlocked();
     } catch (error) {
+      const code = vaultErrorCode(error);
+      // Cancelling the biometric prompt is an answer: the master password is then the way in, unsaid.
+      if (code === 'BIOMETRIC_CANCELLED') return;
+      if (code === 'BIOMETRIC_CHANGED') {
+        void vault
+          .biometricStatus()
+          .then(setBiometric)
+          .catch(() => undefined);
+      }
       setFailure(explain(error));
     } finally {
       setBusy(false);
@@ -56,6 +75,29 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   };
 
   const unlock = () => run(() => vault.unlock(password));
+
+  const unlockWithBiometrics = () =>
+    run(() =>
+      vault.unlockWithBiometrics({
+        title: t.unlock.biometricTitle,
+        subtitle: t.unlock.biometricSubtitle,
+        cancel: t.unlock.biometricCancel,
+      }),
+    );
+
+  useEffect(() => {
+    vault
+      .biometricStatus()
+      .then(setBiometric)
+      .catch(() => setBiometric(null));
+  }, []);
+
+  useEffect(() => {
+    if (!biometric?.enabled || prompted.current) return;
+    prompted.current = true;
+    void unlockWithBiometrics();
+    // Once per lock: the prompt is opened by the first status that enables it.
+  }, [biometric]);
 
   const unlockWithKey = () => {
     const problem = masterPasswordProblem(newPassword, again);
@@ -111,8 +153,17 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     );
   }
 
+  const biometricOn = biometric?.enabled === true;
+
   return (
     <StatusScreen mark={mark} title={t.unlock.title} description={t.unlock.description}>
+      {biometricOn ? (
+        <Button
+          label={t.unlock.biometric}
+          onPress={() => void unlockWithBiometrics()}
+          busy={busy}
+        />
+      ) : null}
       <SecureField
         label={t.unlock.password}
         value={password}
@@ -123,7 +174,12 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         hideLabel={t.unlock.hide}
       />
       {failure ? <Banner tone="danger" message={failure} /> : null}
-      <Button label={t.unlock.submit} onPress={() => void unlock()} busy={busy} />
+      <Button
+        label={t.unlock.submit}
+        tone={biometricOn ? 'secondary' : 'primary'}
+        onPress={() => void unlock()}
+        busy={busy}
+      />
       <Button
         label={t.unlock.forgot}
         tone="secondary"

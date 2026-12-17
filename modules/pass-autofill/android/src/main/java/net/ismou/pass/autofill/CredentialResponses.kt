@@ -75,7 +75,7 @@ internal object CredentialResponses {
     val password = options.filterIsInstance<BeginGetPasswordOption>().firstOrNull()
     val passkey = options.filterIsInstance<BeginGetPublicKeyCredentialOption>().firstOrNull()
     val requestedRpId = passkey?.requestJson?.let { PasskeyJson.rpIdOf(it) } ?: (caller as? Caller.Web)?.host
-    val locked = !PassHost.tryRestoreKey()
+    val locked = !PassHost.isUnlocked()
     val items = if (locked) emptyList() else AutofillResponses.unlockedItems()
     val entries = CredentialPlanner.planGet(
       caller = caller,
@@ -137,7 +137,7 @@ internal object CredentialResponses {
   /** The response to a begin-create: one entry that opens the picker to save into an item (or unlocks first). */
   fun beginCreate(context: Context, request: BeginCreateCredentialRequest, caller: Caller): BeginCreateCredentialResponse {
     val builder = BeginCreateCredentialResponse.Builder()
-    val locked = !PassHost.tryRestoreKey()
+    val locked = !PassHost.isUnlocked()
     val kinds = buildList {
       if (request is BeginCreatePublicKeyCredentialRequest) add(PickKind.PASSKEY)
       if (request is BeginCreatePasswordCredentialRequest) add(PickKind.LOGIN)

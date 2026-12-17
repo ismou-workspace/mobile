@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The autofill service of Ismou Pass. Its settings open the Pass app's settings. -->
+<!--
+  The autofill service of Ismou Pass. Its settings open the Pass app's settings. Inline suggestions: a keyboard
+  that shows them (Android 11+) gets its items in its suggestion strip; any other gets the popup, as before.
+-->
 <autofill-service xmlns:android="http://schemas.android.com/apk/res/android"
-  android:settingsActivity="net.ismou.pass.autofill.PassSettingsActivity" />
+  android:settingsActivity="net.ismou.pass.autofill.PassSettingsActivity"
+  android:supportsInlineSuggestions="true" />
