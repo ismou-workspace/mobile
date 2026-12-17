@@ -19,7 +19,7 @@
     "@ismou-workspace/contracts": "catalog:",
     "@ismou-workspace/translations": "catalog:",
     "@ismou-workspace/ui": "catalog:",
-    "open-bot-avatar": "catalog:"
+    "@ismou-workspace/mascot": "catalog:"
   },
   "peerDependencies": {
     "@expo-google-fonts/geist": "*",

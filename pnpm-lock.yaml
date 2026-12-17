@@ -21,6 +21,9 @@ catalogs:
     '@ismou-workspace/contracts':
       specifier: ^0.8.2
       version: 0.8.2
+    '@ismou-workspace/mascot':
+      specifier: 0.1.2
+      version: 0.1.2
     '@ismou-workspace/translations':
       specifier: ^0.5.10
       version: 0.5.10
@@ -99,9 +102,6 @@ catalogs:
     expo-system-ui:
       specifier: ~58.0.7
       version: 58.0.7
-    open-bot-avatar:
-      specifier: 0.5.2
-      version: 0.5.2
     phosphor-react-native:
       specifier: 3.0.6
       version: 3.0.6
@@ -791,15 +791,15 @@ importers:
       '@ismou-workspace/contracts':
         specifier: 'catalog:'
         version: 0.8.2
+      '@ismou-workspace/mascot':
+        specifier: 'catalog:'
+        version: 0.1.2
       '@ismou-workspace/translations':
         specifier: 'catalog:'
         version: 0.5.10(react@19.3.0)
       '@ismou-workspace/ui':
         specifier: 'catalog:'
         version: 0.6.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
-      open-bot-avatar:
-        specifier: 'catalog:'
-        version: 0.5.2
     devDependencies:
       '@expo-google-fonts/geist':
         specifier: 'catalog:'
@@ -1658,6 +1658,9 @@ packages:
 
   '@ismou-workspace/contracts@0.9.0':
     resolution: {integrity: sha512-0Rw0fNIXzBKvbyzG70b10GlSiOUWQmkqNKwwbXqqn9iGzmO1eX/FazF3AF+I3qKLHZ7AICn9BjuZ/AYkqByowg==}
+
+  '@ismou-workspace/mascot@0.1.2':
+    resolution: {integrity: sha512-Yc41anaMXLFNMoj+KFy+TRsFpfSvpAHWwAicSEQWFZK4uKrrJHZxyE6X3az/QnHCukqN+hqamcDe7uSvj/I4kA==}
 
   '@ismou-workspace/translations@0.5.10':
     resolution: {integrity: sha512-TBZosuRrejTbS7RNf4XxvZsOVf8JE3V8qAYwKoegtXNOKLqWu+wr7Wcahv+uKxD7dCYtT86RCyi4Awr51lpwqA==}
@@ -6969,6 +6972,8 @@ snapshots:
   '@ismou-workspace/contracts@0.9.0':
     dependencies:
       zod: 4.6.7
+
+  '@ismou-workspace/mascot@0.1.2': {}
 
   '@ismou-workspace/translations@0.5.10(react@19.3.0)':
     dependencies:
