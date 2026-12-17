@@ -15,11 +15,12 @@ interface Props {
  * The last net under an app: a screen that throws while drawing shows this instead of a white
  * screen. "Try again" draws it again, which helps when what failed was a passing thing.
  */
-export class AppErrorBoundary extends Component<Props, { failed: boolean }> {
-  state = { failed: false };
+export class AppErrorBoundary extends Component<Props, { failed: boolean; message: string }> {
+  state = { failed: false, message: '' };
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+  // The error's own message is shown under the text: what went wrong, for a report of it.
+  static getDerivedStateFromError(error: Error) {
+    return { failed: true, message: error.message };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -29,9 +30,14 @@ export class AppErrorBoundary extends Component<Props, { failed: boolean }> {
   render() {
     if (!this.state.failed) return this.props.children;
     const { mark, title, description, retryLabel } = this.props;
+    const { message } = this.state;
     return (
-      <StatusScreen mark={mark} title={title} description={description}>
-        <Button label={retryLabel} onPress={() => this.setState({ failed: false })} />
+      <StatusScreen
+        mark={mark}
+        title={title}
+        description={message ? `${description}\n\n${message}` : description}
+      >
+        <Button label={retryLabel} onPress={() => this.setState({ failed: false, message: '' })} />
       </StatusScreen>
     );
   }
