@@ -46,29 +46,6 @@ describe('visibleItems', () => {
   });
 });
 
-describe('index', () => {
-  const mk = (id: string, title: string, favorite = false, trashed = false) =>
-    ({
-      id,
-      kind: 'login' as const,
-      trashed,
-      content: { title, favorite, username: `${title}@x.fr` },
-    }) as never;
-
-  it('orders favourites first, filters by every word, keeps the trash apart', async () => {
-    const { indexForSearch, filterIndex } = await import('../src/domain/list');
-    const index = indexForSearch([
-      mk('b', 'Bravo'),
-      mk('a', 'Alpha'),
-      mk('f', 'Zulu', true),
-      mk('t', 'Old', false, true),
-    ]);
-    expect(filterIndex(index, 'all', '').map((e) => e.item.id)).toEqual(['f', 'a', 'b']);
-    expect(filterIndex(index, 'all', 'bra x').map((e) => e.item.id)).toEqual(['b']);
-    expect(filterIndex(index, 'trash', '').map((e) => e.item.id)).toEqual(['t']);
-  });
-});
-
 describe('the search index', () => {
   it('is built once in the list’s order and filtered without rebuilding it', () => {
     const index = indexForSearch(items);

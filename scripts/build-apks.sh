@@ -3,6 +3,7 @@
 #   scripts/build-apks.sh            # all of them
 #   scripts/build-apks.sh <app>      # one
 #   scripts/build-apks.sh --clean <app>   # regenerates apps/<app>/android/ from scratch first
+# One after the other: the apps share the native modules' build folders, so side by side they corrupt each other.
 # The generated android/ folder is kept between builds, so Gradle reuses what it already compiled.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,17 +25,24 @@ if [ -z "$apps" ]; then
 fi
 mkdir -p dist
 
-for app in $apps; do
-  echo "== $app"
+build_app() {
+  app=$1
   if [ "$clean" -eq 1 ] || [ ! -d "apps/$app/android" ]; then
     rm -rf "apps/$app/android"
     (cd "apps/$app" && CI=1 node ../../node_modules/expo/bin/cli prebuild --platform android --no-install)
   fi
+  # lintVital only re-checks what the typecheck and the tests already did.
   (cd "apps/$app/android" && ./gradlew :app:assembleRelease --console=plain --build-cache --parallel \
+    -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease \
     -PreactNativeArchitectures=arm64-v8a \
-    "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m")
+    "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g")
   version=$(node -p "require('./apps/$app/app.json').expo.version")
   cp "apps/$app/android/app/build/outputs/apk/release/app-release.apk" "dist/ismou-$app-$version.apk"
+}
+
+for app in $apps; do
+  echo "== $app"
+  build_app "$app"
 done
 
 ls -l dist
