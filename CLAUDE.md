@@ -19,7 +19,7 @@ Each document lives in one repository, never copied: link to it. The platform's 
 
 ## Toolchain
 
-Node 26 LTS (`.node-version`), pnpm 11, JDK 17 and the Android SDK (`ANDROID_HOME`). On this Windows machine Node 26 isn't the default: prefix commands with `$env:PATH="$env:APPDATA\fnm\node-versions\v26.14.0\installation;$env:PATH"` in PowerShell, or `export PATH="$(cygpath -u "$APPDATA")/fnm/node-versions/v26.14.0/installation:$PATH"` in Git Bash.
+Node 26 LTS (`.node-version`), pnpm 11, JDK 17 and the Android SDK (`ANDROID_HOME`). On this Windows machine Node 26 isn't the default: prefix commands with `$env:PATH="$env:APPDATA\fnm\node-versions\v26.14.0\installation;$env:PATH"` in PowerShell, or `source ../scripts/env.sh` (the workspace folder’s) in Git Bash.
 
 ## Commands
 

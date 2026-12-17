@@ -22,8 +22,8 @@ catalogs:
       specifier: ^0.8.2
       version: 0.8.2
     '@ismou-workspace/mascot':
-      specifier: 0.1.2
-      version: 0.1.2
+      specifier: 0.1.3
+      version: 0.1.3
     '@ismou-workspace/translations':
       specifier: ^0.5.10
       version: 0.5.10
@@ -793,7 +793,7 @@ importers:
         version: 0.8.2
       '@ismou-workspace/mascot':
         specifier: 'catalog:'
-        version: 0.1.2
+        version: 0.1.3
       '@ismou-workspace/translations':
         specifier: 'catalog:'
         version: 0.5.10(react@19.3.0)
@@ -1659,8 +1659,8 @@ packages:
   '@ismou-workspace/contracts@0.9.0':
     resolution: {integrity: sha512-0Rw0fNIXzBKvbyzG70b10GlSiOUWQmkqNKwwbXqqn9iGzmO1eX/FazF3AF+I3qKLHZ7AICn9BjuZ/AYkqByowg==}
 
-  '@ismou-workspace/mascot@0.1.2':
-    resolution: {integrity: sha512-Yc41anaMXLFNMoj+KFy+TRsFpfSvpAHWwAicSEQWFZK4uKrrJHZxyE6X3az/QnHCukqN+hqamcDe7uSvj/I4kA==}
+  '@ismou-workspace/mascot@0.1.3':
+    resolution: {integrity: sha512-BOxcdF/SYH+aT3x8/mDlRd8bCMckLjjSNHq152amgWTQkvz3p04ymqmqe7BFD2LdRNwIVTJhbDcbVeJ8/AKqcA==}
 
   '@ismou-workspace/translations@0.5.10':
     resolution: {integrity: sha512-TBZosuRrejTbS7RNf4XxvZsOVf8JE3V8qAYwKoegtXNOKLqWu+wr7Wcahv+uKxD7dCYtT86RCyi4Awr51lpwqA==}
@@ -6973,7 +6973,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@ismou-workspace/mascot@0.1.2': {}
+  '@ismou-workspace/mascot@0.1.3': {}
 
   '@ismou-workspace/translations@0.5.10(react@19.3.0)':
     dependencies:
