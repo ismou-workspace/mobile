@@ -5,6 +5,7 @@ import net.ismou.pass.vault.match.SiteIconHost
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.ThreadFactory
 
 /**
  * The sites' icons on this device, in the app's private files (`pass/icons/`): an `.icon` file per host that
@@ -20,6 +21,15 @@ class SiteIconStore(
   private val clock: () -> Long = System::currentTimeMillis,
 ) {
   private val unreached = ConcurrentHashMap<String, Long>()
+
+  /** The hosts being fetched in the background now. */
+  private val inFlight = ConcurrentHashMap.newKeySet<String>()
+
+  /** One pool for the whole store, four threads: the background fetches queue here, whatever asks for them. */
+  private val background = Executors.newFixedThreadPool(
+    PARALLEL,
+    ThreadFactory { task -> Thread(task, "pass-site-icons").apply { isDaemon = true } },
+  )
 
   private sealed interface State {
     class Found(val file: File) : State
@@ -61,6 +71,30 @@ class SiteIconStore(
     } finally {
       pool.shutdown()
     }
+  }
+
+  /**
+   * Starts fetching the icons of [hosts] that aren't cached (or are out of date), in the background, four at a
+   * time, and returns how many of [hosts] are still on their way. Never waits: ask again later for the files.
+   * Nothing while the setting is off.
+   */
+  fun prefetchInBackground(hosts: Collection<String>): Int {
+    if (!isAllowed) return 0
+    val now = clock()
+    for (host in hosts.distinct()) {
+      if (!SiteIconHost.isSiteIconHost(host)) continue
+      if (stateOf(host) !is State.Unknown || (unreached[host] ?: 0L) > now) continue
+      if (inFlight.add(host)) {
+        background.execute {
+          try {
+            fetch(host)
+          } finally {
+            inFlight.remove(host)
+          }
+        }
+      }
+    }
+    return hosts.distinct().count { it in inFlight }
   }
 
   /** Deletes every icon, and the switch: signing out, or the setting turned off. */

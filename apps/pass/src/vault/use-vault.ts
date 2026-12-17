@@ -74,25 +74,47 @@ export function useVaultItems(enabled: boolean): {
   return { items, reload };
 }
 
+/*
+ * The vault's settings, shared by every screen that reads them: the last ones read are shown at once, and
+ * read again in the background (a read goes to the server), so a screen never waits for them to appear.
+ * Locking forgets them.
+ */
+let sharedRaw: Raw | null = null;
+const listeners = new Set<(raw: Raw | null) => void>();
+
+function publishSettings(raw: Raw | null) {
+  sharedRaw = raw;
+  for (const listener of listeners) listener(raw);
+}
+
+async function readSettings() {
+  try {
+    publishSettings(await vault.getSettings());
+  } catch {
+    // Kept as they were: a failed read is not a reason to hide what was shown.
+  }
+}
+
 /** The settings of the vault, and the content they came from (kept whole for a save). */
 export function useVaultSettings(enabled: boolean): {
   raw: Raw | null;
   settings: VaultSettings | null;
   reload: () => Promise<void>;
 } {
-  const [raw, setRaw] = useState<Raw | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      setRaw(await vault.getSettings());
-    } catch {
-      setRaw(null);
-    }
+  const [raw, setRaw] = useState<Raw | null>(sharedRaw);
+
+  useEffect(() => {
+    listeners.add(setRaw);
+    return () => {
+      listeners.delete(setRaw);
+    };
   }, []);
 
   useEffect(() => {
-    if (enabled) void reload();
-  }, [enabled, reload]);
+    if (enabled) void readSettings();
+    else publishSettings(null);
+  }, [enabled]);
 
   const settings = useMemo(() => (raw ? settingsOf(raw) : null), [raw]);
-  return { raw, settings, reload };
+  return { raw, settings, reload: readSettings };
 }

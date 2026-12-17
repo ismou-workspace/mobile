@@ -13,7 +13,8 @@ import {
 import { Stack, useRouter } from 'expo-router';
 import { PlusIcon } from 'phosphor-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { callerLabel } from '../domain/linking';
 import { type Candidate, candidatesFor } from '../domain/picker';
 import { useMessages } from '../translations';
@@ -89,7 +90,12 @@ export function PickerScreen() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
+    <KeyboardAwareScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.page}
+      keyboardShouldPersistTaps="handled"
+      bottomOffset={24}
+    >
       <Stack.Screen options={{ title: t.picker.title }} />
       <Text style={[styles.caller, { color: colors.muted }]}>{title}</Text>
       <SearchBar
@@ -155,7 +161,7 @@ export function PickerScreen() {
         }
         onClose={() => setChosen(null)}
       />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

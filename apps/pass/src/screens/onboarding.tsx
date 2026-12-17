@@ -2,6 +2,7 @@ import { Button, FormSection, ListRow, notify } from '@ismou-workspace/mobile-ui
 import { useEffect, useState } from 'react';
 import { patchSettings } from '../domain/settings';
 import { useMessages } from '../translations';
+import { enableBiometrics } from '../vault/biometric';
 import { type AutofillStatus, type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
 import { useVaultSettings } from '../vault/use-vault';
 
@@ -40,12 +41,11 @@ export function OnboardingCard({ unlocked }: { unlocked: boolean }) {
   };
 
   const enableBiometric = () => {
-    vault
-      .enableBiometricUnlock({
-        title: t.settings.biometricEnableTitle,
-        subtitle: t.settings.biometricEnableSubtitle,
-        cancel: t.settings.cancel,
-      })
+    enableBiometrics({
+      title: t.settings.biometricEnableTitle,
+      subtitle: t.settings.biometricEnableSubtitle,
+      cancel: t.settings.cancel,
+    })
       .then(() => vault.biometricStatus().then(setBiometric))
       .catch((error: unknown) => {
         if (vaultErrorCode(error) !== 'BIOMETRIC_CANCELLED') notify(t.settings.biometricFailed);

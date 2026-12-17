@@ -307,6 +307,15 @@ class PassVaultModule : Module() {
         }
       }
 
+      // Flags of this device, never synced: a question the person answered here (the offer of the fingerprint unlock).
+      AsyncFunction("localFlag") { name: String ->
+        context.getSharedPreferences(FLAGS, Context.MODE_PRIVATE).getBoolean(name, false)
+      }
+
+      AsyncFunction("setLocalFlag") { name: String, value: Boolean ->
+        context.getSharedPreferences(FLAGS, Context.MODE_PRIVATE).edit().putBoolean(name, value).apply()
+      }
+
       // The items the index keeps, readable while the vault is locked (on only with biometric unlock): the list
       // shows them, opening one asks for the unlock. Only titles, usernames and addresses: never a secret.
       AsyncFunction("indexedItems") {
@@ -327,11 +336,13 @@ class PassVaultModule : Module() {
           vault()
           val icons = PassHost.icons()
           if (!icons.isAllowed) {
-            emptyMap<String, String>()
+            mapOf("icons" to emptyMap<String, String>(), "pending" to 0)
           } else {
             val valid = hosts.filter { SiteIconHost.isSiteIconHost(it) }.distinct()
-            icons.prefetch(valid)
-            valid.mapNotNull { host -> icons.get(host)?.let { host to "file://" + it.absolutePath } }.toMap()
+            // Never waits: the cached files now, the missing ones fetched in the background (`pending` still on their way).
+            val pending = icons.prefetchInBackground(valid)
+            val found = valid.mapNotNull { host -> icons.get(host)?.let { host to "file://" + it.absolutePath } }.toMap()
+            mapOf("icons" to found, "pending" to pending)
           }
         }
       }
@@ -547,6 +558,7 @@ class PassVaultModule : Module() {
 
   companion object {
     private const val TAG = "PassVaultModule"
+    private const val FLAGS = "pass-flags"
 
     /** A JavaScript object as the JSON object the codecs read (nested maps and lists included). */
     fun jsonOf(map: Map<String, Any?>): JSONObject = toJson(map) as JSONObject

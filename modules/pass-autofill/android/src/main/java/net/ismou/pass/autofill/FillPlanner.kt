@@ -130,6 +130,7 @@ object FillPlanner {
       val kind = kindOf(field, hasPassword) ?: continue
       byKind.getOrPut(kind) { mutableListOf() }.add(field)
     }
+    byKind[ItemKind.LOGIN]?.let { login -> byKind[ItemKind.LOGIN] = loginFields(login).toMutableList() }
     return byKind
   }
 
@@ -168,7 +169,22 @@ object FillPlanner {
 
   private fun loginOf(item: DecryptedItem): LoginContent? = item.content as? LoginContent
 
-  private fun valuesOf(content: ItemContent, fields: List<FieldInfo>): Map<Int, String> {
+  /**
+   * A login fills one identifier: when a page has several username or email fields (a hidden duplicate, a "confirm"
+   * field), only the last one before the first password field takes the username (else the first); writing the same
+   * value into two fields makes a page's script reset one of them. Password fields are all kept.
+   */
+  fun loginFields(fields: List<FieldInfo>): List<FieldInfo> {
+    fun isIdentifier(field: FieldInfo) = Hint.PASSWORD !in field.hints && (Hint.USERNAME in field.hints || Hint.EMAIL in field.hints)
+    val identifiers = fields.filter(::isIdentifier)
+    if (identifiers.size <= 1) return fields
+    val firstPassword = fields.firstOrNull { Hint.PASSWORD in it.hints }?.index
+    val keep = (if (firstPassword != null) identifiers.lastOrNull { it.index < firstPassword } else null) ?: identifiers.first()
+    return fields.filter { !isIdentifier(it) || it == keep }
+  }
+
+  private fun valuesOf(content: ItemContent, allFields: List<FieldInfo>): Map<Int, String> {
+    val fields = if (content is LoginContent) loginFields(allFields) else allFields
     val values = LinkedHashMap<Int, String>()
     for (field in fields) {
       val value = Hint.entries.filter { it in field.hints }.firstNotNullOfOrNull { valueOf(it, content) }

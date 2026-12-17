@@ -34,6 +34,10 @@ internal object StructureReader {
     val ids = ArrayList<AutofillId>()
     val fields = ArrayList<FieldInfo>()
     val typed = HashMap<Int, String>()
+    val seen = HashSet<AutofillId>()
+    // Hidden inputs (a page's decoys, its other steps) are left out while a visible one exists: a value written
+    // in one the page re-renders is the page resetting the real field.
+    val anyVisible = nodes.any { it.autofillId != null && it.visibility == View.VISIBLE && hintsOf(it).isNotEmpty() }
     for (node in nodes) {
       // The first page a browser reports: a non-browser's domain is ignored by CallerResolver anyway.
       if (webDomain == null && node.webDomain != null) {
@@ -43,6 +47,9 @@ internal object StructureReader {
       val id = node.autofillId ?: continue
       val hints = hintsOf(node)
       if (hints.isEmpty()) continue
+      if (node.autofillType != View.AUTOFILL_TYPE_TEXT) continue
+      if (anyVisible && node.visibility != View.VISIBLE) continue
+      if (!seen.add(id)) continue
       val index = ids.size
       ids += id
       fields += FieldInfo(index, hints)

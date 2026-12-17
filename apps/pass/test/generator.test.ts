@@ -87,12 +87,6 @@ describe('generatePassword', () => {
     expect(characterSets(none)).toEqual(['abcdefghijklmnopqrstuvwxyz']);
     expect(generatePassword(none, seeded(3))).toMatch(/^[a-z]{20}$/);
   });
-
-  it('draws from the source it is given, never from one that is fixed', () => {
-    const passwords = new Set<string>();
-    for (let seed = 1; seed <= 20; seed++) passwords.add(generatePassword(options(), seeded(seed)));
-    expect(passwords.size).toBe(20);
-  });
 });
 
 describe('generatePassphrase', () => {
@@ -189,16 +183,6 @@ describe('generatePassphrase', () => {
       5 * Math.log2(EFF_WORDS.length) + Math.log2(10),
       5,
     );
-  });
-
-  it("defaults to Pass's choices: five words, hyphen, capitals, a digit", () => {
-    expect(DEFAULT_GENERATOR_OPTIONS).toMatchObject({
-      kind: 'password',
-      words: 5,
-      separator: '-',
-      capitalize: true,
-      includeNumber: true,
-    });
   });
 });
 

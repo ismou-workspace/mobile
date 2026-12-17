@@ -69,13 +69,18 @@ internal object AutofillResponses {
     }
   }
 
-  /** The datasets of a plan, in order; the first ones that fit the keyboard's strip also get its inline presentation. */
+  /**
+   * The datasets of a plan. With a keyboard strip (inline request), the response holds only the datasets chosen for the
+   * strip, each with its inline presentation: a response that mixes datasets with and without one makes the system fall
+   * back to the popup for all of them. Without a strip (or when a presentation can't be built), every dataset is a popup row.
+   */
   private fun addDatasets(context: Context, target: AutofillTarget, datasets: List<PlannedDataset>, builder: FillResponse.Builder, locked: Boolean) {
-    // The strip's datasets are the first few, in the order of the strip; the others are in the popup only.
-    val inlinePositions = InlineSelection.choose(datasets, inlineMax(target)).withIndex().associate { (position, index) -> index to position }
-    for ((index, planned) in datasets.withIndex()) {
-      val inline = inlinePositions[index]?.let { position -> inlineOf(context, target, position, planned) }
-      builder.addDataset(datasetOf(context, target, planned, inline, locked))
+    val chosen = InlineSelection.choose(datasets, inlineMax(target))
+    val inlines = chosen.withIndex().associate { (position, index) -> index to inlineOf(context, target, position, datasets[index]) }
+    if (chosen.isNotEmpty() && inlines.values.all { it != null }) {
+      for (index in chosen) builder.addDataset(datasetOf(context, target, datasets[index], inlines[index], locked))
+    } else {
+      for (planned in datasets) builder.addDataset(datasetOf(context, target, planned, null, locked))
     }
   }
 
@@ -145,8 +150,14 @@ internal object AutofillResponses {
     }
     val presentation = presentation(context, label)
     val builder = Dataset.Builder(presentation)
+    // The inline presentation goes on every field of the dataset: the system reads the one of the focused field.
     for ((index, value) in planned.values) {
-      builder.setValue(target.ids[index], value?.let { AutofillValue.forText(it) }, presentation)
+      val autofill = value?.let { AutofillValue.forText(it) }
+      if (inline != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        builder.setValue(target.ids[index], autofill, presentation, inline)
+      } else {
+        builder.setValue(target.ids[index], autofill, presentation)
+      }
     }
     when (val title = planned.title) {
       is DatasetTitle.OtherItems -> {

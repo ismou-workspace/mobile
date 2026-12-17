@@ -162,4 +162,32 @@ class FillPlannerTest {
     val app = FillPlanner.newLogin(Caller.App("com.example.bank"), "ada", "pw")
     assertEquals(listOf("androidapp://com.example.bank"), app.urls)
   }
+
+  @Test
+  fun aLoginFillsOneIdentifierNotADuplicateOne() {
+    val login = Fixtures.login("l1", "Example", "https://example.com", username = "ada", password = "s3cret")
+    // A hidden decoy username before the real one, then the password.
+    val fields = listOf(
+      FieldInfo(0, setOf(Hint.USERNAME)),
+      FieldInfo(1, setOf(Hint.EMAIL)),
+      FieldInfo(2, setOf(Hint.PASSWORD)),
+    )
+    val plan = unlocked(FillPlanner.plan(fields, Fixtures.web(), listOf(login), locked = false))
+    assertEquals(mapOf(1 to "ada", 2 to "s3cret"), plan.datasets.first().values)
+    assertEquals(mapOf(1 to "ada", 2 to "s3cret"), FillPlanner.valuesFor(login, fields))
+  }
+
+  @Test
+  fun anIdentifierAfterThePasswordIsTheFallbackOnlyWhenNoneComesBefore() {
+    val fields = listOf(FieldInfo(0, setOf(Hint.PASSWORD)), FieldInfo(1, setOf(Hint.USERNAME)), FieldInfo(2, setOf(Hint.EMAIL)))
+    assertEquals(listOf(0, 1), FillPlanner.loginFields(fields).map { it.index })
+  }
+
+  @Test
+  fun oneDatasetSetsTheUsernameAndThePasswordTogether() {
+    val login = Fixtures.login("l1", "Example", "https://example.com", username = "ada", password = "s3cret")
+    val plan = unlocked(FillPlanner.plan(loginFields, Fixtures.web(), listOf(login), locked = false))
+    assertEquals(1, plan.datasets.count { it.title is DatasetTitle.Item })
+    assertEquals(setOf(0, 1), plan.datasets.first().values.keys)
+  }
 }

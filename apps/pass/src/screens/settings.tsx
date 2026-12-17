@@ -19,13 +19,15 @@ import {
 import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { PASS_BRAND } from '../brand';
 import { copyText } from '../clipboard';
 import { AUTO_LOCK_CHOICES } from '../domain/auto-lock';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
 import { hostOf, NEVER_SAVE_MAX, patchSettings } from '../domain/settings';
 import { useMessages } from '../translations';
+import { enableBiometrics } from '../vault/biometric';
 import { type AutofillStatus, type BiometricStatus, vault, vaultErrorCode } from '../vault/bridge';
 import { useVaultSettings } from '../vault/use-vault';
 import { useVault } from '../vault/vault-gate';
@@ -44,6 +46,7 @@ export function SettingsScreen() {
   const [choosing, setChoosing] = useState(false);
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
   const [biometric, setBiometric] = useState<BiometricStatus | null>(null);
+  const [biometricUnreadable, setBiometricUnreadable] = useState(false);
   const [suggestions, setSuggestions] = useState<boolean | null>(null);
   const [autofill, setAutofill] = useState<AutofillStatus | null>(null);
   const [changing, setChanging] = useState(false);
@@ -57,8 +60,11 @@ export function SettingsScreen() {
   const reloadBiometric = () => {
     vault
       .biometricStatus()
-      .then(setBiometric)
-      .catch(() => setBiometric(null));
+      .then((status) => {
+        setBiometric(status);
+        setBiometricUnreadable(false);
+      })
+      .catch(() => setBiometricUnreadable(true));
   };
 
   const reloadSuggestions = () => {
@@ -83,13 +89,15 @@ export function SettingsScreen() {
   // On: one biometric check seals the key here. Off: the sealed key is deleted; the master password stays.
   const toggleBiometric = (on: boolean) => {
     if (on) {
-      vault
-        .enableBiometricUnlock({
-          title: t.settings.biometricEnableTitle,
-          subtitle: t.settings.biometricEnableSubtitle,
-          cancel: t.settings.cancel,
+      enableBiometrics({
+        title: t.settings.biometricEnableTitle,
+        subtitle: t.settings.biometricEnableSubtitle,
+        cancel: t.settings.cancel,
+      })
+        .then(() => {
+          reloadBiometric();
+          reloadSuggestions();
         })
-        .then(reloadBiometric)
         .catch((error: unknown) => {
           // A cancelled check is not an error: the switch simply stays off.
           if (vaultErrorCode(error) !== 'BIOMETRIC_CANCELLED') notify(t.settings.biometricFailed);
@@ -245,104 +253,107 @@ export function SettingsScreen() {
     );
   }
 
+  const loaded = settings !== null;
+
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
+    <KeyboardAwareScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.page}
+      keyboardShouldPersistTaps="handled"
+      bottomOffset={24}
+    >
       <Stack.Screen options={{ title: t.settings.title }} />
 
-      {biometric !== null ? (
-        <FormSection
-          title={t.settings.biometric}
-          footer={
-            biometric.available
+      <FormSection
+        title={t.settings.unlock}
+        footer={
+          biometric === null
+            ? biometricUnreadable
+              ? t.settings.biometricUnreadable
+              : undefined
+            : biometric.available
               ? t.settings.biometricDescription
               : t.settings.biometricReason[biometric.reason]
-          }
-        >
-          <ListRow
-            title={t.settings.biometric}
-            trailing={
-              <Switch
-                value={biometric.enabled}
-                disabled={!biometric.available}
-                onValueChange={toggleBiometric}
-                label={t.settings.biometric}
-              />
-            }
-          />
-          {suggestions !== null ? (
-            <ListRow
-              title={t.settings.suggestions}
-              description={t.settings.suggestionsDescription}
-              trailing={
-                <Switch
-                  value={suggestions}
-                  disabled={!biometric.enabled}
-                  onValueChange={toggleSuggestions}
-                  label={t.settings.suggestions}
-                />
-              }
+        }
+      >
+        <ListRow
+          title={t.settings.biometric}
+          trailing={
+            <Switch
+              value={biometric?.enabled ?? false}
+              disabled={!biometric?.available}
+              onValueChange={toggleBiometric}
+              label={t.settings.biometric}
             />
-          ) : null}
-        </FormSection>
-      ) : null}
-
-      <FormSection title={t.settings.autoLock} footer={t.settings.autoLockDescription}>
+          }
+        />
+        <ListRow
+          title={t.settings.suggestions}
+          description={t.settings.suggestionsDescription}
+          trailing={
+            <Switch
+              value={suggestions ?? false}
+              disabled={suggestions === null || !biometric?.enabled}
+              onValueChange={toggleSuggestions}
+              label={t.settings.suggestions}
+            />
+          }
+        />
         <ListRow
           title={t.settings.autoLock}
-          description={settings ? minutesLabel(settings.autoLockMinutes) : undefined}
+          description={settings ? minutesLabel(settings.autoLockMinutes) : '…'}
           chevron
-          onPress={() => setChoosing(true)}
+          onPress={() => loaded && setChoosing(true)}
         />
-      </FormSection>
-
-      <FormSection title={t.settings.lockNow} footer={t.settings.lockNowDescription}>
         <ListRow title={t.settings.lockNow} onPress={lockNow} />
       </FormSection>
 
       <FormSection title={t.settings.autofill} footer={t.settings.autofillDescription}>
-        {autofill !== null ? (
+        <ListRow
+          title={t.settings.autofillService}
+          description={
+            autofill === null
+              ? '…'
+              : autofill.autofill
+                ? t.settings.autofillActive
+                : t.settings.autofillInactive
+          }
+        />
+        {signUpEmail === null ? (
           <ListRow
-            title={t.settings.autofillService}
-            description={
-              autofill.autofill ? t.settings.autofillActive : t.settings.autofillInactive
-            }
+            title={t.settings.signUpEmail}
+            description={settings ? settings.signUpEmail || t.settings.signUpEmailAccount : '…'}
+            chevron
+            onPress={() => settings && setSignUpEmail(settings.signUpEmail)}
           />
-        ) : null}
-        {settings !== null ? (
-          <ListRow
-            title={t.settings.siteIcons}
-            description={t.settings.siteIconsDescription}
-            trailing={
-              <Switch
-                value={settings.siteIcons}
-                onValueChange={toggleSiteIcons}
-                label={t.settings.siteIcons}
-              />
-            }
-          />
-        ) : null}
-        {settings !== null ? (
-          signUpEmail === null ? (
-            <ListRow
-              title={t.settings.signUpEmail}
-              description={settings.signUpEmail || t.settings.signUpEmailAccount}
-              chevron
-              onPress={() => setSignUpEmail(settings.signUpEmail)}
+        ) : (
+          <>
+            <Field
+              label={t.settings.signUpEmail}
+              value={signUpEmail}
+              onChangeText={setSignUpEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
             />
-          ) : (
-            <>
-              <Field
-                label={t.settings.signUpEmail}
-                value={signUpEmail}
-                onChangeText={setSignUpEmail}
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-              />
-              <Button label={t.settings.save} onPress={saveSignUpEmail} />
-            </>
-          )
-        ) : null}
+            <Button label={t.settings.save} onPress={saveSignUpEmail} />
+          </>
+        )}
+      </FormSection>
+
+      <FormSection title={t.settings.display}>
+        <ListRow
+          title={t.settings.siteIcons}
+          description={t.settings.siteIconsDescription}
+          trailing={
+            <Switch
+              value={settings?.siteIcons ?? true}
+              disabled={!loaded}
+              onValueChange={toggleSiteIcons}
+              label={t.settings.siteIcons}
+            />
+          }
+        />
       </FormSection>
 
       {settings !== null ? (
@@ -430,7 +441,7 @@ export function SettingsScreen() {
         }))}
         onClose={() => setChoosing(false)}
       />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

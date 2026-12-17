@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { setBackgroundColorAsync } from 'expo-system-ui';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PASS_BRAND, PASS_PRIMARY } from '../src/brand';
 import { renderGate } from '../src/gate';
@@ -72,16 +73,18 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <ThemeProvider primary={PASS_PRIMARY}>
-          <StatusBar style="dark" />
-          <LocaleProvider locale={deviceLocale}>
-            <NativePlatformProvider app="pass" renderGate={renderGate}>
-              <Screens />
-            </NativePlatformProvider>
-          </LocaleProvider>
-        </ThemeProvider>
-      </SafeAreaProvider>
+      <KeyboardProvider>
+        <SafeAreaProvider>
+          <ThemeProvider primary={PASS_PRIMARY}>
+            <StatusBar style="dark" />
+            <LocaleProvider locale={deviceLocale}>
+              <NativePlatformProvider app="pass" renderGate={renderGate}>
+                <Screens />
+              </NativePlatformProvider>
+            </LocaleProvider>
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

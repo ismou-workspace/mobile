@@ -29,9 +29,13 @@ The trade-off, stated plainly: while the phone is locked, Pass's own process can
 
 A locked suggestion opens with a biometric check over the calling app (`ItemAuthActivity`, translucent, not exported): the vault unlocks for the auto-lock window, and the field is filled without leaving the app. A cancelled or refused check forwards to the Pass app, where the master password works. Without the index, the keyboard shows one chip, "Unlock Ismou Pass", so the strip is never empty.
 
+## Screens
+
+The items list is a virtualized `FlatList` over an index built once per set of items (search text and order); a keystroke only filters, deferred so typing never waits. A new item is a floating button (hidden while the keyboard is open). Every screen with a field sits in a keyboard-aware container (`react-native-keyboard-controller`, `@ismou-workspace/mobile-ui/keyboard`). Once per phone, when a strong biometric is available and not enabled, a sheet offers to enable it; the settings keep the row. Settings are shared in memory, so its sections show at once.
+
 ## Site icons
 
-A login's icon is its site's, fetched by Pass' server (`GET /api/site-icons/:host`, public icons only) and cached on the phone (`SiteIconStore`, files under `pass/icons/`): 256 KB at most, 7 days found, 6 hours none, 2 minutes unreachable, four at a time. It follows the vault's `siteIcons` setting, the same privacy trade-off as the web (`../../pass/docs/pass.md`): the server learns the names of the sites. The app sends only plausible public host names (two or more labels, no IP); the server decides the rest and answers 404 for a site it won't serve. Where the web uses `tldts` for the public suffix, the app does not (no dependency for it).
+A login's icon is its site's, fetched by Pass' server (`GET /api/site-icons/:host`, public icons only) and cached on the phone (`SiteIconStore`, files under `pass/icons/`): 256 KB at most, 7 days found, 6 hours none, 2 minutes unreachable, four at a time, in the background: the list shows letters at once and the icons as they arrive (the app asks again with a growing delay while some are still on their way). It follows the vault's `siteIcons` setting, the same privacy trade-off as the web (`../../pass/docs/pass.md`): the server learns the names of the sites. The app sends only plausible public host names (two or more labels, no IP); the server decides the rest and answers 404 for a site it won't serve. Where the web uses `tldts` for the public suffix, the app does not (no dependency for it).
 
 ## Settings
 

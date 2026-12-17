@@ -1,12 +1,5 @@
-import {
-  AppIcon,
-  Banner,
-  Button,
-  CopyRow,
-  notify,
-  SecureField,
-  StatusScreen,
-} from '@ismou-workspace/mobile-ui';
+import { AppIcon, Banner, Button, CopyRow, notify, SecureField } from '@ismou-workspace/mobile-ui';
+import { KeyboardStatusScreen } from '@ismou-workspace/mobile-ui/keyboard';
 import { useState } from 'react';
 import { PASS_BRAND } from '../brand';
 import { copyText } from '../clipboard';
@@ -32,7 +25,7 @@ export function SetupScreen({ recoveryKey, onCreated, onSaved }: SetupScreenProp
 
   if (recoveryKey !== null) {
     return (
-      <StatusScreen
+      <KeyboardStatusScreen
         mark={mark}
         title={t.setup.recoveryTitle}
         description={t.setup.recoveryDescription}
@@ -49,7 +42,7 @@ export function SetupScreen({ recoveryKey, onCreated, onSaved }: SetupScreenProp
         />
         <Banner message={t.setup.recoveryWarning} />
         <Button label={t.setup.saved} onPress={onSaved} />
-      </StatusScreen>
+      </KeyboardStatusScreen>
     );
   }
 
@@ -73,7 +66,7 @@ export function SetupScreen({ recoveryKey, onCreated, onSaved }: SetupScreenProp
   };
 
   return (
-    <StatusScreen mark={mark} title={t.setup.title} description={t.setup.description}>
+    <KeyboardStatusScreen mark={mark} title={t.setup.title} description={t.setup.description}>
       <SecureField
         label={t.setup.password}
         hint={t.setup.tooShort(MIN_MASTER_PASSWORD)}
@@ -95,6 +88,6 @@ export function SetupScreen({ recoveryKey, onCreated, onSaved }: SetupScreenProp
       />
       {failure ? <Banner tone="danger" message={failure} /> : null}
       <Button label={t.setup.create} onPress={() => void submit()} busy={busy} />
-    </StatusScreen>
+    </KeyboardStatusScreen>
   );
 }

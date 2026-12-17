@@ -287,6 +287,10 @@ export const en = {
       'The current recovery key stops working at once. Keep the new one somewhere safe, away from this phone.',
     recoveryConfirm: 'Regenerate',
     recoveryFailed: 'Pass could not make a new recovery key. Try again.',
+    unlock: 'Unlock',
+    display: 'Display',
+    biometricUnreadable:
+      'Pass could not read whether fingerprint or face unlock is available. Leave the settings and open them again.',
     suggestions: 'Suggestions without unlocking',
     suggestionsDescription:
       'Items show in the keyboard and in the list while the vault is locked. Their titles, usernames and sites stay on this phone, sealed; passwords always need the unlock.',
@@ -323,6 +327,13 @@ export const en = {
     passwordFailed: 'Pass could not change the master password. Try again.',
     aboutWeb: 'Import, export and deleting the account are on the web.',
     cancel: 'Cancel',
+  },
+  offer: {
+    title: 'Unlock with your fingerprint or face?',
+    message:
+      'Open Pass without typing the master password, and see your logins in the keyboard while the phone is locked. You can change it in the settings.',
+    enable: 'Turn on',
+    later: 'Not now',
   },
   onboarding: {
     title: 'First steps',

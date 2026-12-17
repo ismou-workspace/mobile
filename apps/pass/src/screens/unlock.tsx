@@ -1,11 +1,5 @@
-import {
-  AppIcon,
-  Banner,
-  Button,
-  Field,
-  SecureField,
-  StatusScreen,
-} from '@ismou-workspace/mobile-ui';
+import { AppIcon, Banner, Button, Field, SecureField } from '@ismou-workspace/mobile-ui';
+import { KeyboardStatusScreen } from '@ismou-workspace/mobile-ui/keyboard';
 import { useEffect, useRef, useState } from 'react';
 import { PASS_BRAND } from '../brand';
 import { MIN_MASTER_PASSWORD, masterPasswordProblem } from '../domain/password-rules';
@@ -115,7 +109,7 @@ export function UnlockScreen({
 
   if (recovery) {
     return (
-      <StatusScreen
+      <KeyboardStatusScreen
         mark={mark}
         title={t.unlock.recoveryTitle}
         description={t.unlock.recoveryDescription}
@@ -156,14 +150,14 @@ export function UnlockScreen({
             setFailure(null);
           }}
         />
-      </StatusScreen>
+      </KeyboardStatusScreen>
     );
   }
 
   const biometricOn = biometric?.enabled === true;
 
   return (
-    <StatusScreen mark={mark} title={t.unlock.title} description={t.unlock.description}>
+    <KeyboardStatusScreen mark={mark} title={t.unlock.title} description={t.unlock.description}>
       {biometricOn ? (
         <Button
           label={t.unlock.biometric}
@@ -196,6 +190,6 @@ export function UnlockScreen({
         }}
       />
       {onCancel ? <Button label={t.unlock.notNow} tone="secondary" onPress={onCancel} /> : null}
-    </StatusScreen>
+    </KeyboardStatusScreen>
   );
 }

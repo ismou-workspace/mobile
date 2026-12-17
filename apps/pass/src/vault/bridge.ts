@@ -106,7 +106,11 @@ export interface VaultApi {
   /** Turns the suggestion index on (unlocked, biometric unlock on: else `NEEDS_BIOMETRIC`) or off (deleted). */
   setSuggestionsEnabled(on: boolean): Promise<void>;
   /** The file:// address of each cached site icon of the hosts (public names), fetched when missing; empty while the setting is off. */
-  siteIcons(hosts: string[]): Promise<Record<string, string>>;
+  /** The icons cached now, and how many hosts are still being fetched (ask again while it is not zero). */
+  siteIcons(hosts: string[]): Promise<{ icons: Record<string, string>; pending: number }>;
+  /** A flag of this phone, never synced: a question the person answered here. */
+  localFlag(name: string): Promise<boolean>;
+  setLocalFlag(name: string, value: boolean): Promise<void>;
   /** Whether Ismou Pass is the device's autofill service. */
   autofillStatus(): Promise<AutofillStatus>;
   /** Changes the master password; the vault key stays. Unlocked only. */

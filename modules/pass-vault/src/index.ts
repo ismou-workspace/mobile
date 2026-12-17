@@ -59,6 +59,9 @@ export type BiometricReason =
   | 'UNAVAILABLE';
 
 /** Whether Ismou Pass is the device's autofill service: the keyboard and the apps only ask it when it is. */
+/** The icons cached now (host to file address), and how many of the asked hosts are still being fetched: ask again while it is not zero. */
+export type SiteIcons = { icons: Record<string, string>; pending: number };
+
 export type AutofillStatus = { autofill: boolean; credentials: boolean };
 
 /** The texts of the biometric prompt: its title, its subtitle, and the negative button that answers with the master password. */
@@ -94,7 +97,9 @@ declare class PassVaultModule extends NativeModule<Events> {
   unlockWithBiometrics(text: BiometricPromptText): Promise<void>;
   suggestionsEnabled(): Promise<boolean>;
   setSuggestionsEnabled(on: boolean): Promise<void>;
-  siteIcons(hosts: string[]): Promise<Record<string, string>>;
+  siteIcons(hosts: string[]): Promise<SiteIcons>;
+  localFlag(name: string): Promise<boolean>;
+  setLocalFlag(name: string, value: boolean): Promise<void>;
   autofillStatus(): Promise<AutofillStatus>;
   changePassword(newPassword: string): Promise<void>;
 }
@@ -180,6 +185,11 @@ export const setSuggestionsEnabled = (on: boolean) => native.setSuggestionsEnabl
  * first, four at a time; nothing is fetched or returned while the "show sites' icons" setting is off. Works while locked.
  */
 export const siteIcons = (hosts: string[]) => native.siteIcons(hosts);
+
+/** A flag of this device, never synced: a question the person answered here. False until set. */
+export const localFlag = (name: string) => native.localFlag(name);
+
+export const setLocalFlag = (name: string, value: boolean) => native.setLocalFlag(name, value);
 
 /** Whether Ismou Pass is the device's autofill service, and its Credential Manager provider (`credentials`: Android 14 and later). */
 /** Whether Ismou Pass is the device's autofill service. */

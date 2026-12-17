@@ -2,9 +2,10 @@ package net.ismou.pass.autofill
 
 /**
  * Which datasets of a page the keyboard's suggestion strip shows (inline), within the [max] suggestions
- * the keyboard asks for. The items come first, in the planner's order; the picker's entry ("Open Ismou
- * Pass", the first kind's) takes the last slot, so the strip always leads to every item. With one slot,
- * an item; with no item, the picker's entry alone. Datasets not chosen stay in the popup.
+ * the keyboard asks for. The strip takes as many items as it has slots, in the planner's order. The picker's
+ * entry ("Open Ismou Pass", the first kind's) shows only when it is needed: alone when no item matches, or in
+ * the last slot when there are more items than slots (so the strip still leads to every item). The datasets
+ * not chosen are not sent with an inline request (the popup is the fallback without a strip).
  *
  * Plain Kotlin on the datasets' indexes: no Android type, so the rule is tested on the JVM.
  */
@@ -15,8 +16,9 @@ object InlineSelection {
     val items = datasets.indices.filter { datasets[it].title is DatasetTitle.Item }
     val open = datasets.indices.firstOrNull { datasets[it].title is DatasetTitle.OtherItems }
     return when {
+      items.isEmpty() -> listOfNotNull(open)
+      items.size <= max -> items
       open == null -> items.take(max)
-      items.isEmpty() -> listOf(open)
       max == 1 -> items.take(1)
       else -> items.take(max - 1) + open
     }

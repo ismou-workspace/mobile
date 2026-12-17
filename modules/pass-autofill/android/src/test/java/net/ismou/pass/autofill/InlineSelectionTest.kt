@@ -14,17 +14,15 @@ class InlineSelectionTest {
   }
 
   @Test
-  fun itemsFillTheStripAndTheOpenEntryTakesTheLastSlot() {
-    // Five items and the picker's entry, four slots: three items, then the entry.
+  fun moreItemsThanSlotsTakeTheOpenEntryAsTheLastSlot() {
     val datasets = listOf(item(1), item(2), item(3), item(4), item(5), open)
     assertEquals(listOf(0, 1, 2, 5), InlineSelection.choose(datasets, 4))
   }
 
   @Test
-  fun aFewItemsLeaveTheRestToThePopup() {
-    val datasets = listOf(item(1), open, item(2))
-    // Two slots: the first item, then the entry. The second item stays in the popup.
-    assertEquals(listOf(0, 1), InlineSelection.choose(datasets, 2))
+  fun itemsThatFitTheStripLeaveNoOpenEntry() {
+    assertEquals(listOf(0, 1, 2), InlineSelection.choose(listOf(item(1), item(2), item(3), open), 5))
+    assertEquals(listOf(0, 2), InlineSelection.choose(listOf(item(1), open, item(2)), 2))
   }
 
   @Test

@@ -15,7 +15,8 @@ import {
 import { Stack, useRouter } from 'expo-router';
 import { DeviceMobileIcon, ShuffleIcon, XIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { contentFor, type DraftProblem, draftProblems, newFieldId } from '../domain/form';
 import {
   DEFAULT_GENERATOR_OPTIONS,
@@ -153,10 +154,11 @@ function Editor({ kind, existing, generator, pickCaller }: EditorProps) {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
+      bottomOffset={24}
     >
       <Stack.Screen options={{ title: existing ? t.form.editTitle : t.form.newKind[kind] }} />
       <Field
@@ -215,7 +217,7 @@ function Editor({ kind, existing, generator, pickCaller }: EditorProps) {
 
       {failure ? <Banner tone="danger" message={failure} /> : null}
       <Button label={t.form.save} onPress={() => void save()} busy={busy} />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

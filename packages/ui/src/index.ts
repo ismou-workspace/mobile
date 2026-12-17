@@ -12,6 +12,7 @@ export { ColorSwatches } from './color-swatches';
 export { confirm, notifyFailure } from './confirm';
 export { CopyRow } from './copy-row';
 export { AppErrorBoundary } from './error-boundary';
+export { Fab } from './fab';
 export { Field } from './field';
 export { extensionOf, FileCard, type FileKind, fileKind } from './file-card';
 export { FilterChip } from './filter-chip';

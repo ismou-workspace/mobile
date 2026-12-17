@@ -292,6 +292,10 @@ export const fr: typeof en = {
     recoveryConfirmMessage:
       'La clé de récupération actuelle cesse de fonctionner immédiatement. Gardez la nouvelle en lieu sûr, loin de ce téléphone.',
     recoveryConfirm: 'Régénérer',
+    unlock: 'Déverrouillage',
+    display: 'Affichage',
+    biometricUnreadable:
+      'Pass n’a pas pu savoir si le déverrouillage par empreinte ou visage est disponible. Quittez les réglages et rouvrez-les.',
     suggestions: 'Suggestions sans déverrouillage',
     suggestionsDescription:
       'Les éléments s’affichent dans le clavier et dans la liste quand le coffre est verrouillé. Leurs titres, identifiants et sites restent sur ce téléphone, scellés ; les mots de passe demandent toujours le déverrouillage.',
@@ -329,6 +333,13 @@ export const fr: typeof en = {
     aboutWeb: 'L’import, l’export et la suppression du compte se font sur le web.',
     recoveryFailed: 'Pass n’a pas pu créer une nouvelle clé de récupération. Réessayez.',
     cancel: 'Annuler',
+  },
+  offer: {
+    title: 'Déverrouiller par empreinte ou visage ?',
+    message:
+      'Ouvrez Pass sans saisir le mot de passe principal, et voyez vos identifiants dans le clavier quand le téléphone est verrouillé. Vous pouvez le changer dans les réglages.',
+    enable: 'Activer',
+    later: 'Pas maintenant',
   },
   onboarding: {
     title: 'Premiers pas',
