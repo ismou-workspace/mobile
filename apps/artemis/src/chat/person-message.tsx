@@ -10,7 +10,15 @@ import { entityTypeMessages } from '@ismou-workspace/contracts';
 import { useAppImage } from '@ismou-workspace/mobile-platform';
 import { AppLogo, AttachmentChip, Text, useColors } from '@ismou-workspace/mobile-ui';
 import { useLocale } from '@ismou-workspace/translations/react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 import { useMessages } from '@/translations';
 import { editTint } from './composer';
 
@@ -37,6 +45,40 @@ function SentEntity({ entity }: { entity: MessageEntity }) {
   );
 }
 
+/** The reaction pops in a beat after the bubble. */
+const REACTION_DELAY_MS = 250;
+
+/**
+ * Artemis's reaction to a message: its emoji in a small pill like the bubbles (muted, padded twice
+ * as wide as high), ringed in the screen's colour, a third over the bubble's bottom edge at its
+ * start side. It springs in.
+ */
+function ReactionBadge({ emoji, label }: { emoji: string; label: string }) {
+  const colors = useColors();
+  const still = useReducedMotion();
+  const progress = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    if (!still) progress.value = withDelay(REACTION_DELAY_MS, withSpring(1, { damping: 9 }));
+  }, [still, progress]);
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(1, progress.value * 2),
+    transform: [{ scale: 0.4 + 0.6 * progress.value }],
+  }));
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={label}
+      style={[
+        styles.reaction,
+        { backgroundColor: colors.surface, borderColor: colors.background },
+        style,
+      ]}
+    >
+      <Text style={styles.reactionEmoji}>{emoji}</Text>
+    </Animated.View>
+  );
+}
+
 /**
  * What the person wrote: their files and entities above the bubble, on the right like it. A long
  * press opens its options. The message being edited takes the edit's tint.
@@ -44,9 +86,12 @@ function SentEntity({ entity }: { entity: MessageEntity }) {
 export function PersonMessage({
   message,
   edited,
+  reaction,
   onLongPress,
 }: {
   message: ArtemisUIMessage;
+  /** The emoji Artemis reacts with to it (its answer's `react` call). */
+  reaction?: string;
   /** Being edited in the composer. */
   edited: boolean;
   onLongPress: () => void;
@@ -74,23 +119,29 @@ export function PersonMessage({
       ) : null}
       {edited ? <Text style={[styles.editing, { color: colors.accent }]}>{t.editing}</Text> : null}
       {text ? (
-        <Pressable
-          onLongPress={onLongPress}
-          delayLongPress={400}
-          accessibilityHint={t.options}
-          style={[
-            styles.bubble,
-            edited
-              ? {
-                  backgroundColor: editTint(colors.accent),
-                  borderColor: colors.accent,
-                  borderWidth: 1,
-                }
-              : { backgroundColor: colors.user },
-          ]}
-        >
-          <Text style={[styles.text, { color: edited ? colors.text : colors.onUser }]}>{text}</Text>
-        </Pressable>
+        <View style={reaction ? styles.reacted : styles.bubbleWrap}>
+          <Pressable
+            onLongPress={onLongPress}
+            delayLongPress={400}
+            accessibilityHint={t.options}
+            style={[
+              styles.bubble,
+              styles.fill,
+              edited
+                ? {
+                    backgroundColor: editTint(colors.accent),
+                    borderColor: colors.accent,
+                    borderWidth: 1,
+                  }
+                : { backgroundColor: colors.user },
+            ]}
+          >
+            <Text style={[styles.text, { color: edited ? colors.text : colors.onUser }]}>
+              {text}
+            </Text>
+          </Pressable>
+          {reaction ? <ReactionBadge emoji={reaction} label={t.reaction} /> : null}
+        </View>
       ) : (
         <Pressable onLongPress={onLongPress} accessibilityHint={t.options} style={styles.handle} />
       )}
@@ -123,7 +174,22 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   editing: { fontSize: 12, fontWeight: '600', marginBottom: -2 },
-  bubble: { maxWidth: '85%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  // A bubble is a pill, its vertical padding half its horizontal one.
+  bubble: { maxWidth: '85%', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  bubbleWrap: { maxWidth: '85%' },
+  // Room under the bubble for the reaction's lower two thirds.
+  reacted: { maxWidth: '85%', paddingBottom: 14 },
+  fill: { maxWidth: '100%' },
+  reaction: {
+    position: 'absolute',
+    start: 12,
+    bottom: 0,
+    borderRadius: 999,
+    borderWidth: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  reactionEmoji: { fontSize: 14, lineHeight: 18 },
   text: { fontSize: 16, lineHeight: 22 },
   handle: { width: 48, height: 8 },
 });

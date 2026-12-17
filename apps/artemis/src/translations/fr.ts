@@ -116,6 +116,7 @@ export const fr: Translation<ArtemisMessages> = {
     },
   },
   thread: {
+    reaction: 'Artemis a réagi',
     emptyTitle: 'Que voulez-vous savoir ?',
     emptyBody: 'Posez une question, ajoutez un fichier ou dictez votre message.',
     stop: 'Arrêter la réponse',

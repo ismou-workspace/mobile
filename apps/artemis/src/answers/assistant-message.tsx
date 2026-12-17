@@ -199,9 +199,9 @@ const styles = StyleSheet.create({
   reply: {
     alignSelf: 'flex-start',
     maxWidth: '80%',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 20 },
   dot: { width: 7, height: 7, borderRadius: 4 },

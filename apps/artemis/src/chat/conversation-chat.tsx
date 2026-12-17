@@ -3,7 +3,9 @@ import {
   attachedEntitiesOf,
   attachedFilesOf,
   fileIdOf,
+  filesOf,
   isRunning,
+  reactionOf,
   textOf,
   useAttachments,
   useEntityAttachments,
@@ -93,6 +95,23 @@ export function ConversationChat({
       : [...kept, answer]
     : kept;
   const last = messages.at(-1);
+  // An answer that is only a reaction leaves no message: the reaction shows on the person's.
+  const reactions = new Map<string, string>();
+  for (const message of messages) {
+    const answered = message.metadata?.parentId;
+    const emoji = message.role === 'assistant' ? reactionOf(message.parts) : undefined;
+    if (answered && emoji) reactions.set(answered, emoji);
+  }
+  const shown = messages.filter(
+    (message) =>
+      !(
+        message.role === 'assistant' &&
+        message.metadata?.status === 'complete' &&
+        reactionOf(message.parts) &&
+        textOf(message.parts) === '' &&
+        filesOf(message.parts).size === 0
+      ),
+  );
 
   const attachments = useAttachments();
   const entities = useEntityAttachments();
@@ -198,14 +217,14 @@ export function ConversationChat({
   return (
     <>
       <Thread
-        messages={messages}
+        messages={shown}
         conversationKey={conversationId ?? 'new'}
         focusedId={editing?.messageId ?? focused}
         intro={intro}
         footer={footer}
         composer={composer}
         renderMessage={(message, index) => {
-          const latest = index === messages.length - 1;
+          const latest = index === shown.length - 1;
           const rowStyle = [
             styles.message,
             message.id === focused && [
@@ -222,6 +241,7 @@ export function ConversationChat({
               <PersonMessage
                 message={message}
                 edited={editing?.messageId === message.id}
+                reaction={reactions.get(message.id)}
                 onLongPress={openSheet}
               />
               <MessageVersions

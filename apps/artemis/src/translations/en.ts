@@ -125,6 +125,7 @@ export const en = {
   },
   /** The phone's chat: its composer, its thread and their sheets. */
   thread: {
+    reaction: 'Artemis reacted',
     emptyTitle: 'What do you want to know?',
     emptyBody: 'Ask a question, add a file, or dictate your message.',
     stop: 'Stop the answer',
