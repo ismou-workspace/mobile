@@ -7,6 +7,7 @@ import {
 } from '@ismou-workspace/mobile-account';
 import type * as React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { type ConsentState, useConsentStart } from './consent-start';
 import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
 import { gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
 
@@ -20,6 +21,14 @@ export function useAccount(): IsmouAccount {
 }
 
 type Check = { status: 'checking' } | { status: 'ready' } | { status: 'failed'; code?: string };
+
+/** Where the account stands for the scope's permission, for the consent start (`useConsentStart`). */
+function consentStateOf(account: IsmouAccount | null | undefined, check: Check): ConsentState {
+  if (account === undefined) return 'pending';
+  if (account === null) return 'settled';
+  if (check.status === 'checking') return 'pending';
+  return check.status === 'failed' && check.code === 'CONSENT_REQUIRED' ? 'required' : 'settled';
+}
 
 export interface NativeAccountProviderProps {
   /** What the app asks of the core's API for the account: a token of this scope must be mintable. */
@@ -56,6 +65,7 @@ export function NativeAccountProvider({ scope, renderGate, children }: NativeAcc
 
   const ismouInstalled = useIsmouInstalled(account === null);
   useRetryOnReturn(check.status === 'failed', retry);
+  const consentCard = useConsentStart(scope, consentStateOf(account, check), attempt);
 
   if (account === undefined) return renderGate({ status: 'loading' });
   if (account === null) {
@@ -68,6 +78,8 @@ export function NativeAccountProvider({ scope, renderGate, children }: NativeAcc
   }
   if (check.status === 'checking') return renderGate({ status: 'loading' });
   if (check.status === 'failed') {
+    // The consent is on its way in the browser: nothing to show until it comes back.
+    if (check.code === 'CONSENT_REQUIRED' && !consentCard) return renderGate({ status: 'loading' });
     return renderGate(gateOfFailure(check.code, account, retry, scope));
   }
   return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;

@@ -14,6 +14,12 @@ object IsmouApps {
    */
   const val EXTRA_SCOPE = "net.ismou.SCOPE"
 
+  /** The action of the consent an app starts in the Ismou app (`ConsentActivity`). */
+  const val ACTION_CONSENT = "net.ismou.CONSENT"
+
+  /** The class of the consent, in the Ismou app: apps start it by name (`openIsmou(scope)`). */
+  const val CONSENT_ACTIVITY = "net.ismou.authenticator.ConsentActivity"
+
   /** The apps the Ismou app may send the person back to: its own sibling apps, nothing else. */
   val APP_PACKAGES = setOf("net.ismou.artemis", "net.ismou.contacts", "net.ismou.pass")
 }

@@ -28,6 +28,7 @@ import type * as React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
+import { type ConsentState, useConsentStart } from './consent-start';
 import { createNativeTransport, type NativeTransport } from './native-transport';
 import { codeOf, gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
 
@@ -124,6 +125,16 @@ export function NativePlatformProvider({ app, renderGate, children }: NativePlat
   );
 }
 
+/** Where the account stands for the app's session, for the consent start (`useConsentStart`). */
+function consentStateOf(account: IsmouAccount | null | undefined, opening: Opening): ConsentState {
+  if (account === undefined) return 'pending';
+  if (account === null) return 'settled';
+  if (opening.status === 'opening') return 'pending';
+  return opening.status === 'failed' && opening.code === 'CONSENT_REQUIRED'
+    ? 'required'
+    : 'settled';
+}
+
 function AccountGate({
   app,
   renderGate,
@@ -137,6 +148,7 @@ function AccountGate({
   const ismouInstalled = useIsmouInstalled(account === null);
   // Back from the Ismou app, where the person may have signed in again or allowed the app.
   useRetryOnReturn(opening.status === 'failed', retry);
+  const consentCard = useConsentStart(app, consentStateOf(account, opening), attempt);
 
   // Another account, or none: nothing of the last one stays.
   useEffect(() => {
@@ -153,8 +165,12 @@ function AccountGate({
     );
   }
   if (opening.status === 'opening') return renderGate({ status: 'loading' });
-  if (opening.status === 'failed')
+  if (opening.status === 'failed') {
+    // The consent is on its way in the browser: nothing to show until it comes back.
+    if (opening.code === 'CONSENT_REQUIRED' && !consentCard)
+      return renderGate({ status: 'loading' });
     return renderGate(gateOfFailure(opening.code, account, retry, app));
+  }
   return (
     <NativePlatformContext.Provider value={{ transport: opening.transport, account }}>
       <SessionGate account={account} renderGate={renderGate} retry={retry}>

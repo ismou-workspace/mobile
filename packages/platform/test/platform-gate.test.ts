@@ -15,6 +15,7 @@ const account: IsmouAccount = {
   server: 'https://ismou.example',
   accountId: 'ada',
   displayName: 'Ada',
+  granted: [],
 };
 
 beforeEach(() => {
@@ -29,11 +30,12 @@ describe('the gate, when the app’s session couldn’t open', () => {
     expect(openIsmou).toHaveBeenCalledOnce();
   });
 
-  it('sends to the Ismou app to sign in again', async () => {
-    const gate = gateOfFailure('SIGN_IN_REQUIRED', account, vi.fn());
+  it('sends to the Ismou app to sign in again, with no consent asked', async () => {
+    const gate = gateOfFailure('SIGN_IN_REQUIRED', account, vi.fn(), 'pass');
     if (gate.status !== 'sign-in-required') throw new Error(gate.status);
     await gate.openIsmou();
     expect(openIsmou).toHaveBeenCalledOnce();
+    expect(openIsmou.mock.calls[0]?.[0]).toBeUndefined();
   });
 
   it('sends to the Ismou app to allow the app, asking for the scope it needs', async () => {

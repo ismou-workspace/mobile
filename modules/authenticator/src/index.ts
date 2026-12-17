@@ -9,21 +9,30 @@ type Events = {
 declare class IsmouAuthenticatorModule extends NativeModule<Events> {
   getReturnTo(): Promise<string | null>;
   getScopeAsked(): Promise<string | null>;
-  signIn(server: string): Promise<void>;
+  signIn(server: string, scope?: string | null): Promise<void>;
   signInAgain(scope?: string | null): Promise<void>;
   signOut(): Promise<void>;
   checkSession(): Promise<boolean>;
   returnToApp(packageName: string): Promise<void>;
+  forgetRequest(): Promise<void>;
 }
 
 const native = requireNativeModule<IsmouAuthenticatorModule>('IsmouAuthenticator');
 
 /**
  * Signs the device in to the Ismou at `server` (its address, with or without `https://`): the
- * core's sign-in page opens in the browser. Rejects with `CANCELLED` when the person backs out,
- * `SIGN_IN_FAILED` (with the reason) when the core refuses or can't be reached.
+ * core's sign-in page opens in the browser. With `scope` (the permission the app asked for), the
+ * sign-in grants it too. Rejects with `CANCELLED` when the person backs out, `SIGN_IN_FAILED` (with
+ * the reason) when the core refuses or can't be reached.
  */
-export const signIn = (server: string) => native.signIn(server);
+export const signIn = (server: string, scope?: string | null) =>
+  native.signIn(server, scope ?? null);
+
+/**
+ * Forgets the request the Ismou app was opened with (the app to return to, the permission asked):
+ * done once it has been answered, so the app never shows an old request again.
+ */
+export const forgetRequest = () => native.forgetRequest();
 
 /**
  * Signs the account in again at its own Ismou (the account must be signed in). With `scope` (the

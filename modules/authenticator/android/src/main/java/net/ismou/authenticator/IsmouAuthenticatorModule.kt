@@ -10,6 +10,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.ismou.core.ConsentPlan
 import net.ismou.core.IsmouAccounts
 import net.ismou.core.IsmouApps
 import net.ismou.core.SyncStatus
@@ -38,12 +39,15 @@ class IsmouAuthenticatorModule : Module() {
 
       AsyncFunction("getScopeAsked") { scopeAskedOf(appContext.currentActivity?.intent) }
 
-      AsyncFunction("signIn") Coroutine { server: String ->
+      // The first sign-in. [scope] is the permission the app asked for (`ConsentActivity` brings it
+      // here): the sign-in grants it too, so a fresh phone makes one browser trip.
+      AsyncFunction("signIn") Coroutine { server: String, scope: String? ->
         val activity = appContext.currentActivity ?: throw CodedException("NO_ACTIVITY", "No activity to sign in from.", null)
         val options = Bundle().apply { putString(IsmouAccounts.KEY_SERVER, normalized(server)) }
+        val asked = ConsentPlan.scopeOf(scope)?.authTokenType
         withContext(Dispatchers.IO) {
           try {
-            AccountManager.get(context).addAccount(IsmouAccounts.ACCOUNT_TYPE, null, null, options, activity, null, null).result
+            AccountManager.get(context).addAccount(IsmouAccounts.ACCOUNT_TYPE, asked, null, options, activity, null, null).result
           } catch (cancelled: android.accounts.OperationCanceledException) {
             throw CodedException("CANCELLED", "Signing in was cancelled.", cancelled)
           } catch (failure: Exception) {
@@ -105,11 +109,18 @@ class IsmouAuthenticatorModule : Module() {
       AsyncFunction("returnToApp") { packageName: String ->
         val activity = appContext.currentActivity ?: throw CodedException("NO_ACTIVITY", "No activity.", null)
         if (packageName !in IsmouApps.APP_PACKAGES) throw CodedException("NOT_ALLOWED", "$packageName is not an Ismou app.", null)
-        val launch =
-          context.packageManager.getLaunchIntentForPackage(packageName)
-            ?: throw CodedException("NOT_INSTALLED", "$packageName is not installed.", null)
-        activity.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!activity.startReturnTo(packageName)) throw CodedException("NOT_INSTALLED", "$packageName is not installed.", null)
         activity.finishAndRemoveTask()
+      }
+
+      // Once the request of the launch is done (signed in, allowed): the Ismou app shows no request
+      // any more, now or when it is opened again from Recents.
+      AsyncFunction("forgetRequest") {
+        val intent = appContext.currentActivity?.intent
+        intent?.removeExtra(IsmouApps.EXTRA_RETURN_TO)
+        intent?.removeExtra(IsmouApps.EXTRA_SCOPE)
+        sendEvent(RETURN_TO_CHANGED, mapOf("returnTo" to null))
+        sendEvent(SCOPE_ASKED_CHANGED, mapOf("scope" to null))
       }
     }
 

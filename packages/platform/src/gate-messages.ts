@@ -8,7 +8,6 @@ export interface GateMessages {
   signInAgain: string;
   consentTitle: string;
   consentDescription: (app: string) => string;
-  consent: string;
   noAppTitle: (app: string) => string;
   noAppDescription: (app: string, server: string) => string;
   unreachableTitle: string;
@@ -28,8 +27,7 @@ export const en: GateMessages = {
   signInRequiredDescription: (name) => `${name}, sign in again with the Ismou app to continue.`,
   signInAgain: 'Sign in again with Ismou',
   consentTitle: 'Ismou needs your approval',
-  consentDescription: (app) => `Open the Ismou app and sign in again to allow ${app}.`,
-  consent: 'Continue with Ismou',
+  consentDescription: (app) => `The Ismou app didn’t allow ${app} yet. Try again to allow it.`,
   noAppTitle: (app) => `${app} isn’t available`,
   noAppDescription: (app, server) => `The Ismou at ${server} doesn’t offer ${app} to you.`,
   unreachableTitle: 'Can’t reach Ismou',
@@ -50,8 +48,8 @@ export const fr: GateMessages = {
   signInRequiredDescription: (name) => `${name}, reconnectez-vous avec l’app Ismou pour continuer.`,
   signInAgain: 'Se reconnecter avec Ismou',
   consentTitle: 'Ismou a besoin de votre accord',
-  consentDescription: (app) => `Ouvrez l’app Ismou et reconnectez-vous pour autoriser ${app}.`,
-  consent: 'Continuer avec Ismou',
+  consentDescription: (app) =>
+    `L’app Ismou n’a pas encore autorisé ${app}. Réessayez pour l’autoriser.`,
   noAppTitle: (app) => `${app} n’est pas disponible`,
   noAppDescription: (app, server) => `L’Ismou ${server} ne vous propose pas ${app}.`,
   unreachableTitle: 'Ismou est injoignable',

@@ -1,5 +1,5 @@
 import { codeOf } from '@ismou-workspace/mobile-account';
-import { returnToApp, signIn } from '@ismou-workspace/mobile-authenticator';
+import { forgetRequest, returnToApp, signIn } from '@ismou-workspace/mobile-authenticator';
 import { AppIcon, Banner, Button, Field, Text, useColors } from '@ismou-workspace/mobile-ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -11,10 +11,17 @@ const ADDRESS = /^(https?:\/\/)?[^\s/:?#]+(:\d+)?(\/\S*)?$/i;
 
 /**
  * Where the person types the address of their Ismou and signs in: the core's page opens in the
- * browser, and the account it gives becomes the one of every Ismou app on the phone. Once signed
- * in, the app that sent the person here is brought back (`returnTo`).
+ * browser, and the account it gives becomes the one of every Ismou app on the phone. The sign-in
+ * grants the permission the app asked for (`scope`) too. Once signed in, the app that sent the
+ * person here is brought back (`returnTo`).
  */
-export function SignInScreen({ returnTo }: { returnTo: string | null }) {
+export function SignInScreen({
+  returnTo,
+  scope,
+}: {
+  returnTo: string | null;
+  scope: string | null;
+}) {
   const colors = useColors();
   const t = useMessages();
   const [address, setAddress] = useState('');
@@ -31,8 +38,10 @@ export function SignInScreen({ returnTo }: { returnTo: string | null }) {
     setError(undefined);
     setBusy(true);
     try {
-      await signIn(trimmed);
-      // The account is there: back to the app that asked, if one did.
+      await signIn(trimmed, scope);
+      // The account is there, with the permission: the request is over, and the app that asked is
+      // brought back, if one did.
+      await forgetRequest().catch(() => undefined);
       if (returnTo) await returnToApp(returnTo).catch(() => undefined);
     } catch (cause) {
       if (codeOf(cause) !== 'CANCELLED') {

@@ -82,7 +82,7 @@ function Step({ gate, app }: IsmouGateProps) {
           title={t.consentTitle}
           description={t.consentDescription(app.name)}
         >
-          <SignInWithIsmouButton label={t.consent} onPress={open(gate.openIsmou)} busy={busy} />
+          <SignInWithIsmouButton label={t.retry} onPress={open(gate.openIsmou)} busy={busy} />
         </StatusScreen>
       );
     case 'no-app':

@@ -1,6 +1,12 @@
-import { codeOf, type IsmouAccount } from '@ismou-workspace/mobile-account';
+import {
+  codeOf,
+  getAccount,
+  type IsmouAccount,
+  missingPermissions,
+} from '@ismou-workspace/mobile-account';
 import {
   checkSession,
+  forgetRequest,
   returnToApp,
   signInAgain,
   signOut,
@@ -28,11 +34,12 @@ type Session = 'checking' | 'valid' | 'ended' | 'unreachable';
 
 /**
  * The signed-in account: who it is, where, and the way out. If its sign-in ended at the core
- * (revoked, or the Ismou was reinstalled), it says so and signs in again; so it does when an app
- * asks the person to (`returnTo`: the app needs a permission it never had, `scope`: which one).
+ * (revoked, or the Ismou was reinstalled), it says so and signs in again. When an app asks the
+ * person to allow a permission (`returnTo`: the app, `scope`: which one), the banner shows only
+ * while the account lacks that permission: once allowed, the request is gone.
  */
 export function AccountScreen({
-  account,
+  account: given,
   returnTo,
   scope,
 }: {
@@ -45,7 +52,11 @@ export function AccountScreen({
   const shared = useSharedMessages();
   const [session, setSession] = useState<Session>('checking');
   const [busy, setBusy] = useState(false);
-  const appName = returnTo ? t.ismou.apps[returnTo] : undefined;
+  // What the account allowed changes on the core's consent: read again after each sign-in.
+  const [account, setAccount] = useState(given);
+  useEffect(() => setAccount(given), [given]);
+  const missing = missingPermissions(scope, account.granted);
+  const appName = returnTo && missing.length > 0 ? t.ismou.apps[returnTo] : undefined;
 
   const check = useCallback(() => {
     checkSession().then(
@@ -71,6 +82,10 @@ export function AccountScreen({
     try {
       await signInAgain(scope);
       setSession('valid');
+      // Answered: the request is over, here and when the Ismou app is opened again.
+      await forgetRequest().catch(() => undefined);
+      const fresh = await getAccount().catch(() => null);
+      if (fresh) setAccount(fresh);
       if (returnTo) await returnToApp(returnTo).catch(() => undefined);
     } catch (error) {
       if (codeOf(error) !== 'CANCELLED') {

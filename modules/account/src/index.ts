@@ -10,6 +10,8 @@ export type IsmouAccount = {
   /** Its id at the core: the owner of its own entities. */
   accountId: string;
   displayName: string;
+  /** The permissions the account allowed so far, as `TokenScope.kt` names them (space-free). */
+  granted: string[];
 };
 
 /**
@@ -21,6 +23,26 @@ export type TokenScope = 'artemis' | 'contacts' | 'account' | 'pass';
 
 /** The apps whose own API the device calls, with app tokens. */
 export type AppScope = Extract<TokenScope, 'artemis' | 'pass'>;
+
+/** The permissions each scope needs: mirrors `TokenScope.kt`, which is the reference. */
+const PERMISSIONS: Record<TokenScope, readonly string[]> = {
+  artemis: ['account:read'],
+  account: ['account:read'],
+  contacts: ['contacts.contact:read', 'contacts.contact:write'],
+  pass: ['account:read'],
+};
+
+/**
+ * What `scope` needs that `granted` (the account's) doesn't hold: `[]` when it is all allowed, or
+ * the scope is unknown. Empty means nothing to ask the person.
+ */
+export function missingPermissions(
+  scope: string | null | undefined,
+  granted: readonly string[],
+): string[] {
+  if (!scope || !Object.hasOwn(PERMISSIONS, scope)) return [];
+  return PERMISSIONS[scope as TokenScope].filter((permission) => !granted.includes(permission));
+}
 
 type Events = {
   onAccountChanged(event: { account: IsmouAccount | null }): void;
@@ -45,9 +67,10 @@ export const isIsmouInstalled = () => native.isIsmouInstalled();
 
 /**
  * Opens the Ismou app, to sign in (or in again): it brings the person back to this app once
- * done. With `scope`, the app asks the person to allow that scope (its permissions, on the
- * consent screen) on top of what was allowed before. Rejects with code `NOT_INSTALLED` when the
- * Ismou app is not on the phone.
+ * done. With `scope`, the consent for that scope (its permissions) opens straight in the browser,
+ * on top of what was allowed before, and brings this app back, allowed or not: no screen of the
+ * Ismou app in between. Without one, the Ismou app's own screen. Rejects with code `NOT_INSTALLED`
+ * when the Ismou app is not on the phone.
  */
 export const openIsmou = (scope?: TokenScope) => native.openIsmou(scope ?? null);
 

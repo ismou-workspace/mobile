@@ -16,7 +16,7 @@ export default function Home() {
     return <StatusScreen mark={<AppIcon brand="core" size={96} label={t.ismou.name} />} loading />;
   }
   return account === null ? (
-    <SignInScreen returnTo={returnTo} />
+    <SignInScreen returnTo={returnTo} scope={scope} />
   ) : (
     <AccountScreen account={account} returnTo={returnTo} scope={scope} />
   );

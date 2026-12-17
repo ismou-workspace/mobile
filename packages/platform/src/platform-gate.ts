@@ -55,8 +55,10 @@ export function gateOfFailure(
   switch (code) {
     case 'SIGNED_OUT':
       return { status: 'signed-out', openIsmou: openIsmouFor };
+    // Signing in again is the Ismou app's main screen, never the consent: an account whose grant
+    // ended still lists the permissions it allowed, which the consent would take for granted.
     case 'SIGN_IN_REQUIRED':
-      return { status: 'sign-in-required', account, openIsmou: openIsmouFor };
+      return { status: 'sign-in-required', account, openIsmou: () => openIsmouQuietly() };
     case 'CONSENT_REQUIRED':
       return { status: 'consent-required', account, openIsmou: openIsmouFor };
     case 'NO_APP':

@@ -45,16 +45,22 @@ class IsmouAccountModule : Module() {
 
       AsyncFunction("isIsmouInstalled") { context.packageManager.getLaunchIntentForPackage(IsmouApps.HUB_PACKAGE) != null }
 
-      // Opens the Ismou app, which comes back to this one once the person is signed in. [scope] is the
-      // permission this app needs (its `authTokenType`), for the Ismou app to ask the person to allow.
+      // Opens the Ismou app, which comes back to this one once done. With [scope] (the permission this
+      // app needs, its `authTokenType`) the consent starts directly, in the browser: no screen of the
+      // Ismou app in between. Without one, the Ismou app's main screen opens (the sign-in again).
       AsyncFunction("openIsmou") { scope: String? ->
         val launch =
           context.packageManager.getLaunchIntentForPackage(IsmouApps.HUB_PACKAGE)
             ?: throw CodedException("NOT_INSTALLED", "The Ismou app is not installed.", null)
-        launch.putExtra(IsmouApps.EXTRA_RETURN_TO, context.packageName)
-        if (scope != null) launch.putExtra(IsmouApps.EXTRA_SCOPE, scope)
-        val activity = appContext.currentActivity
-        if (activity != null) activity.startActivity(launch) else context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val intent =
+          if (scope == null) {
+            launch
+          } else {
+            Intent(IsmouApps.ACTION_CONSENT).setClassName(IsmouApps.HUB_PACKAGE, IsmouApps.CONSENT_ACTIVITY)
+          }
+        intent.putExtra(IsmouApps.EXTRA_RETURN_TO, context.packageName)
+        if (scope != null) intent.putExtra(IsmouApps.EXTRA_SCOPE, scope)
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       }
 
       AsyncFunction("getAccessToken") Coroutine { scope: String ->
@@ -85,6 +91,8 @@ class IsmouAccountModule : Module() {
       "server" to accounts.getUserData(account, IsmouAccounts.KEY_SERVER),
       "accountId" to accounts.getUserData(account, IsmouAccounts.KEY_ACCOUNT_ID),
       "displayName" to accounts.getUserData(account, IsmouAccounts.KEY_DISPLAY_NAME),
+      // What the account allowed so far: the Ismou app compares it with what an app asks.
+      "granted" to IsmouAccounts.grantedOf(context, account),
     )
   }
 
