@@ -116,7 +116,12 @@ export function ServiceCard({ setting }: { setting: ServiceSetting }) {
         </>
       ) : null}
       {keys.length > 1 ? (
-        <Button label={t.removeAll} tone="destructive" onPress={askRemoveAll} busy={remove.isPending} />
+        <Button
+          label={t.removeAll}
+          tone="destructive"
+          onPress={askRemoveAll}
+          busy={remove.isPending}
+        />
       ) : null}
     </SettingsSection>
   );
