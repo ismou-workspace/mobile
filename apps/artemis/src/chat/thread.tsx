@@ -27,6 +27,11 @@ import { useMessages } from '@/translations';
 
 /** Within this many pixels of the end, the conversation counts as at its end. */
 const AT_BOTTOM_PX = 60;
+/**
+ * The room under the last message, below the spacing: the composer's fade, which covers the messages
+ * above the card. A spacer of the list itself, so scrolling to the end includes it.
+ */
+const BOTTOM_ROOM = 28;
 
 export interface ThreadProps {
   messages: readonly ArtemisUIMessage[];
@@ -40,6 +45,10 @@ export interface ThreadProps {
   conversationKey: string;
   /** A message to bring into view (the one being edited). */
   focusedId?: string;
+  /** A message's key on screen: a message keeps it when the server takes its place (no remount). */
+  keyOf: (message: ArtemisUIMessage) => string;
+  /** The room above the first message: what a bar floating over the top takes. */
+  topRoom?: number;
 }
 
 /**
@@ -58,6 +67,8 @@ export function Thread({
   composer,
   conversationKey,
   focusedId,
+  keyOf,
+  topRoom = 0,
 }: ThreadProps) {
   const colors = useColors();
   const t = useMessages().thread;
@@ -81,10 +92,22 @@ export function Thread({
   }));
 
   const list = useRef<ComponentRef<typeof FlatList<ArtemisUIMessage>>>(null);
+  // Where the list is, from its own measures: a growing content or a shrinking view moves the end
+  // without a scroll event, so the arrow is decided from all three, not from the last event alone.
   const [atBottom, setAtBottom] = useState(true);
+  const measures = useRef({ offset: 0, content: 0, visible: 0 });
+  const updateAtBottom = () => {
+    const { offset, content, visible } = measures.current;
+    setAtBottom(content - visible - offset <= AT_BOTTOM_PX);
+  };
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    setAtBottom(contentSize.height - layoutMeasurement.height - contentOffset.y <= AT_BOTTOM_PX);
+    measures.current = {
+      offset: contentOffset.y,
+      content: contentSize.height,
+      visible: layoutMeasurement.height,
+    };
+    updateAtBottom();
   };
 
   // A conversation opens at its latest message, and follows it while it grows, until dragged.
@@ -127,13 +150,23 @@ export function Thread({
             <FlatList
               ref={list}
               data={messages}
-              keyExtractor={(message) => message.id}
+              keyExtractor={keyOf}
               renderItem={({ item, index }) => renderMessage(item, index)}
-              ListFooterComponent={footer ? <View style={styles.footer}>{footer}</View> : undefined}
+              ListHeaderComponent={<View style={{ height: topRoom }} />}
+              ListFooterComponent={
+                <View style={styles.footer}>
+                  {footer}
+                  <View style={{ height: BOTTOM_ROOM }} />
+                </View>
+              }
               style={styles.fill}
               contentContainerStyle={styles.content}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
+              onLayout={(event) => {
+                measures.current.visible = event.nativeEvent.layout.height;
+                updateAtBottom();
+              }}
               scrollEventThrottle={64}
               onScrollBeginDrag={() => {
                 pinnedToEnd.current = false;
@@ -141,7 +174,13 @@ export function Thread({
               onContentSizeChange={(_width, contentHeight) => {
                 sizes.current.content = contentHeight;
                 updateFreeSpace();
-                if (pinnedToEnd.current) list.current?.scrollToEnd({ animated: false });
+                measures.current.content = contentHeight;
+                if (pinnedToEnd.current) {
+                  list.current?.scrollToEnd({ animated: false });
+                  // Pinned, it is at the end now: the offset follows the content.
+                  measures.current.offset = Math.max(0, contentHeight - measures.current.visible);
+                }
+                updateAtBottom();
               }}
               // A message far above isn't laid out yet: go near it, then again once it is.
               onScrollToIndexFailed={({ index, averageItemLength }) => {
@@ -191,7 +230,8 @@ export function Thread({
 const styles = StyleSheet.create({
   clip: { flex: 1, overflow: 'hidden' },
   fill: { flex: 1 },
-  content: { padding: 16, gap: 16 },
+  // The room at the sides and between the messages; the top and bottom rooms are the list's spacers.
+  content: { paddingHorizontal: 16, gap: 16 },
   footer: { gap: 8 },
   jumpLayer: {
     ...StyleSheet.absoluteFill,

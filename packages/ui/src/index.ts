@@ -6,6 +6,7 @@ export { AttachmentChip, type AttachmentChipProps } from './attachment-chip';
 export { BackButton } from './back-button';
 export { Banner } from './banner';
 export { BrandMark } from './brand-mark';
+export { BarBubble, BUBBLE_SIZE, BubbleBar, type BubbleBarProps } from './bubble-bar';
 export { Button, type ButtonTone } from './button';
 export { type ChoiceOption, ChoiceSheet } from './choice-sheet';
 export { ColorSwatches } from './color-swatches';

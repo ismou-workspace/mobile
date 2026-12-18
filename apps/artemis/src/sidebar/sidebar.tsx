@@ -1,29 +1,27 @@
-import { useAppSession } from '@ismou-workspace/app-client';
 import type { ConversationSummary } from '@ismou-workspace/artemis-contracts';
 import { useConversations } from '@ismou-workspace/artemis-contracts/client';
-import { Mascot, Text, useColors } from '@ismou-workspace/mobile-ui';
+import { Text, useColors } from '@ismou-workspace/mobile-ui';
 import { useRouter } from 'expo-router';
 import { CaretRightIcon, MagnifyingGlassIcon, PlusIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArtemisMark } from '@/brand/artemis-mark';
 import { ConversationActionsSheet } from '@/chat/conversation-actions-sheet';
 import { useMainRunning } from '@/chat/use-main-running';
 import { isShown, openPanel, showPage, useSpatialState } from '@/spatial/store';
 import { useMessages } from '@/translations';
-import { AccountAvatar } from './account-avatar';
 
 /**
- * The sidebar: the search, Artemis's main chat (its mascot thinks while the main chat answers), then
- * the side chats under their folded section, each opened in the panel, with a `+` to start one. At
- * its foot, the account (its settings). A long press on a side chat opens its actions.
+ * The sidebar, laid over the home: the search, Artemis's main chat (its mascot thinks while the main
+ * chat answers), then the side chats under their folded section, each opened in the panel, with a
+ * `+` to start one. A long press on a side chat opens its actions. The settings are the home bar's.
  */
 export function Sidebar() {
   const colors = useColors();
   const t = useMessages();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { account } = useAppSession();
   const { panel } = useSpatialState();
   const conversations = useConversations();
   const [conversationMenu, setConversationMenu] = useState<{
@@ -42,7 +40,7 @@ export function Sidebar() {
         accessibilityRole="link"
         style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.border }]}
       >
-        <Mascot size={28} thinking={mainRunning} />
+        <ArtemisMark size={28} active={mainRunning} />
         <Text style={styles.title}>{t.layout.appName}</Text>
       </Pressable>
       <View style={styles.sideChatsLabel}>
@@ -128,22 +126,6 @@ export function Sidebar() {
         }}
       />
 
-      <View
-        style={[
-          styles.footer,
-          { borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 16) },
-        ]}
-      >
-        <Pressable
-          onPress={() => router.push('/settings')}
-          accessibilityRole="link"
-          accessibilityLabel={t.layout.account(account.name)}
-          hitSlop={8}
-        >
-          <AccountAvatar size={48} />
-        </Pressable>
-      </View>
-
       {conversationMenu ? (
         <ConversationActionsSheet
           conversation={conversationMenu.conversation}
@@ -191,11 +173,4 @@ const styles = StyleSheet.create({
   unread: { width: 8, height: 8, borderRadius: 4 },
   hint: { padding: 12, fontSize: 14 },
   loading: { marginTop: 24 },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 16,
-    paddingHorizontal: 4,
-  },
 });

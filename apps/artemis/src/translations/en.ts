@@ -25,8 +25,6 @@ export const en = {
     backToArtemis: 'Back to Artemis',
     /** The sidebar's way to the search. */
     search: 'Search',
-    /** The account at the sidebar's foot: it opens the settings. */
-    account: (name: string) => `${name}, settings`,
     conversationsFailed: 'The conversations could not be loaded',
   },
   /** The side chats: the conversations opened beside Artemis's main chat. */
@@ -55,7 +53,7 @@ export const en = {
     unread: 'New answer',
   },
   chat: {
-    placeholder: 'Ask Artemis anything',
+    placeholder: 'Ask anything',
     attach: 'Attach',
     uploadFiles: 'Upload files',
     /** The `+` menu: one of the types the person's apps provide. */
@@ -83,6 +81,8 @@ export const en = {
     },
     /** A message sent while an answer is written: shown until the answer takes it in. */
     steerPending: 'Sent to Artemis, taken into account at its next step',
+    /** Under the last message the assistant has taken in. */
+    seen: 'Seen',
     attachmentTooLarge: (name: string, megabytes: number) =>
       `${name} is larger than ${megabytes} MB.`,
     attachmentFailed: (name: string, reason: string) => `${name} could not be attached: ${reason}`,

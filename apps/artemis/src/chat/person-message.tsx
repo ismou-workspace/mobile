@@ -16,8 +16,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { useMessages } from '@/translations';
 import { editTint } from './composer';
@@ -45,24 +44,26 @@ function SentEntity({ entity }: { entity: MessageEntity }) {
   );
 }
 
-/** The reaction pops in a beat after the bubble. */
-const REACTION_DELAY_MS = 250;
+/** Room under the bubble for the reaction's lower part (16px, as the web's pb-4). */
+export const REACTION_ROOM = 16;
+/** The reaction fades and grows in, quickly: no bounce, no wait. */
+const REACTION_MS = 160;
 
 /**
  * Artemis's reaction to a message: its emoji in a small pill like the bubbles (muted, padded twice
  * as wide as high), ringed in the screen's colour, a third over the bubble's bottom edge at its
- * start side. It springs in.
+ * start side. It fades in.
  */
 function ReactionBadge({ emoji, label }: { emoji: string; label: string }) {
   const colors = useColors();
   const still = useReducedMotion();
   const progress = useSharedValue(still ? 1 : 0);
   useEffect(() => {
-    if (!still) progress.value = withDelay(REACTION_DELAY_MS, withSpring(1, { damping: 9 }));
+    if (!still) progress.value = withTiming(1, { duration: REACTION_MS });
   }, [still, progress]);
   const style = useAnimatedStyle(() => ({
-    opacity: Math.min(1, progress.value * 2),
-    transform: [{ scale: 0.4 + 0.6 * progress.value }],
+    opacity: progress.value,
+    transform: [{ scale: 0.85 + 0.15 * progress.value }],
   }));
   return (
     <Animated.View
@@ -174,11 +175,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   editing: { fontSize: 12, fontWeight: '600', marginBottom: -2 },
-  // A bubble is a pill, its vertical padding half its horizontal one.
-  bubble: { maxWidth: '85%', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  // A bubble is rounded-lg on every corner (22px, never past half its height: a one-line bubble is a
+  // pill), its vertical padding half its horizontal one.
+  bubble: { maxWidth: '85%', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8 },
   bubbleWrap: { maxWidth: '85%' },
-  // Room under the bubble for the reaction's lower two thirds.
-  reacted: { maxWidth: '85%', paddingBottom: 14 },
+  reacted: { maxWidth: '85%', paddingBottom: REACTION_ROOM },
   fill: { maxWidth: '100%' },
   reaction: {
     position: 'absolute',
@@ -189,7 +190,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  reactionEmoji: { fontSize: 14, lineHeight: 18 },
+  // text-sm, leading-none: the pill is 26px tall, a third of it over the bubble's bottom edge.
+  reactionEmoji: { fontSize: 14, lineHeight: 14 },
   text: { fontSize: 16, lineHeight: 22 },
   handle: { width: 48, height: 8 },
 });

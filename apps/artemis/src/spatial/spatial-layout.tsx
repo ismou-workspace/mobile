@@ -5,7 +5,7 @@ import {
 } from '@ismou-workspace/mobile-ui';
 import { useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
-import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -13,12 +13,14 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { type Page, showPage, spatialState, useSpatialState } from './store';
+import { showPage, spatialState, useSpatialState } from './store';
 
 /** The sidebar's width: a share of the screen, and never wider than this. */
 const SIDEBAR_MAX_WIDTH = 320;
 const SIDEBAR_SHARE = 0.86;
-/** How far a drag must go sideways before it is a page's swipe, and how far off the vertical it may drift. */
+/** How dark the veil under the sidebar gets, at its most. */
+const VEIL_OPACITY = 0.32;
+/** How far a drag must go sideways before it is a swipe, and how far off the vertical it may drift. */
 const ACTIVE_OFFSET = 12;
 const FAIL_OFFSET_Y = 14;
 /** The swipe's projected distance from its speed: a fast flick goes on to the next page. */
@@ -33,10 +35,11 @@ export interface SpatialLayoutProps {
 }
 
 /**
- * Artemis's three pages side by side, one strip: the sidebar, the home, the panel on the right.
- * The home is in front at rest; a swipe to the right shows the sidebar, a swipe to the left the
- * panel (once something is in it). Opening a conversation slides the panel in, as a tap does. The
- * Android back button goes from the other pages to the home first.
+ * Artemis's screen, on one axis `x` (in pixels): the home at rest at 0; a swipe to the right, or the
+ * sidebar's button, lays the sidebar over the home (`x` runs to its width, the home stays put, a
+ * veil darkens it); a swipe to the left, or a side chat's opening, slides the home and the panel
+ * (`x` to minus the screen's width, once something is in the panel). A tap on the veil closes the
+ * sidebar. The Android back button goes from the other pages to the home first.
  */
 export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
   const { width } = useWindowDimensions();
@@ -45,11 +48,7 @@ export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
   const locked = useSwipeLocked();
   const scrolls = useSidewaysScrolls();
 
-  // The strip's position for the page in front: the home starts one sidebar in, the panel one page further.
-  const position =
-    page === 'sidebar' ? 0 : page === 'home' ? -sidebarWidth : -(sidebarWidth + width);
-
-  const translate = useSharedValue(position);
+  const x = useSharedValue(page === 'sidebar' ? sidebarWidth : page === 'panel' ? -width : 0);
   const start = useSharedValue(0);
   const panelOpen = useSharedValue(target !== null);
 
@@ -57,10 +56,11 @@ export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
     panelOpen.value = target !== null;
   }, [target, panelOpen]);
 
-  // A page brought in front by a tap, a back or a settled swipe: the strip goes to its position.
+  // A page brought in front by a tap, a back or a settled swipe: the layout goes to its position.
   useEffect(() => {
-    translate.value = withSpring(position, SPRING);
-  }, [position, translate]);
+    const rest = page === 'sidebar' ? sidebarWidth : page === 'panel' ? -width : 0;
+    x.value = withSpring(rest, SPRING);
+  }, [page, sidebarWidth, width, x]);
 
   const pan = useMemo(() => {
     const gesture = Gesture.Pan()
@@ -68,37 +68,38 @@ export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
       .activeOffsetX([-ACTIVE_OFFSET, ACTIVE_OFFSET])
       .failOffsetY([-FAIL_OFFSET_Y, FAIL_OFFSET_Y])
       .onBegin(() => {
-        start.value = translate.value;
+        start.value = x.value;
       })
       .onUpdate((event) => {
-        const lowest = panelOpen.value ? -(sidebarWidth + width) : -sidebarWidth;
+        const lowest = panelOpen.value ? -width : 0;
         const next = start.value + event.translationX;
-        translate.value = Math.min(0, Math.max(lowest, next));
+        x.value = Math.min(sidebarWidth, Math.max(lowest, next));
       })
       .onEnd((event) => {
-        const projected = translate.value + event.velocityX * FLICK_SECONDS;
-        // The page nearest the projected position, among those reachable from here.
-        let page: Page = 'home';
-        let position = -sidebarWidth;
-        let distance = Math.abs(projected - position);
-        if (Math.abs(projected) < distance) {
-          page = 'sidebar';
-          position = 0;
-          distance = Math.abs(projected);
+        const projected = x.value + event.velocityX * FLICK_SECONDS;
+        // The rest position nearest the projected one, among those reachable from here.
+        const rests = panelOpen.value ? [-width, 0, sidebarWidth] : [0, sidebarWidth];
+        let nearest = rests[0];
+        for (const rest of rests) {
+          if (Math.abs(projected - rest) < Math.abs(projected - nearest)) nearest = rest;
         }
-        const panelPosition = -(sidebarWidth + width);
-        if (panelOpen.value && Math.abs(projected - panelPosition) < distance) {
-          page = 'panel';
-          position = panelPosition;
-        }
-        translate.value = withSpring(position, SPRING);
-        runOnJS(showPage)(page);
+        x.value = withSpring(nearest, SPRING);
+        const next = nearest === sidebarWidth ? 'sidebar' : nearest === 0 ? 'home' : 'panel';
+        runOnJS(showPage)(next);
       });
     return awaitSidewaysScrolls(gesture, scrolls);
-  }, [locked, scrolls, sidebarWidth, width, panelOpen, start, translate]);
+  }, [locked, scrolls, sidebarWidth, width, panelOpen, start, x]);
 
+  // The strip holds the home and the panel: it moves only when the panel comes in or out.
   const stripStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translate.value }],
+    transform: [{ translateX: Math.max(-width, Math.min(0, x.value)) }],
+  }));
+  // The sidebar slides over the home, from its left edge to the screen's.
+  const sidebarStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: Math.max(-sidebarWidth, Math.min(0, x.value - sidebarWidth)) }],
+  }));
+  const veilStyle = useAnimatedStyle(() => ({
+    opacity: VEIL_OPACITY * Math.max(0, Math.min(1, x.value / sidebarWidth)),
   }));
 
   // Android's back: the pages other than the home go back to it first, before the app closes.
@@ -116,11 +117,21 @@ export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
   return (
     <View style={styles.viewport}>
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.strip, { width: sidebarWidth + 2 * width }, stripStyle]}>
-          <View style={{ width: sidebarWidth }}>{sidebar}</View>
-          <View style={{ width }}>{home}</View>
-          <View style={{ width }}>{panel}</View>
-        </Animated.View>
+        <View style={StyleSheet.absoluteFill}>
+          <Animated.View style={[styles.strip, { width: 2 * width }, stripStyle]}>
+            <View style={{ width }}>{home}</View>
+            <View style={{ width }}>{panel}</View>
+          </Animated.View>
+          <Animated.View
+            pointerEvents={page === 'sidebar' ? 'auto' : 'none'}
+            style={[StyleSheet.absoluteFill, styles.veil, veilStyle]}
+          >
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => showPage('home')} />
+          </Animated.View>
+          <Animated.View style={[styles.sidebar, { width: sidebarWidth }, sidebarStyle]}>
+            {sidebar}
+          </Animated.View>
+        </View>
       </GestureDetector>
     </View>
   );
@@ -129,4 +140,16 @@ export function SpatialLayout({ sidebar, home, panel }: SpatialLayoutProps) {
 const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   strip: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row' },
+  veil: { backgroundColor: '#000000' },
+  sidebar: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    shadowColor: '#000000',
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 4, height: 0 },
+    elevation: 8,
+  },
 });

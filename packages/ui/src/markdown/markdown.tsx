@@ -147,13 +147,28 @@ function stylesOf(colors: Palette): MarkedStyles {
   const semiBold = geistFamily('600');
   return {
     text: { fontFamily: regular, fontSize: 16, lineHeight: 24, color: colors.text },
+    // No padding of its own: the bubble that holds the text gives the padding, as the person's does.
+    // The blocks' spacing is the text's gap (`layout.text`).
+    paragraph: { paddingVertical: 0 },
     strong: { fontFamily: geistFamily('700'), fontWeight: 'normal' },
     em: { fontFamily: regular, fontStyle: 'italic' },
     link: { color: colors.accent, textDecorationLine: 'underline' },
-    h1: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 19, borderBottomWidth: 0 },
-    h2: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 17, borderBottomWidth: 0 },
-    h3: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 16 },
-    h4: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 16 },
+    h1: {
+      fontFamily: semiBold,
+      fontWeight: 'normal',
+      fontSize: 19,
+      borderBottomWidth: 0,
+      marginVertical: 0,
+    },
+    h2: {
+      fontFamily: semiBold,
+      fontWeight: 'normal',
+      fontSize: 17,
+      borderBottomWidth: 0,
+      marginVertical: 0,
+    },
+    h3: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 16, marginVertical: 0 },
+    h4: { fontFamily: semiBold, fontWeight: 'normal', fontSize: 16, marginVertical: 0 },
     li: { fontFamily: regular, fontSize: 16, lineHeight: 24, color: colors.text },
     codespan: {
       fontFamily: 'monospace',
@@ -225,5 +240,6 @@ export function openLink(href: string): void {
 
 const layout = StyleSheet.create({
   root: { gap: 8 },
-  text: { gap: 0 },
+  // The paragraphs and blocks of a text are 8 apart, as the bubble's padding is 8 vertically.
+  text: { gap: 8 },
 });

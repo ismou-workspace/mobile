@@ -20,6 +20,7 @@ import {
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowUpIcon,
   CameraIcon,
@@ -48,6 +49,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useMessages } from '@/translations';
 import { DictationWaveform, Lift, useDictation } from './dictation';
@@ -129,6 +131,11 @@ export interface ComposerProps {
   placeholder?: string;
 }
 
+/** The room under the card, above the system's bar (its inset comes on top): clear of the gesture bar. */
+const BOTTOM_ROOM = 20;
+/** How far the messages fade out above the card. */
+const FADE_HEIGHT = 28;
+
 /**
  * Where the person writes, as on the web: a rounded card, the text across it, a toolbar under
  * it. Attach on the left; dictate and send on the right. While dictating, the card turns to the
@@ -152,6 +159,7 @@ export function Composer({
 }: ComposerProps) {
   const colors = useColors();
   const t = useMessages();
+  const insets = useSafeAreaInsets();
   const placeholder = placeholderOf ?? t.chat.placeholder;
   const canDictate = useCapabilities().data?.dictation ?? false;
   const [text, setText] = useState('');
@@ -400,7 +408,13 @@ export function Composer({
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { paddingBottom: insets.bottom + BOTTOM_ROOM }]}>
+      {/* The messages fade out above the card, rather than stopping at its rounded corners. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${colors.background}00`, colors.background]}
+        style={styles.fade}
+      />
       <View style={[styles.editFrame, editing && { backgroundColor: editTint(colors.accent) }]}>
         {editing ? (
           <View style={styles.editHeader}>
@@ -449,18 +463,6 @@ export function Composer({
             <Text style={[styles.refusal, { color: colors.danger }]}>{refusal}</Text>
           ) : null}
 
-          <TextInput
-            ref={inputRef}
-            value={text}
-            onChangeText={setText}
-            placeholder={placeholder}
-            placeholderTextColor={inverted ? colors.accentText : colors.muted}
-            accessibilityLabel={editing ? t.chat.editMessage : placeholder}
-            multiline
-            editable={voice === 'idle'}
-            style={[styles.input, { color: inverted ? colors.accentText : colors.text }]}
-          />
-
           <View style={styles.toolbar}>
             <View style={styles.group}>
               {voice !== 'idle' ? (
@@ -484,8 +486,21 @@ export function Composer({
               )}
             </View>
 
+            {/* The text sits between the buttons: alone on one line it is a single row; as it grows the
+                buttons stay on its last line. */}
             <View style={styles.middle}>
-              {voice === 'idle' ? null : (
+              {voice === 'idle' ? (
+                <TextInput
+                  ref={inputRef}
+                  value={text}
+                  onChangeText={setText}
+                  placeholder={placeholder}
+                  placeholderTextColor={inverted ? colors.accentText : colors.muted}
+                  accessibilityLabel={editing ? t.chat.editMessage : placeholder}
+                  multiline
+                  style={[styles.input, { color: inverted ? colors.accentText : colors.text }]}
+                />
+              ) : (
                 <DictationWaveform
                   recorder={dictation.recorder}
                   transcribing={voice === 'transcribing'}
@@ -698,7 +713,9 @@ function IconButton({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8 },
+  wrapper: { paddingHorizontal: 12, gap: 8 },
+  // Above the composer, over the messages: the room the gradient takes.
+  fade: { position: 'absolute', top: -FADE_HEIGHT, left: 0, right: 0, height: FADE_HEIGHT },
   // Transparent and without padding when not editing; the card's radius.
   editFrame: { borderRadius: 24 },
   editHeader: {
@@ -721,17 +738,22 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   refusal: { fontSize: 12, paddingHorizontal: 4 },
+  // One line is the buttons' height (36): 22 of text, 7 above and under. It grows with its text
+  // (no flex basis: a zero basis pins a multiline input to its minimum) up to five lines; past
+  // them, the text scrolls inside it.
   input: {
-    minHeight: 44,
-    maxHeight: 160,
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 36,
+    maxHeight: 124,
     fontSize: 16,
     lineHeight: 22,
     paddingHorizontal: 6,
-    paddingTop: 6,
-    paddingBottom: 6,
+    paddingTop: 7,
+    paddingBottom: 7,
     textAlignVertical: 'top',
   },
-  toolbar: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  toolbar: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   // No gap here: a gap would count the send slot while it's empty.
   group: { flexDirection: 'row', alignItems: 'center' },
   dictating: { gap: 6 },

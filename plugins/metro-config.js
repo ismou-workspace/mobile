@@ -6,8 +6,12 @@ const { getDefaultConfig } = require('expo/metro-config');
  * published packages' (`@ismou-workspace/*`) each resolved it through another entry of its
  * `exports` (`.cjs` or `.js`), so the bundle held two copies, and a hook of one never found the
  * `QueryClientProvider` of the other ("No QueryClient set").
+ *
+ * The platform's app client is bundled once too: its transport is set by the platform (`setAppTransport`)
+ * on one copy, while a client package reached through a link (`artemis-contracts` during development)
+ * loaded another, which kept the web transport and fetched `/api/...` with no origin ("no protocol").
  */
-const SINGLE = ['@tanstack/react-query'];
+const SINGLE = ['@tanstack/react-query', '@ismou-workspace/app-client'];
 
 /** @param {string} projectRoot the app's folder */
 module.exports = function metroConfig(projectRoot) {

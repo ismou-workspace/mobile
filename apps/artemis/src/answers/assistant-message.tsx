@@ -27,7 +27,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { PersonBubble } from '@/chat/person-message';
 import { useMessages } from '@/translations';
-import { AnswerActivity } from './answer-activity';
 import { AnswerFileCard } from './answer-file';
 import { answerItemsOf } from './answer-items';
 import { AnswerMarkdown } from './answer-markdown';
@@ -125,20 +124,10 @@ export function AssistantMessage({
 
   return (
     <Pressable onLongPress={onLongPress} delayLongPress={LONG_PRESS_MS} style={styles.message}>
-      {segments.length === 0 && running ? (
-        <AnswerActivity parts={[]} active startedAt={metadata?.createdAt} />
-      ) : null}
       {items.map((item) => {
-        if (item.kind === 'activity') {
-          return (
-            <AnswerActivity
-              key={item.key}
-              parts={item.segment.parts}
-              active={running && item.last}
-              startedAt={item.first ? metadata?.createdAt : undefined}
-            />
-          );
-        }
+        // What the steps did is not drawn in the thread: the header's line says it, the typing bubble
+        // trails the answer while it runs.
+        if (item.kind === 'activity') return null;
         if (item.kind === 'steer') return <PersonBubble key={item.key} text={item.text} />;
         const { bubble } = item;
         if (bubble === null) {
@@ -199,7 +188,8 @@ const styles = StyleSheet.create({
   reply: {
     alignSelf: 'flex-start',
     maxWidth: '80%',
-    borderRadius: 999,
+    // rounded-lg on every corner, as the person's bubbles (capped at half the height).
+    borderRadius: 22,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },

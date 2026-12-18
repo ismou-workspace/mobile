@@ -21,7 +21,6 @@ export const fr: Translation<ArtemisMessages> = {
     settings: 'Réglages',
     backToArtemis: 'Revenir à Artemis',
     search: 'Rechercher',
-    account: (name: string) => `${name}, réglages`,
     conversationsFailed: 'Les conversations n’ont pas pu être chargées',
   },
   /** Les conversations secondaires : ouvertes à côté du chat principal d’Artemis. */
@@ -50,7 +49,7 @@ export const fr: Translation<ArtemisMessages> = {
     unread: 'Nouvelle réponse',
   },
   chat: {
-    placeholder: 'Demandez ce que vous voulez à Artemis',
+    placeholder: "Demandez n'importe quoi",
     attach: 'Joindre',
     uploadFiles: 'Importer des fichiers',
     addEntities: (plural: string) => `Ajouter ${plural}`,
@@ -76,6 +75,8 @@ export const fr: Translation<ArtemisMessages> = {
     },
     /** Un message envoyé pendant qu’une réponse s’écrit : affiché jusqu’à ce que la réponse le prenne en compte. */
     steerPending: 'Envoyé à Artemis, pris en compte à sa prochaine étape',
+    /** Under the last message the assistant has taken in. */
+    seen: 'Vu',
     attachmentTooLarge: (name: string, megabytes: number) => `${name} dépasse ${megabytes} Mo.`,
     attachmentFailed: (name: string, reason: string) => `${name} n’a pas pu être joint : ${reason}`,
     dictationFailed: 'Votre dictée n’a pas pu être écrite',
