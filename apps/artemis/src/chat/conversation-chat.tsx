@@ -203,7 +203,11 @@ const AssistantRow = memo(function AssistantRow({
   onSelectVersion,
 }: AssistantRowProps) {
   const colors = useColors();
-  const openSheet = useCallback(() => onOpen(message), [onOpen, message]);
+  // Stable while the answer is written (its message changes at each chunk): the bubbles it is given
+  // are not drawn again for it.
+  const latestMessage = useRef(message);
+  latestMessage.current = message;
+  const openSheet = useCallback(() => onOpen(latestMessage.current), [onOpen]);
   return (
     <View
       style={[

@@ -40,9 +40,15 @@ const DOT_PULSE_MS = 420;
 const DOT_STEP_MS = 140;
 
 /** A bubble of the assistant's text: a grey surface, one radius on every corner, most of the width. */
-function ReplyBubble({ children }: { children: ReactNode }) {
+function ReplyBubble({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const colors = useColors();
-  return <View style={[styles.reply, { backgroundColor: colors.surface }]}>{children}</View>;
+  // A bubble holding code has the width it may take: a sideways scroll has none of its own, and a
+  // bubble sized by its content would have none either.
+  return (
+    <View style={[styles.reply, wide && styles.wide, { backgroundColor: colors.surface }]}>
+      {children}
+    </View>
+  );
 }
 
 /** Three dots pulsing in turn: the text not written yet. */
@@ -150,7 +156,11 @@ export function AssistantMessage({
         if (bubble.kind === 'block' && bubble.block === 'card') {
           return <View key={item.key}>{markdown}</View>;
         }
-        return <ReplyBubble key={item.key}>{markdown}</ReplyBubble>;
+        return (
+          <ReplyBubble key={item.key} wide={bubble.markdown.includes('```')}>
+            {markdown}
+          </ReplyBubble>
+        );
       })}
       {drawing && isToolPart(drawing) ? (
         <ImageGeneration label={describeToolStep(drawing, t.tools, (type) => type).title} />
@@ -193,6 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
+  wide: { width: '80%' },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 20 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   files: { gap: 6 },

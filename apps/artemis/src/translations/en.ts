@@ -114,6 +114,7 @@ export const en = {
         create: 'Add this?',
         update: 'Change this?',
         delete: 'Delete this?',
+        operate: 'Do this?',
       } satisfies Record<EntityChangeOperation, string>,
       allow: 'Allow',
       deny: 'Deny',
@@ -260,18 +261,21 @@ export const en = {
       loadFailed: 'The services could not be loaded',
       names: {
         melious: 'Melious',
+        mistral: 'Mistral',
         brave: 'Brave Search',
         openai: 'OpenAI',
       } satisfies Record<Service, string>,
       descriptions: {
         melious:
           'GLM 5.3 Flash answers, searches the web, runs code and transcribes speech. Artemis needs it to work at all.',
+        mistral: 'Mistral’s models can answer in place of Melious’s, as administrators choose.',
         brave:
           'Image search: Artemis shows pictures and products. Up to three keys are used in turn: the credit error comes only when all of them are spent.',
         openai: 'Pictures drawn and edited (GPT Image).',
       } satisfies Record<Service, string>,
       removeDescriptions: {
         melious: 'Artemis stops answering and transcribing speech until Melious is set again.',
+        mistral: 'Artemis stops answering with Mistral’s models.',
         brave: 'Answers stop showing pictures and products.',
         openai: 'Artemis stops drawing pictures.',
       } satisfies Record<Service, string>,

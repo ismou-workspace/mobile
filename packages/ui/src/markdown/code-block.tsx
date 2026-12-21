@@ -85,7 +85,7 @@ export function HighlightedCode({
         </Pressable>
       </View>
       <HorizontalRow contentStyle={styles.body} onLongPress={onLongPress}>
-        <Text style={[styles.code, { color: colors.text }]}>
+        <Text style={[styles.code, styles.noShrink, { color: colors.text }]}>
           {lines
             ? lines.map((line, row) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a line's place is its identity
@@ -117,6 +117,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   language: { fontSize: 12, fontWeight: '500' },
-  body: { padding: 14 },
+  // The code keeps its own width (a line is never wrapped, the row scrolls): a row that shrank to
+  // nothing would wrap it letter by letter, to a height with no end.
+  body: { padding: 14, flexShrink: 0, minWidth: '100%' },
+  noShrink: { flexShrink: 0 },
   code: { fontFamily: 'monospace', fontSize: 13, lineHeight: 20 },
 });

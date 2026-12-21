@@ -25,7 +25,7 @@ export function HorizontalRow({
 
   return (
     <GestureDetector gesture={scroll}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
         <Pressable
           onLongPress={onLongPress}
           delayLongPress={400}
@@ -39,5 +39,7 @@ export function HorizontalRow({
 }
 
 const styles = StyleSheet.create({
+  // Never taller than its content, nor narrower than the room it has.
+  scroll: { flexGrow: 0, width: '100%' },
   row: { flexDirection: 'row' },
 });

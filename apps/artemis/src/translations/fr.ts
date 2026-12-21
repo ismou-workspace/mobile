@@ -107,6 +107,7 @@ export const fr: Translation<ArtemisMessages> = {
         create: 'Ajouter ceci ?',
         update: 'Modifier ceci ?',
         delete: 'Supprimer ceci ?',
+        operate: 'Faire ceci ?',
       },
       allow: 'Autoriser',
       deny: 'Refuser',
@@ -255,12 +256,15 @@ export const fr: Translation<ArtemisMessages> = {
       loadFailed: 'Les services n’ont pas pu être chargés',
       names: {
         melious: 'Melious',
+        mistral: 'Mistral',
         brave: 'Brave Search',
         openai: 'OpenAI',
       },
       descriptions: {
         melious:
           'GLM 5.3 Flash répond, recherche sur le web, exécute du code et transcrit la voix. Artemis en a besoin pour fonctionner.',
+        mistral:
+          'Les modèles de Mistral peuvent répondre à la place de ceux de Melious, au choix des administrateurs.',
         brave:
           'La recherche d’images, pour qu’Artemis affiche des photos et des produits dans ses réponses. Jusqu’à trois clés sont utilisées à tour de rôle : l’erreur de crédit n’apparaît que lorsqu’elles sont toutes épuisées.',
         openai: 'Images dessinées et retouchées (GPT Image).',
@@ -268,6 +272,7 @@ export const fr: Translation<ArtemisMessages> = {
       removeDescriptions: {
         melious:
           'Artemis ne pourra plus répondre ni transcrire la voix tant que Melious n’aura pas été reconfiguré.',
+        mistral: 'Artemis ne répondra plus avec les modèles de Mistral.',
         brave: 'Les réponses n’afficheront plus d’images ni de produits.',
         openai: 'Artemis ne pourra plus générer d’images.',
       },

@@ -4,7 +4,7 @@ import {
   type Source,
 } from '@ismou-workspace/artemis-contracts';
 import { Markdown } from '@ismou-workspace/mobile-ui/markdown';
-import { useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { AnswerFile } from './answer-file';
 import { SourceBadge } from './source-badge';
 import { visualBlocks } from './visual-blocks';
@@ -34,7 +34,7 @@ export interface AnswerMarkdownProps {
  * picture, or a card). Pictures of other sites are left out: they would tell those sites who
  * reads the answer; the visuals show the web's pictures through Artemis instead.
  */
-export function AnswerMarkdown({
+export const AnswerMarkdown = memo(function AnswerMarkdown({
   text,
   sources,
   files,
@@ -78,5 +78,27 @@ export function AnswerMarkdown({
     >
       {text}
     </Markdown>
+  );
+}, sameProps);
+
+/** Whether two maps hold the same entries (they are built again at each chunk of an answer). */
+function sameEntries<Value>(a: ReadonlyMap<string, Value>, b: ReadonlyMap<string, Value>): boolean {
+  if (a === b) return true;
+  if (a.size !== b.size) return false;
+  for (const [key, value] of a) {
+    const other = b.get(key);
+    if (other !== value && JSON.stringify(other) !== JSON.stringify(value)) return false;
+  }
+  return true;
+}
+
+/** A bubble whose text, sources and files are the same is not drawn (nor parsed) again. */
+function sameProps(before: AnswerMarkdownProps, after: AnswerMarkdownProps): boolean {
+  return (
+    before.text === after.text &&
+    before.streaming === after.streaming &&
+    before.onLongPress === after.onLongPress &&
+    sameEntries(before.sources, after.sources) &&
+    sameEntries(before.files, after.files)
   );
 }

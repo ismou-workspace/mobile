@@ -58,9 +58,9 @@ export function ChangeConfirmation({
             <View key={field.name} style={[styles.field, { borderTopColor: colors.border }]}>
               <Text style={[styles.fieldName, { color: colors.muted }]}>{field.name}</Text>
               <Text style={styles.fieldValue}>
-                {change.operation === 'create'
-                  ? shown(field.after, t.empty)
-                  : `${shown(field.before, t.empty)} → ${shown(field.after, t.empty)}`}
+                {change.operation === 'update'
+                  ? `${shown(field.before, t.empty)} → ${shown(field.after, t.empty)}`
+                  : shown(field.after, t.empty)}
               </Text>
             </View>
           ))}
