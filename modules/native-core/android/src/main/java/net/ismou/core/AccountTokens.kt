@@ -28,7 +28,7 @@ class AccountTokens(context: Context, private val scope: TokenScope) {
   suspend fun accessToken(account: Account): String =
     withContext(Dispatchers.IO) {
       try {
-        accounts.blockingGetAuthToken(account, scope.authTokenType, true)
+        HubConnection.held(context) { accounts.blockingGetAuthToken(account, scope.authTokenType, true) }
           ?: throw SignInRequiredException("${account.name} must sign in again.")
       } catch (error: AuthenticatorException) {
         val message = error.message.orEmpty()

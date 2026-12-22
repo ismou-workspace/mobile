@@ -20,6 +20,10 @@
         android:name="android.accounts.AccountAuthenticator"
         android:resource="@xml/ismou_authenticator" />
     </service>
+    <!-- Bound by the apps while a token is minted for them: it gives nothing to whoever binds it. -->
+    <service
+      android:name="net.ismou.authenticator.HubService"
+      android:exported="true" />
     <!--
       A task of its own: the browser's answer comes back to it (through `RedirectActivity`) and
       closes the tab above it. Started by this app only.

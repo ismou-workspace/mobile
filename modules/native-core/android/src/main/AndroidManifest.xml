@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- The Ismou app, bound while it mints a token (`HubConnection`). -->
+  <queries>
+    <package android:name="net.ismou.workspace" />
+  </queries>
   <!-- Turning an app's sync on, and showing how it goes. -->
   <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
   <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />

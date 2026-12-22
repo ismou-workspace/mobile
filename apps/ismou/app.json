@@ -2,14 +2,14 @@
   "expo": {
     "name": "Ismou",
     "slug": "ismou",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "ismou",
     "userInterfaceStyle": "light",
     "android": {
       "package": "net.ismou.workspace",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#1a5cdf",
         "foregroundImage": "./assets/adaptive-icon.png",
