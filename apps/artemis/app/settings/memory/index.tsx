@@ -1,6 +1,7 @@
 import type { MemoryFile } from '@ismou-workspace/artemis-contracts';
 import {
   memoryFileName,
+  useCapabilities,
   useForgetAllMemories,
   useForgetMemoryFile,
   useMemoryFiles,
@@ -15,7 +16,7 @@ import {
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { FileTextIcon, TrashIcon } from 'phosphor-react-native';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { confirm, notifyFailure } from '@/settings/confirm';
@@ -67,7 +68,10 @@ export default function MemorySettingsScreen() {
   const files = useMemoryFiles();
   const forget = useForgetMemoryFile();
   const forgetAll = useForgetAllMemories();
+  const { data: capabilities } = useCapabilities();
 
+  // Without computers there is no memory.
+  if (capabilities?.sandbox === false) return <Redirect href="/settings" />;
   if (files.isPending) return <Loading label={t.memory.loading} />;
   if (files.isError) {
     return (

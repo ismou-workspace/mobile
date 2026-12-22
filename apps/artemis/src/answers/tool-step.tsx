@@ -11,7 +11,6 @@ import { HighlightedCode } from '@ismou-workspace/mobile-ui/markdown';
 import {
   BrainIcon,
   CaretDownIcon,
-  CodeIcon,
   CursorClickIcon,
   FileTextIcon,
   GlobeIcon,
@@ -44,7 +43,6 @@ const STEP_ICONS: Record<ToolStepIcon, Icon> = {
   'page-action': CursorClickIcon,
   'web-search': MagnifyingGlassIcon,
   'web-fetch': GlobeIcon,
-  code: CodeIcon,
   terminal: TerminalWindowIcon,
   write: PencilSimpleLineIcon,
   memory: BrainIcon,

@@ -91,11 +91,12 @@ export function ActionSheet({
 }
 
 /**
- * An option of an action sheet: its icon, its label. `selected` marks the current choice of a
+ * An option of an action sheet: its icon, its label, a line under it. `selected` marks the current choice of a
  * picker; `checked` makes it a switch, on or off.
  */
 export function ActionSheetOption({
   label,
+  description,
   icon: OptionIcon,
   onPress,
   destructive = false,
@@ -104,6 +105,7 @@ export function ActionSheetOption({
   color,
 }: {
   label: string;
+  description?: string;
   icon: Icon;
   onPress: () => void;
   destructive?: boolean;
@@ -124,7 +126,12 @@ export function ActionSheetOption({
     >
       <View style={styles.optionLead}>
         <OptionIcon size={18} color={color ?? tone} />
-        <Text style={[styles.optionText, { color: tone }]}>{label}</Text>
+        <View style={styles.optionTexts}>
+          <Text style={[styles.optionText, { color: tone }]}>{label}</Text>
+          {description ? (
+            <Text style={[styles.optionDescription, { color: colors.muted }]}>{description}</Text>
+          ) : null}
+        </View>
       </View>
       {checked !== undefined ? (
         <CheckIcon size={18} color={checked ? colors.accent : 'transparent'} />
@@ -155,5 +162,7 @@ const styles = StyleSheet.create({
   option: { width: '100%', alignSelf: 'stretch', paddingVertical: 14, paddingHorizontal: 24 },
   optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   optionLead: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
+  optionTexts: { flexShrink: 1 },
   optionText: { fontSize: 16 },
+  optionDescription: { fontSize: 13 },
 });

@@ -1,7 +1,9 @@
 import {
   type ConversationFile,
   FILE_LINK_SCHEME,
+  SANDBOX_LINK_SCHEME,
   type Source,
+  sandboxLinkPath,
 } from '@ismou-workspace/artemis-contracts';
 import { Markdown } from '@ismou-workspace/mobile-ui/markdown';
 import { memo, useCallback, useMemo } from 'react';
@@ -9,8 +11,15 @@ import { AnswerFile } from './answer-file';
 import { SourceBadge } from './source-badge';
 import { visualBlocks } from './visual-blocks';
 
-/** The name a link of the answer gives a file it made (`artemis-file:report.pdf`). */
-function fileNameOf(url: string): string {
+const isFileLink = (url: string) =>
+  url.startsWith(FILE_LINK_SCHEME) || url.startsWith(SANDBOX_LINK_SCHEME);
+
+/**
+ * What a link of the answer names a file by: the name of one it made (`artemis-file:report.pdf`),
+ * the path of one of the computer (`sandbox:/home/user/report.pdf`).
+ */
+function fileKeyOf(url: string): string | undefined {
+  if (url.startsWith(SANDBOX_LINK_SCHEME)) return sandboxLinkPath(url);
   const name = url.slice(FILE_LINK_SCHEME.length);
   try {
     return decodeURIComponent(name);
@@ -23,7 +32,7 @@ export interface AnswerMarkdownProps {
   text: string;
   /** The pages the answer found, read or cited: a link to one shows as a source. */
   sources: ReadonlyMap<string, Source>;
-  /** The files the answer made, by name: a link or picture of one shows the file. */
+  /** The files it may link to (`linkedFilesOf`): a link or picture of one shows the file. */
   files: ReadonlyMap<string, ConversationFile>;
   streaming?: boolean;
   onLongPress?: () => void;
@@ -44,7 +53,10 @@ export const AnswerMarkdown = memo(function AnswerMarkdown({
   const blocks = useMemo(() => visualBlocks(onLongPress), [onLongPress]);
 
   const fileAt = useCallback(
-    (url: string) => (url.startsWith(FILE_LINK_SCHEME) ? files.get(fileNameOf(url)) : undefined),
+    (url: string) => {
+      const key = isFileLink(url) ? fileKeyOf(url) : undefined;
+      return key === undefined ? undefined : files.get(key);
+    },
     [files],
   );
 
@@ -52,7 +64,7 @@ export const AnswerMarkdown = memo(function AnswerMarkdown({
     (href: string) => {
       const source = sources.get(href);
       if (source) return <SourceBadge source={source} />;
-      if (!href.startsWith(FILE_LINK_SCHEME)) return undefined;
+      if (!isFileLink(href)) return undefined;
       // A file not kept yet (the answer is still being written) shows when it is.
       const file = fileAt(href);
       return file ? <AnswerFile file={file} onLongPress={onLongPress} /> : null;

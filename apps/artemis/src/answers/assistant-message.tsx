@@ -8,6 +8,7 @@ import {
   confirmationsOf,
   describeToolStep,
   filesOf,
+  linkedFilesOf,
   segmentsOf,
   sourcesOf,
   toolStatusOf,
@@ -117,6 +118,7 @@ export function AssistantMessage({
   const items = useMemo(() => answerItemsOf(segments, running), [segments, running]);
   const sources = useMemo(() => sourcesOf(parts), [parts]);
   const files = useMemo(() => filesOf(parts), [parts]);
+  const linked = useMemo(() => linkedFilesOf(parts), [parts]);
   const confirmations = running ? confirmationsOf(parts) : [];
   // A picture being drawn: its frame shows until it comes.
   const drawing = running
@@ -147,7 +149,7 @@ export function AssistantMessage({
           <AnswerMarkdown
             text={bubble.markdown}
             sources={sources}
-            files={files}
+            files={linked}
             streaming={running && !bubble.complete}
             onLongPress={onLongPress}
           />

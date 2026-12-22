@@ -1,4 +1,5 @@
 import { useAppSession } from '@ismou-workspace/app-client';
+import { useCapabilities } from '@ismou-workspace/artemis-contracts/client';
 import { openIsmou } from '@ismou-workspace/mobile-account';
 import { AccountAvatar, ListRow, notify, Text, useColors } from '@ismou-workspace/mobile-ui';
 import { type Href, useRouter } from 'expo-router';
@@ -9,7 +10,6 @@ import {
   type IconProps,
   PuzzlePieceIcon,
   ShieldCheckIcon,
-  SlidersHorizontalIcon,
 } from 'phosphor-react-native';
 import type { ComponentType } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -40,10 +40,10 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { administrator } = useAppSession();
   const t = useMessages();
+  // Memory lives on the person's computer: without computers, there is none.
+  const remembers = useCapabilities().data?.sandbox ?? false;
 
   const pages: { href: Href; label: string; icon: ComponentType<IconProps> }[] = [
-    { href: '/settings/general', label: t.settings.tabs.general, icon: SlidersHorizontalIcon },
-    { href: '/settings/memory', label: t.settings.tabs.memory, icon: BrainIcon },
     { href: '/settings/skills', label: t.settings.tabs.skills, icon: PuzzlePieceIcon },
     {
       href: '/settings/conversations',
@@ -51,6 +51,9 @@ export default function SettingsScreen() {
       icon: ChatsCircleIcon,
     },
   ];
+  if (remembers) {
+    pages.unshift({ href: '/settings/memory', label: t.settings.tabs.memory, icon: BrainIcon });
+  }
   if (administrator) {
     pages.push({
       href: '/settings/admin',

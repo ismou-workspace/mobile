@@ -67,8 +67,8 @@ export const fr: Translation<ArtemisMessages> = {
     /** La ligne sous le nom de l’agent pendant qu’une réponse s’écrit : ce qu’il fait maintenant. */
     status: {
       searching: 'Recherche sur le web…',
-      code: 'Exécution de code…',
-      memory: 'Consultation de sa mémoire…',
+      command: 'Exécution d’une commande…',
+      files: 'Travail sur des fichiers…',
       drawing: 'Dessin d’une image…',
       thinking: 'Réflexion…',
       working: 'Travail en cours…',
@@ -172,21 +172,10 @@ export const fr: Translation<ArtemisMessages> = {
     title: 'Réglages',
     description: 'Comment Artemis vous répond, et ce qu’il retient.',
     tabs: {
-      general: 'Général',
       memory: 'Mémoire',
       skills: 'Compétences',
       conversations: 'Conversations',
       administration: 'Administration',
-    },
-    preferences: {
-      title: 'Vos préférences',
-      description: 'Elles s’appliquent à chaque conversation que vous démarrez.',
-      loadFailed: 'Vos préférences n’ont pas pu être chargées',
-      memory: 'Retenir ce que je dis à Artemis',
-      memoryHint:
-        'Artemis note ce qu’il apprend de vous au fil des échanges, et s’en souvient dans les nouvelles conversations.',
-      saved: 'Préférences enregistrées',
-      saveFailed: 'Vos préférences n’ont pas pu être enregistrées',
     },
     memory: {
       title: 'Mémoire',
@@ -249,48 +238,100 @@ export const fr: Translation<ArtemisMessages> = {
       confirm: 'Tout oublier',
       failed: 'Artemis n’a pas pu tout oublier',
     },
-    services: {
-      title: 'Services',
+    providers: {
+      title: 'Fournisseurs',
       description:
-        'Les services qu’Artemis utilise, pour tout le monde : seuls les administrateurs les voient et les configurent.',
-      loadFailed: 'Les services n’ont pas pu être chargés',
+        'Les services externes utilisés par Artemis, pour tous les utilisateurs. Seuls les administrateurs peuvent les voir et les configurer.',
+      loadFailed: 'Les fournisseurs n’ont pas pu être chargés',
+      emptyTitle: 'Aucun fournisseur',
+      emptyDescription:
+        'Ajoutez-en un avec sa clé API : Artemis a besoin d’un fournisseur de modèles pour répondre.',
+      add: 'Ajouter un fournisseur',
+      addDescription: 'Chaque fournisseur apporte ses fonctionnalités.',
+      allAdded: 'Tous les fournisseurs sont configurés.',
       names: {
         melious: 'Melious',
-        mistral: 'Mistral',
+        mistral: 'Mistral AI',
         brave: 'Brave Search',
         openai: 'OpenAI',
-      },
-      descriptions: {
-        melious:
-          'GLM 5.3 Flash répond, recherche sur le web, exécute du code et transcrit la voix. Artemis en a besoin pour fonctionner.',
-        mistral:
-          'Les modèles de Mistral peuvent répondre à la place de ceux de Melious, au choix des administrateurs.',
-        brave:
-          'La recherche d’images, pour qu’Artemis affiche des photos et des produits dans ses réponses. Jusqu’à trois clés sont utilisées à tour de rôle : l’erreur de crédit n’apparaît que lorsqu’elles sont toutes épuisées.',
-        openai: 'Images dessinées et retouchées (GPT Image).',
+        exa: 'Exa',
+        anthropic: 'Anthropic',
+        dormice: 'Dormice',
       },
       removeDescriptions: {
         melious:
-          'Artemis ne pourra plus répondre ni transcrire la voix tant que Melious n’aura pas été reconfiguré.',
-        mistral: 'Artemis ne répondra plus avec les modèles de Mistral.',
+          'Les conversations qui utilisent un modèle Melious ne répondront plus, et sa recherche web s’arrêtera, tant qu’il n’aura pas été reconfiguré.',
+        mistral:
+          'Les conversations qui utilisent un modèle Mistral ne répondront plus tant qu’il n’aura pas été reconfiguré.',
         brave: 'Les réponses n’afficheront plus d’images ni de produits.',
-        openai: 'Artemis ne pourra plus générer d’images.',
+        openai:
+          'Artemis ne pourra plus générer d’images ni transcrire en direct, et les conversations qui utilisent un modèle OpenAI ne répondront plus.',
+        exa: 'Artemis ne cherchera plus sur le web avec Exa.',
+        anthropic:
+          'Les conversations qui utilisent un modèle Claude ne répondront plus tant qu’il n’aura pas été reconfiguré.',
+        dormice:
+          'Les ordinateurs ne fonctionneront plus, et la mémoire avec eux. Les sandboxes restent sur le serveur Dormice.',
       },
-      configured: 'Configuré',
-      notConfigured: 'Non configuré',
-      keyCount: (count: number, limit: number) => `${count} clé(s) sur ${limit} enregistrée(s)`,
-      key: 'Clé',
-      keyReplaced: 'Une nouvelle clé remplace celle enregistrée.',
-      keyTooShort: (length: number) => `${length} caractères au minimum.`,
-      saved: (name: string) => `${name} enregistré`,
-      saveFailed: 'Le service n’a pas pu être enregistré',
-      removeKey: (keyHint: string) => `Retirer la clé qui se termine par ${keyHint} ?`,
-      removeAll: 'Retirer toutes les clés',
+      keyDescriptions: {
+        melious: 'Sa clé API, depuis votre compte Melious.',
+        mistral: 'Sa clé API, depuis votre compte Mistral AI.',
+        brave:
+          'Jusqu’à trois clés sont utilisées à tour de rôle : l’erreur de crédit n’apparaît que lorsqu’elles sont toutes épuisées.',
+        openai: 'Sa clé API, depuis votre compte OpenAI.',
+        exa: 'Sa clé API, depuis votre compte Exa.',
+        anthropic: 'Sa clé API, depuis votre compte Claude Console.',
+        dormice: 'L’adresse de votre serveur Dormice et son jeton d’API.',
+      },
+      key: 'Clé API',
+      address: 'Adresse du serveur',
+      region: {
+        label: (name: string) => `Lieu d’exécution de ${name}`,
+        auto: 'Auto',
+        eu: 'Europe',
+        us: 'États-Unis',
+        price: (factor: number) => `Prix ×${String(factor).replace('.', ',')}`,
+      },
+      keyTooShort: (length: number) => `Au moins ${length} caractères.`,
+      options: (name: string) => `Gérer ${name}`,
+      replaceKey: 'Remplacer la clé',
+      addKey: 'Ajouter une clé',
+      removeKey: (keyHint: string) => `Retirer la clé qui se termine par ${keyHint}`,
+      remove: 'Retirer le fournisseur',
       keyRemoveFailed: 'La clé n’a pas pu être retirée',
+      saved: (name: string) => `${name} enregistré`,
+      saveFailed: 'Le fournisseur n’a pas pu être enregistré',
+      removeTitle: (name: string) => `Retirer ${name} ?`,
       removeKeys: (count: number) =>
         count === 1 ? 'Sa clé sera retirée.' : `Les ${count} clés seront retirées.`,
-      removeTitle: (name: string) => `Retirer ${name} ?`,
-      removeFailed: 'Le service n’a pas pu être retiré',
+      removeFailed: 'Le fournisseur n’a pas pu être retiré',
+    },
+    features: {
+      title: 'Fonctionnalités',
+      description: 'Quel fournisseur fait quoi, parmi ceux configurés ci-dessus.',
+      loadFailed: 'Les fonctionnalités n’ont pas pu être chargées',
+      none: 'Aucun fournisseur',
+      builtin: 'Intégrée au modèle',
+      saved: 'Choix enregistré',
+      saveFailed: 'Le choix n’a pas pu être enregistré',
+      names: {
+        chat: 'Réponses',
+        dictation: 'Dictée',
+        images: 'Génération d’images',
+        visuals: 'Images et produits',
+        webSearch: 'Recherche web',
+        sandbox: 'Ordinateur et mémoire',
+      },
+      descriptions: {
+        chat: 'Le modèle des nouvelles conversations. Une conversation garde celui avec lequel elle a commencé.',
+        dictation: 'OpenAI écrit pendant que vous parlez ; Melious une fois que vous avez fini.',
+        images: 'La génération et la retouche d’images.',
+        visuals: 'Les images et produits trouvés sur le web.',
+        webSearch:
+          'Chercher et lire le web. Intégrée : celle du modèle, quand il en a une ; sinon Brave ou Exa.',
+        sandbox: 'Une sandbox permanente par personne, et la mémoire qu’elle garde.',
+      },
+      price: (price: { currency: string; input: number; output: number }) =>
+        `${price.input} / ${price.output} ${price.currency} par million de tokens (entrée / sortie)`,
     },
   },
 };
