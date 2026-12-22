@@ -9,7 +9,7 @@ import type * as React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { type ConsentState, useConsentStart } from './consent-start';
 import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
-import { gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
+import { gateOfFailure, openIsmouQuietly, type PlatformGate, reasonOf } from './platform-gate';
 
 const AccountContext = createContext<IsmouAccount | null>(null);
 
@@ -20,7 +20,10 @@ export function useAccount(): IsmouAccount {
   return account;
 }
 
-type Check = { status: 'checking' } | { status: 'ready' } | { status: 'failed'; code?: string };
+type Check =
+  | { status: 'checking' }
+  | { status: 'ready' }
+  | { status: 'failed'; code?: string; reason?: string };
 
 /** Where the account stands for the scope's permission, for the consent start (`useConsentStart`). */
 function consentStateOf(account: IsmouAccount | null | undefined, check: Check): ConsentState {
@@ -56,7 +59,8 @@ export function NativeAccountProvider({ scope, renderGate, children }: NativeAcc
     setCheck({ status: 'checking' });
     getAccessToken(scope).then(
       () => current && setCheck({ status: 'ready' }),
-      (error: unknown) => current && setCheck({ status: 'failed', code: codeOf(error) }),
+      (error: unknown) =>
+        current && setCheck({ status: 'failed', code: codeOf(error), reason: reasonOf(error) }),
     );
     return () => {
       current = false;
@@ -80,7 +84,7 @@ export function NativeAccountProvider({ scope, renderGate, children }: NativeAcc
   if (check.status === 'failed') {
     // The consent is on its way in the browser: nothing to show until it comes back.
     if (check.code === 'CONSENT_REQUIRED' && !consentCard) return renderGate({ status: 'loading' });
-    return renderGate(gateOfFailure(check.code, account, retry, scope));
+    return renderGate(gateOfFailure(check.code, account, retry, scope, check.reason));
   }
   return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
 }

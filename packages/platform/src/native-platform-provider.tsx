@@ -30,7 +30,13 @@ import { AppState } from 'react-native';
 import { type ConsentState, useConsentStart } from './consent-start';
 import { useIsmouInstalled, useRetryOnReturn } from './ismou-presence';
 import { createNativeTransport, type NativeTransport } from './native-transport';
-import { codeOf, gateOfFailure, openIsmouQuietly, type PlatformGate } from './platform-gate';
+import {
+  codeOf,
+  gateOfFailure,
+  openIsmouQuietly,
+  type PlatformGate,
+  reasonOf,
+} from './platform-gate';
 
 // `crypto.randomUUID`, which the clients use for new ids, isn't in React Native's runtime.
 if (typeof globalThis.crypto?.randomUUID !== 'function') {
@@ -71,7 +77,7 @@ export function useNativePlatform(): NativePlatform {
 type Opening =
   | { status: 'opening' }
   | { status: 'open'; transport: NativeTransport }
-  | { status: 'failed'; code: string | undefined };
+  | { status: 'failed'; code: string | undefined; reason: string | undefined };
 
 /** Opens the account's session at the app: its token, then the app's address. */
 function useAppOpening(app: AppScope, account: IsmouAccount | null | undefined, attempt: number) {
@@ -90,7 +96,7 @@ function useAppOpening(app: AppScope, account: IsmouAccount | null | undefined, 
         setAppTransport(transport);
         if (current) setOpening({ status: 'open', transport });
       } catch (error) {
-        if (current) setOpening({ status: 'failed', code: codeOf(error) });
+        if (current) setOpening({ status: 'failed', code: codeOf(error), reason: reasonOf(error) });
       }
     })();
     return () => {
@@ -169,7 +175,7 @@ function AccountGate({
     // The consent is on its way in the browser: nothing to show until it comes back.
     if (opening.code === 'CONSENT_REQUIRED' && !consentCard)
       return renderGate({ status: 'loading' });
-    return renderGate(gateOfFailure(opening.code, account, retry, app));
+    return renderGate(gateOfFailure(opening.code, account, retry, app, opening.reason));
   }
   return (
     <NativePlatformContext.Provider value={{ transport: opening.transport, account }}>
@@ -192,9 +198,16 @@ function SessionGate({
   retry: () => void;
   children: React.ReactNode;
 }) {
+  const { transport } = useNativePlatform();
   const session = useQuery({
     queryKey: APP_SESSION_QUERY_KEY,
-    queryFn: ({ signal }) => fetchAppSessionState(signal),
+    queryFn: async ({ signal }) => {
+      const state = await fetchAppSessionState(signal);
+      if (state.status !== 'unauthenticated') return state;
+      // The app ended the session the device still keeps, and says so without a `401`.
+      await transport.renewSession();
+      return fetchAppSessionState(signal);
+    },
   });
   const authenticated: AuthenticatedAppSessionState | undefined =
     session.data?.status === 'authenticated' ? session.data : undefined;
@@ -208,7 +221,8 @@ function SessionGate({
     // An app no longer enrolled says so as a session it can't open: the account's Ismou has no
     // Artemis for it now.
     if (session.data?.status === 'unenrolled') return renderGate({ status: 'no-app', account });
-    return renderGate({ status: 'unreachable', account, retry: again });
+    const reason = session.error ? reasonOf(session.error) : 'The app refused the session.';
+    return renderGate({ status: 'unreachable', account, retry: again, reason });
   }
   return (
     <AppSessionContext.Provider value={authenticated}>

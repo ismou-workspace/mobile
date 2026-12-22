@@ -23,10 +23,22 @@ export type PlatformGate =
   | { status: 'consent-required'; account: IsmouAccount; openIsmou: () => Promise<void> }
   /** The account's Ismou has no such app. */
   | { status: 'no-app'; account: IsmouAccount }
-  /** The app couldn't be reached. */
-  | { status: 'unreachable'; account: IsmouAccount; retry: () => void };
+  /** The app couldn't be reached; `reason` is what failed, for whoever runs the server. */
+  | { status: 'unreachable'; account: IsmouAccount; retry: () => void; reason?: string };
 
 export { codeOf };
+
+/** What a failure says: the last line, a native module's error ends with its cause. */
+export function reasonOf(error: unknown): string | undefined {
+  const message = error instanceof Error ? error.message : undefined;
+  return (
+    message
+      ?.trim()
+      .split('\n')
+      .at(-1)
+      ?.replace(/^.*Caused by: /, '') || undefined
+  );
+}
 
 /**
  * Opens the Ismou app, asking it for the app's `scope` when one is given (the permission the app
@@ -50,6 +62,7 @@ export function gateOfFailure(
   account: IsmouAccount,
   retry: () => void,
   scope?: TokenScope,
+  reason?: string,
 ): PlatformGate {
   const openIsmouFor = () => openIsmouQuietly(scope);
   switch (code) {
@@ -64,6 +77,6 @@ export function gateOfFailure(
     case 'NO_APP':
       return { status: 'no-app', account };
     default:
-      return { status: 'unreachable', account, retry };
+      return { status: 'unreachable', account, retry, reason };
   }
 }

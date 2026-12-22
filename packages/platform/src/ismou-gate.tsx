@@ -95,7 +95,11 @@ function Step({ gate, app }: IsmouGateProps) {
       );
     case 'unreachable':
       return (
-        <StatusScreen mark={mark} title={t.unreachableTitle} description={t.unreachableDescription}>
+        <StatusScreen
+          mark={mark}
+          title={t.unreachableTitle}
+          description={[t.unreachableDescription, gate.reason].filter(Boolean).join('\n\n')}
+        >
           <Button label={t.retry} onPress={gate.retry} />
         </StatusScreen>
       );

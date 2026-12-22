@@ -12,6 +12,8 @@ const UNAUTHORIZED = 401;
 export interface NativeTransport extends AppTransport {
   /** The headers a request the client doesn't make itself (a picture) needs: the session's. */
   authorization(): Promise<Record<string, string>>;
+  /** Forgets the session at the app: the next request opens a new one. */
+  renewSession(): Promise<void>;
 }
 
 /**
@@ -64,6 +66,10 @@ export function createNativeTransport(app: AppScope, appUrl: string): NativeTran
 
     async authorization() {
       return { Authorization: `Bearer ${await getAccessToken(app)}` };
+    },
+
+    async renewSession() {
+      await invalidateAccessToken(await getAccessToken(app));
     },
   };
 }
