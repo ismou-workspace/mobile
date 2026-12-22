@@ -746,13 +746,17 @@ function entityIcon(type: OfferedType): ComponentType<IconProps> {
   };
 }
 
+/** A file that can't go: too large, unreadable without a computer, or not uploaded. */
+function isRefused({ status }: PendingAttachment): boolean {
+  return status === 'tooLarge' || status === 'unsupported' || status === 'failed';
+}
+
 /** Why a file can't go, if one can't. */
 function useRefusal(attachments: readonly PendingAttachment[]): string | undefined {
   const t = useMessages().chat;
-  const refused = attachments.find(
-    (attachment) => attachment.status === 'tooLarge' || attachment.status === 'failed',
-  );
+  const refused = attachments.find((attachment) => isRefused(attachment));
   if (!refused) return undefined;
+  if (refused.status === 'unsupported') return t.attachmentUnsupported(refused.name);
   return refused.status === 'tooLarge'
     ? t.attachmentTooLarge(refused.name, MAX_ATTACHMENT_BYTES / BYTES_PER_MEGABYTE)
     : t.attachmentFailed(refused.name, refused.error ?? t.unknownError);
@@ -775,7 +779,7 @@ function PendingChip({
       name={attachment.name}
       thumbnail={thumbnail}
       uploading={attachment.status === 'uploading'}
-      invalid={attachment.status === 'tooLarge' || attachment.status === 'failed'}
+      invalid={isRefused(attachment)}
       onRemove={onRemove}
       removeLabel={t.remove(attachment.name)}
     />

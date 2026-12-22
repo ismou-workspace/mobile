@@ -1,5 +1,6 @@
 import { MAX_SKILL_BYTES, MAX_SKILLS, type Skill } from '@ismou-workspace/artemis-contracts';
 import {
+  useCapabilities,
   useDeleteSkill,
   useSetSkillEnabled,
   useSkills,
@@ -18,6 +19,7 @@ import {
 } from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { getDocumentAsync } from 'expo-document-picker';
+import { Redirect } from 'expo-router';
 import { PuzzlePieceIcon, TrashIcon } from 'phosphor-react-native';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { confirm, notifyFailure } from '@/settings/confirm';
@@ -64,7 +66,7 @@ function SkillRow({
   );
 }
 
-/** The settings' skills page: the account's own skills, added, turned off and on, removed. */
+/** The settings' skills page: the skills on the account's computer, added, turned off and on, removed. */
 export default function SkillsSettingsScreen() {
   const t = useMessages().settings.skills;
   const shared = useSharedMessages();
@@ -73,6 +75,10 @@ export default function SkillsSettingsScreen() {
   const upload = useUploadSkill();
   const setEnabled = useSetSkillEnabled();
   const remove = useDeleteSkill();
+  const { data: capabilities } = useCapabilities();
+
+  // Skills are folders of the person's computer: without computers, there are none.
+  if (capabilities?.sandbox === false) return <Redirect href="/settings" />;
 
   if (skills.isPending) return <Loading label={t.loading} />;
   if (skills.isError) {

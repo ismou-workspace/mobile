@@ -1,6 +1,6 @@
 import { featuresOf, type Service } from '@ismou-workspace/artemis-contracts';
 import { useColors } from '@ismou-workspace/mobile-ui';
-import { CubeIcon, MagnifyingGlassIcon, OpenAiLogoIcon } from 'phosphor-react-native';
+import { CubeIcon, MagnifyingGlassIcon, OpenAiLogoIcon, ScalesIcon } from 'phosphor-react-native';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useMessages } from '@/translations';
@@ -26,10 +26,20 @@ const LOGOS = {
 };
 
 /** The providers drawn with a Phosphor icon. */
-const ICONS = { openai: OpenAiLogoIcon, exa: MagnifyingGlassIcon, dormice: CubeIcon };
+const ICONS = {
+  openai: OpenAiLogoIcon,
+  exa: MagnifyingGlassIcon,
+  typesafe: ScalesIcon,
+  dormice: CubeIcon,
+};
 
 function Logo({ service, color }: { service: Service; color: string }) {
-  if (service === 'openai' || service === 'exa' || service === 'dormice') {
+  if (
+    service === 'openai' ||
+    service === 'exa' ||
+    service === 'typesafe' ||
+    service === 'dormice'
+  ) {
     const Icon = ICONS[service];
     return <Icon size={20} color={color} />;
   }

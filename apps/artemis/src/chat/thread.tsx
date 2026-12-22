@@ -32,6 +32,8 @@ const AT_BOTTOM_PX = 60;
  * above the card. A spacer of the list itself, so scrolling to the end includes it.
  */
 const BOTTOM_ROOM = 28;
+/** Between the button back to the end and the composer. */
+const JUMP_GAP = 8;
 
 export interface ThreadProps {
   messages: readonly ArtemisUIMessage[];
@@ -41,6 +43,8 @@ export interface ThreadProps {
   /** Under the messages. */
   footer?: ReactNode;
   composer: ReactNode;
+  /** How many messages wait in the footer: one more brings the thread to its end. */
+  pendingCount?: number;
   /** Changes when the conversation does: it opens at its end again. */
   conversationKey: string;
   /** A message to bring into view (the one being edited). */
@@ -65,6 +69,7 @@ export function Thread({
   intro,
   footer,
   composer,
+  pendingCount = 0,
   conversationKey,
   focusedId,
   keyOf,
@@ -95,6 +100,8 @@ export function Thread({
   // Where the list is, from its own measures: a growing content or a shrinking view moves the end
   // without a scroll event, so the arrow is decided from all three, not from the last event alone.
   const [atBottom, setAtBottom] = useState(true);
+  // Where the composer begins: the button back to the end stands just above it, over its fade.
+  const [composerHeight, setComposerHeight] = useState(0);
   const measures = useRef({ offset: 0, content: 0, visible: 0 });
   const updateAtBottom = () => {
     const { offset, content, visible } = measures.current;
@@ -115,8 +122,8 @@ export function Thread({
   useEffect(() => {
     pinnedToEnd.current = true;
   }, [conversationKey]);
-  // A new message of the person (sent, or the answer it gets) brings the thread to its end.
-  const count = messages.length;
+  // A new message of the person (sent, waiting, or the answer it gets) brings the thread to its end.
+  const count = messages.length + pendingCount;
   const lastCount = useRef(count);
   useEffect(() => {
     if (count > lastCount.current) {
@@ -195,33 +202,38 @@ export function Thread({
               }}
             />
           )}
-          {atBottom || messages.length === 0 ? null : (
-            <View style={styles.jumpLayer} pointerEvents="box-none">
-              <Pressable
-                onPress={() => {
-                  pinnedToEnd.current = true;
-                  list.current?.scrollToEnd({ animated: true });
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t.jumpToLatest}
-                style={[
-                  styles.jump,
-                  { backgroundColor: colors.surfaceStrong, borderColor: colors.border },
-                ]}
-              >
-                <CaretDownIcon size={20} color={colors.text} />
-              </Pressable>
-            </View>
-          )}
         </View>
         <View
           onLayout={(event) => {
             sizes.current.composer = event.nativeEvent.layout.height;
+            setComposerHeight(event.nativeEvent.layout.height);
             updateFreeSpace();
           }}
         >
           {composer}
         </View>
+        {/* After the composer: drawn over the fade it lays on the messages. */}
+        {atBottom || messages.length === 0 ? null : (
+          <View
+            style={[styles.jumpLayer, { bottom: composerHeight + JUMP_GAP }]}
+            pointerEvents="box-none"
+          >
+            <Pressable
+              onPress={() => {
+                pinnedToEnd.current = true;
+                list.current?.scrollToEnd({ animated: true });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t.jumpToLatest}
+              style={[
+                styles.jump,
+                { backgroundColor: colors.surfaceStrong, borderColor: colors.border },
+              ]}
+            >
+              <CaretDownIcon size={20} color={colors.text} />
+            </Pressable>
+          </View>
+        )}
       </Animated.View>
     </View>
   );
@@ -233,12 +245,7 @@ const styles = StyleSheet.create({
   // The room at the sides and between the messages; the top and bottom rooms are the list's spacers.
   content: { paddingHorizontal: 16, gap: 16 },
   footer: { gap: 8 },
-  jumpLayer: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingBottom: 12,
-  },
+  jumpLayer: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
   jump: {
     width: 40,
     height: 40,

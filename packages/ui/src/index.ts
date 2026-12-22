@@ -31,6 +31,7 @@ export { ImageViewerHost, openImageViewer, type ViewerPicture } from './image-vi
 export { LetterMark } from './letter-mark';
 export { ListRow } from './list-row';
 export { Mascot, type MascotProps } from './mascot';
+export { NameBubble, type NameBubbleProps } from './name-bubble';
 export { EmptyState, Loading, notify } from './notice';
 export { PinBoxes } from './pin-boxes';
 export { ProgressRing } from './progress-ring';

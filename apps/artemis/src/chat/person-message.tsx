@@ -152,14 +152,21 @@ export function PersonMessage({
 
 /**
  * A person's bubble of text, on the right like a message: what they sent while an answer is
- * written (in the answer, or pending until it takes it in: `muted`, in the surface's grey).
+ * written. Until the answer takes it in (`pending`), it is only outlined, dashed.
  */
-export function PersonBubble({ text, muted = false }: { text: string; muted?: boolean }) {
+export function PersonBubble({ text, pending = false }: { text: string; pending?: boolean }) {
   const colors = useColors();
   return (
     <View style={styles.row}>
-      <View style={[styles.bubble, { backgroundColor: muted ? colors.surface : colors.user }]}>
-        <Text style={[styles.text, { color: muted ? colors.muted : colors.onUser }]}>{text}</Text>
+      <View
+        style={[
+          styles.bubble,
+          pending
+            ? [styles.dashed, { borderColor: colors.muted }]
+            : { backgroundColor: colors.user },
+        ]}
+      >
+        <Text style={[styles.text, { color: pending ? colors.muted : colors.onUser }]}>{text}</Text>
       </View>
     </View>
   );
@@ -194,4 +201,5 @@ const styles = StyleSheet.create({
   reactionEmoji: { fontSize: 14, lineHeight: 14 },
   text: { fontSize: 16, lineHeight: 22 },
   handle: { width: 48, height: 8 },
+  dashed: { borderWidth: 1, borderStyle: 'dashed' },
 });

@@ -85,7 +85,14 @@ export function Sidebar() {
       </Pressable>
 
       <FlatList
-        data={sideChatsOpen ? sideChats : []}
+        // Folded, the section keeps the side chat on screen.
+        data={
+          sideChatsOpen
+            ? sideChats
+            : sideChats.filter((conversation) =>
+                isShown({ kind: 'conversation', conversationId: conversation.id }, panel),
+              )
+        }
         keyExtractor={(conversation) => conversation.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}

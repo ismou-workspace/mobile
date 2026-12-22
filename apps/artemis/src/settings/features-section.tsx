@@ -3,6 +3,7 @@ import {
   FeatureProviderSchema,
   type FeatureSetting,
   type ModelPrice,
+  ReasoningChoiceSchema,
 } from '@ismou-workspace/artemis-contracts';
 import {
   useFeatures,
@@ -20,7 +21,7 @@ import {
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { CpuIcon, PlugsIcon } from 'phosphor-react-native';
+import { BrainIcon, CpuIcon, PlugsIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { useMessages } from '../translations';
@@ -35,7 +36,7 @@ interface Choice {
 
 /** A feature, those that can do it, and the one that does. */
 interface Row {
-  feature: 'chat' | Feature;
+  feature: 'chat' | 'reasoning' | Feature;
   value: string | undefined;
   choices: Choice[];
   choose: (value: string) => void;
@@ -65,26 +66,47 @@ export function FeaturesSection() {
     onError: (error: Error) => notifyFailure(t.saveFailed, error),
   };
 
+  const chatModels = models.data?.models.filter((model) => model.role === 'chat') ?? [];
+  // The model of new conversations: the one chosen, else the first.
+  const chat =
+    chatModels.find((model) => model.ref === models.data?.selected.chat) ?? chatModels[0];
+
   const rows: Row[] =
     models.data && features.data
       ? [
           {
             feature: 'chat',
             value: models.data.selected.chat ?? undefined,
-            choices: models.data.models
-              .filter((model) => model.role === 'chat')
-              .map((model) => ({
-                value: model.ref,
-                label: model.name,
-                description: [
-                  providerNames[model.provider],
-                  model.price && t.price(model.price as ModelPrice),
-                ]
-                  .filter(Boolean)
-                  .join(' · '),
-              })),
+            choices: chatModels.map((model) => ({
+              value: model.ref,
+              label: model.name,
+              description: [
+                providerNames[model.provider],
+                model.price && t.price(model.price as ModelPrice),
+              ]
+                .filter(Boolean)
+                .join(' · '),
+            })),
             choose: (chat) => selectModel.mutate({ chat }, done),
           },
+          // How hard that model reasons, when it can be told.
+          ...(chat && chat.reasoningChoices.length > 0
+            ? [
+                {
+                  feature: 'reasoning' as const,
+                  value: chat.reasoning,
+                  choices: chat.reasoningChoices.map((choice) => ({
+                    value: choice,
+                    label: t.levels[choice],
+                  })),
+                  choose: (value: string) =>
+                    selectModel.mutate(
+                      { reasoning: { ref: chat.ref, level: ReasoningChoiceSchema.parse(value) } },
+                      done,
+                    ),
+                },
+              ]
+            : []),
           ...features.data.map(
             ({ feature, providers, selected }: FeatureSetting): Row => ({
               feature,
@@ -142,7 +164,13 @@ export function FeaturesSection() {
                 key={choice.value}
                 label={choice.label}
                 description={choice.description}
-                icon={row.feature === 'chat' ? CpuIcon : PlugsIcon}
+                icon={
+                  row.feature === 'chat'
+                    ? CpuIcon
+                    : row.feature === 'reasoning'
+                      ? BrainIcon
+                      : PlugsIcon
+                }
                 selected={current(row)?.value === choice.value}
                 onPress={() => {
                   setOpen(false);

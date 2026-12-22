@@ -2,13 +2,11 @@ import type { MemoryFile } from '@ismou-workspace/artemis-contracts';
 import {
   memoryFileName,
   useCapabilities,
-  useForgetAllMemories,
   useForgetMemoryFile,
   useMemoryFiles,
 } from '@ismou-workspace/artemis-contracts/client';
 import {
   BarButton,
-  Button,
   EmptyState,
   ListRow,
   Loading,
@@ -67,7 +65,6 @@ export default function MemorySettingsScreen() {
   const colors = useColors();
   const files = useMemoryFiles();
   const forget = useForgetMemoryFile();
-  const forgetAll = useForgetAllMemories();
   const { data: capabilities } = useCapabilities();
 
   // Without computers there is no memory.
@@ -96,18 +93,6 @@ export default function MemorySettingsScreen() {
     });
   };
 
-  const askForgetAll = () =>
-    confirm({
-      title: t.forgetAll.title,
-      message: t.forgetAll.description,
-      confirmLabel: t.forgetAll.confirm,
-      cancelLabel: shared.common.cancel,
-      onConfirm: () =>
-        forgetAll.mutate(undefined, {
-          onError: (error) => notifyFailure(t.forgetAll.failed, error),
-        }),
-    });
-
   return (
     <SettingsList>
       <SettingsSection title={t.memory.title} description={t.memory.description}>
@@ -128,19 +113,6 @@ export default function MemorySettingsScreen() {
             />
           ))
         )}
-      </SettingsSection>
-      <SettingsSection
-        title={t.forgetAll.sectionTitle}
-        description={t.forgetAll.sectionDescription}
-        danger
-      >
-        <Button
-          label={t.forgetAll.open}
-          tone="destructive"
-          busy={forgetAll.isPending}
-          disabled={files.data.length === 0}
-          onPress={askForgetAll}
-        />
       </SettingsSection>
     </SettingsList>
   );
