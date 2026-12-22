@@ -76,7 +76,9 @@ export function ArtemisEmblem({ active = false, status }: { active?: boolean; st
   }, [status]);
   return (
     <View style={styles.emblem}>
-      <ArtemisMark size={112} active={active} />
+      <View style={styles.mark}>
+        <ArtemisMark size={112} active={active} />
+      </View>
       <Animated.View
         layout={GROW}
         onLayout={(event) => {
@@ -101,10 +103,12 @@ export function ArtemisEmblem({ active = false, status }: { active?: boolean; st
 
 const styles = StyleSheet.create({
   emblem: { alignItems: 'center' },
-  // Right under the mascot's body: the body ends 82px down the 112px picture, the bubble starts there.
+  // Over the bubble: `elevation` too, or Android draws the bubble, which has one, above it.
+  mark: { zIndex: 1, elevation: 3 },
+  // The mascot's foot stands on it: the body ends 82px down the 112px picture, the bubble starts 4px above.
   // Clipped to the bubble, so the status line grows out of it, never over it.
   label: {
-    marginTop: -30,
+    marginTop: -34,
     maxWidth: 240,
     alignItems: 'center',
     overflow: 'hidden',
