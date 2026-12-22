@@ -2,14 +2,14 @@
   "expo": {
     "name": "Artemis",
     "slug": "artemis",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "ismou-artemis",
     "userInterfaceStyle": "light",
     "android": {
       "package": "net.ismou.artemis",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#d40ebb",
         "foregroundImage": "./assets/adaptive-icon.png",

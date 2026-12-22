@@ -41,10 +41,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   interpolateColor,
+  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -64,6 +65,9 @@ const HOLD_MS = 250;
 /** How far outside a button the finger still counts as on it. */
 const HIT_SLOP = 4;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
+const TOOLBAR_GAP = 6;
+/** How long the text takes to move between the line and the whole width. */
+const MOVE_MS = 180;
 
 type ViewRef = ComponentRef<typeof View>;
 /** The buttons a held finger can end on while dictating. */
@@ -104,9 +108,23 @@ export function editTint(accent: string): string {
   return /^#[0-9a-f]{6}$/i.test(accent) ? `${accent}26` : accent;
 }
 
-function joinText(current: string, addition: string): string {
-  if (!current.trim()) return addition;
-  return `${current.trimEnd()} ${addition}`;
+/** `addition` as it will sit in `text` at `at`: what comes before, it (spaced), what comes after. */
+function around(text: string, at: number, addition: string) {
+  const index = Math.min(Math.max(at, 0), text.length);
+  const before = text.slice(0, index);
+  const after = text.slice(index);
+  return {
+    before,
+    lead: before && !/\s$/.test(before) ? ' ' : '',
+    addition,
+    trail: after && !/^\s/.test(after) ? ' ' : '',
+    after,
+  };
+}
+
+function insertAt(text: string, at: number, addition: string): string {
+  const parts = around(text, at, addition);
+  return `${parts.before}${parts.lead}${addition}${parts.trail}${parts.after}`;
 }
 
 export interface ComposerProps {
@@ -137,10 +155,11 @@ const BOTTOM_ROOM = 20;
 const FADE_HEIGHT = 28;
 
 /**
- * Where the person writes, as on the web: a rounded card, the text across it, a toolbar under
- * it. Attach on the left; dictate and send on the right. While dictating, the card turns to the
- * primary and its toolbar reads cancel, the live waveform, stop (the text goes in the field) and
- * send. A tap on dictate leaves it running; holding it dictates while the finger is down, and
+ * Where the person writes, as on the web: a rounded card, one line — attach on the left, the
+ * text, dictate and send on the right. Outgrown, the text takes the card's width above that row.
+ * While dictating, the card turns to the primary, the text stays across it with what is heard
+ * where it goes, and the row under it reads cancel, the live waveform, stop (the text goes in
+ * the field) and send. A tap on dictate leaves it running; holding it dictates while the finger is down, and
  * lifting it on cancel, stop or send does that (anywhere else, stop). Editing a message happens
  * here too: the card then sits in a tinted frame saying so, with its close button.
  */
@@ -161,7 +180,8 @@ export function Composer({
   const t = useMessages();
   const insets = useSafeAreaInsets();
   const placeholder = placeholderOf ?? t.chat.placeholder;
-  const canDictate = useCapabilities().data?.dictation ?? false;
+  const dictationMode = useCapabilities().data?.dictation ?? null;
+  const canDictate = dictationMode !== null;
   const [text, setText] = useState('');
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -227,9 +247,30 @@ export function Composer({
     transform: [{ translateX: (1 - sendProgress.value) * SEND_SLOT }],
   }));
 
-  // Dictation.
-  const dictation = useDictation(notify);
+  // Dictation: its text goes at the caret, at the end when the field had no focus.
+  const selection = useRef(0);
+  const [insertion, setInsertion] = useState(0);
+  const textRef = useRef(text);
+  textRef.current = text;
+  const dictation = useDictation(dictationMode, notify, (heard) => {
+    if (heard.trim()) setText(insertAt(textRef.current, insertion, heard.trim()));
+  });
   const { voice } = dictation;
+  const startDictation = () => {
+    const at = inputRef.current?.isFocused() ? selection.current : textRef.current.length;
+    setInsertion(at);
+    return dictation.start();
+  };
+
+  // The line's room for the text, between the buttons: outgrown, the text takes the width.
+  const [leftWidth, setLeftWidth] = useState(0);
+  const [rightWidth, setRightWidth] = useState(0);
+  const [cardWidth, setCardWidth] = useState(0);
+  const [lines, setLines] = useState(1);
+  const room = cardWidth - leftWidth - rightWidth - TOOLBAR_GAP * 2;
+  const full = voice !== 'idle' || text.includes('\n') || (room > 0 && lines > 1);
+  const preview = voice === 'idle' ? null : around(text, insertion, dictation.heard);
+  const previewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [hover, setHover] = useState<Target | null>(null);
   const press = useRef<Press | null>(null);
   // What a press lifted before recording started wants (the microphone's permission dialog).
@@ -240,12 +281,10 @@ export function Composer({
   const sendRef = useRef<ViewRef>(null);
   const inverted = voice !== 'idle';
   const tone = inverted ? colors.accentText : colors.muted;
-  const textRef = useRef(text);
-  textRef.current = text;
 
   const finishVoice = async (andSend: boolean) => {
     const dictated = await dictation.finish();
-    const next = dictated ? joinText(textRef.current, dictated) : textRef.current;
+    const next = dictated ? insertAt(textRef.current, insertion, dictated) : textRef.current;
     setText(next);
     if (andSend && next.trim()) submit(next);
   };
@@ -320,7 +359,7 @@ export function Composer({
       }
     }, HOLD_MS);
     press.current = next;
-    void dictation.start().then((started) => {
+    void startDictation().then((started) => {
       if (!started) pendingEnd.current = null;
     });
   };
@@ -463,129 +502,193 @@ export function Composer({
             <Text style={[styles.refusal, { color: colors.danger }]}>{refusal}</Text>
           ) : null}
 
-          <View style={styles.toolbar}>
-            <View style={styles.group}>
+          {/* The text's width on one line, measured. */}
+          <View
+            pointerEvents="none"
+            style={styles.measure}
+            onLayout={(event) => setCardWidth(event.nativeEvent.layout.width)}
+          >
+            <Text
+              style={[styles.input, styles.mirror, { width: Math.max(0, room) }]}
+              onTextLayout={(event) => setLines(event.nativeEvent.lines.length)}
+            >
+              {text}
+            </Text>
+          </View>
+
+          <View>
+            {/* The text: on the toolbar's line, between its buttons; outgrown or dictated, above
+                it. The same field either way, so it keeps its focus. */}
+            <Animated.View
+              layout={LinearTransition.duration(MOVE_MS)}
+              style={
+                full
+                  ? styles.fullText
+                  : [
+                      styles.lineText,
+                      {
+                        marginLeft: leftWidth + TOOLBAR_GAP,
+                        marginRight: rightWidth + TOOLBAR_GAP,
+                      },
+                    ]
+              }
+            >
+              <TextInput
+                ref={inputRef}
+                value={text}
+                onChangeText={setText}
+                onSelectionChange={(event) => {
+                  selection.current = event.nativeEvent.selection.end;
+                }}
+                editable={voice === 'idle'}
+                placeholder={placeholder}
+                placeholderTextColor={colors.muted}
+                accessibilityLabel={editing ? t.chat.editMessage : placeholder}
+                multiline
+                style={[styles.input, { color: colors.text }, preview && styles.hidden]}
+              />
+              {preview ? (
+                <ScrollView
+                  ref={previewRef}
+                  style={styles.preview}
+                  onContentSizeChange={() => {
+                    if (!preview.after) previewRef.current?.scrollToEnd();
+                  }}
+                >
+                  <Text style={[styles.input, { color: colors.accentText }]}>
+                    {preview.before}
+                    {preview.lead}
+                    {preview.addition ? (
+                      <Text style={[styles.heard, { color: colors.accentText }]}>
+                        {preview.addition}
+                      </Text>
+                    ) : (
+                      <MicrophoneIcon size={16} color={colors.accentText} style={styles.heard} />
+                    )}
+                    {preview.trail}
+                    {preview.after}
+                  </Text>
+                </ScrollView>
+              ) : null}
+            </Animated.View>
+
+            <View style={styles.toolbar} pointerEvents="box-none">
+              <View
+                style={styles.group}
+                onLayout={(event) => setLeftWidth(event.nativeEvent.layout.width)}
+              >
+                {voice !== 'idle' ? (
+                  <IconButton
+                    buttonRef={cancelRef}
+                    icon={XIcon}
+                    label={t.thread.cancelDictation}
+                    tone={tone}
+                    onPress={() => void cancelVoice()}
+                    disabled={voice === 'transcribing'}
+                    highlighted={hover === 'cancel'}
+                  />
+                ) : editing ? null : (
+                  <IconButton
+                    icon={PlusIcon}
+                    label={t.chat.attach}
+                    tone={tone}
+                    onPress={() => setAttaching(true)}
+                    disabled={disabled}
+                  />
+                )}
+              </View>
+
               {voice !== 'idle' ? (
-                <IconButton
-                  buttonRef={cancelRef}
-                  icon={XIcon}
-                  label={t.thread.cancelDictation}
-                  tone={tone}
-                  onPress={() => void cancelVoice()}
-                  disabled={voice === 'transcribing'}
-                  highlighted={hover === 'cancel'}
-                />
-              ) : editing ? null : (
-                <IconButton
-                  icon={PlusIcon}
-                  label={t.chat.attach}
-                  tone={tone}
-                  onPress={() => setAttaching(true)}
-                  disabled={disabled}
-                />
-              )}
-            </View>
-
-            {/* The text sits between the buttons: alone on one line it is a single row; as it grows the
-                buttons stay on its last line. */}
-            <View style={styles.middle}>
-              {voice === 'idle' ? (
-                <TextInput
-                  ref={inputRef}
-                  value={text}
-                  onChangeText={setText}
-                  placeholder={placeholder}
-                  placeholderTextColor={inverted ? colors.accentText : colors.muted}
-                  accessibilityLabel={editing ? t.chat.editMessage : placeholder}
-                  multiline
-                  style={[styles.input, { color: inverted ? colors.accentText : colors.text }]}
-                />
-              ) : (
-                <DictationWaveform
-                  recorder={dictation.recorder}
-                  transcribing={voice === 'transcribing'}
-                  tone={colors.accentText}
-                />
-              )}
-            </View>
-
-            <View style={[styles.group, voice !== 'idle' && styles.dictating]}>
-              {canDictate ? (
-                <GestureDetector gesture={pressGesture}>
-                  <Animated.View
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      voice === 'idle' ? t.thread.dictate : t.thread.stopDictation
-                    }
-                    accessibilityHint={voice === 'idle' ? t.thread.dictateHint : undefined}
-                    style={[
-                      styles.iconButton,
-                      voice === 'idle' && dictateStyle,
-                      voice === 'transcribing' && styles.faded,
-                    ]}
-                  >
-                    <View ref={stopRef} collapsable={false} style={styles.fill}>
-                      <Lift active={hover === 'stop'} style={styles.fill}>
-                        {voice === 'idle' ? (
-                          <MicrophoneIcon
-                            size={ICON_SIZE}
-                            color={sendShown ? colors.muted : colors.accentText}
-                          />
-                        ) : (
-                          <StopIcon size={14} color={tone} weight="fill" />
-                        )}
-                      </Lift>
-                    </View>
-                  </Animated.View>
-                </GestureDetector>
+                <View style={styles.middle}>
+                  <DictationWaveform
+                    meter={dictation.meter}
+                    transcribing={voice === 'transcribing'}
+                    tone={colors.accentText}
+                  />
+                </View>
               ) : null}
 
-              {voice !== 'idle' ? (
-                <Pressable
-                  ref={sendRef}
-                  onPress={() => void finishVoice(true)}
-                  disabled={voice === 'transcribing'}
-                  accessibilityRole="button"
-                  accessibilityLabel={t.thread.sendDictation}
-                  style={[styles.send, voice === 'transcribing' && styles.faded]}
-                >
-                  <Lift
-                    active={hover === 'send'}
-                    style={[styles.send, { backgroundColor: colors.accentText }]}
+              <View
+                style={[styles.group, voice !== 'idle' && styles.dictating]}
+                onLayout={(event) => setRightWidth(event.nativeEvent.layout.width)}
+              >
+                {canDictate ? (
+                  <GestureDetector gesture={pressGesture}>
+                    <Animated.View
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        voice === 'idle' ? t.thread.dictate : t.thread.stopDictation
+                      }
+                      accessibilityHint={voice === 'idle' ? t.thread.dictateHint : undefined}
+                      style={[
+                        styles.iconButton,
+                        voice === 'idle' && dictateStyle,
+                        voice === 'transcribing' && styles.faded,
+                      ]}
+                    >
+                      <View ref={stopRef} collapsable={false} style={styles.fill}>
+                        <Lift active={hover === 'stop'} style={styles.fill}>
+                          {voice === 'idle' ? (
+                            <MicrophoneIcon
+                              size={ICON_SIZE}
+                              color={sendShown ? colors.muted : colors.accentText}
+                            />
+                          ) : (
+                            <StopIcon size={14} color={tone} weight="fill" />
+                          )}
+                        </Lift>
+                      </View>
+                    </Animated.View>
+                  </GestureDetector>
+                ) : null}
+
+                {voice !== 'idle' ? (
+                  <Pressable
+                    ref={sendRef}
+                    onPress={() => void finishVoice(true)}
+                    disabled={voice === 'transcribing'}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.thread.sendDictation}
+                    style={[styles.send, voice === 'transcribing' && styles.faded]}
                   >
-                    <ArrowUpIcon size={ICON_SIZE} color={colors.accent} weight="bold" />
-                  </Lift>
-                </Pressable>
-              ) : (
-                <Animated.View style={[styles.sendSlot, sendSlotStyle]}>
-                  <Animated.View style={[styles.sendInner, sendInnerStyle]}>
-                    {stopping ? (
-                      <Pressable
-                        onPress={onStop}
-                        accessibilityRole="button"
-                        accessibilityLabel={t.thread.stop}
-                        style={[styles.send, { backgroundColor: colors.text }]}
-                      >
-                        <StopIcon size={14} color={colors.background} weight="fill" />
-                      </Pressable>
-                    ) : (
-                      <Pressable
-                        onPress={() => submit()}
-                        disabled={!canSend}
-                        accessibilityRole="button"
-                        accessibilityLabel={t.chat.send}
-                        style={[
-                          styles.send,
-                          { backgroundColor: colors.accent },
-                          !canSend && styles.faded,
-                        ]}
-                      >
-                        <ArrowUpIcon size={ICON_SIZE} color={colors.accentText} weight="bold" />
-                      </Pressable>
-                    )}
+                    <Lift
+                      active={hover === 'send'}
+                      style={[styles.send, { backgroundColor: colors.accentText }]}
+                    >
+                      <ArrowUpIcon size={ICON_SIZE} color={colors.accent} weight="bold" />
+                    </Lift>
+                  </Pressable>
+                ) : (
+                  <Animated.View style={[styles.sendSlot, sendSlotStyle]}>
+                    <Animated.View style={[styles.sendInner, sendInnerStyle]}>
+                      {stopping ? (
+                        <Pressable
+                          onPress={onStop}
+                          accessibilityRole="button"
+                          accessibilityLabel={t.thread.stop}
+                          style={[styles.send, { backgroundColor: colors.text }]}
+                        >
+                          <StopIcon size={14} color={colors.background} weight="fill" />
+                        </Pressable>
+                      ) : (
+                        <Pressable
+                          onPress={() => submit()}
+                          disabled={!canSend}
+                          accessibilityRole="button"
+                          accessibilityLabel={t.chat.send}
+                          style={[
+                            styles.send,
+                            { backgroundColor: colors.accent },
+                            !canSend && styles.faded,
+                          ]}
+                        >
+                          <ArrowUpIcon size={ICON_SIZE} color={colors.accentText} weight="bold" />
+                        </Pressable>
+                      )}
+                    </Animated.View>
                   </Animated.View>
-                </Animated.View>
-              )}
+                )}
+              </View>
             </View>
           </View>
         </View>
@@ -753,7 +856,22 @@ const styles = StyleSheet.create({
     paddingBottom: 7,
     textAlignVertical: 'top',
   },
-  toolbar: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  // Without a waveform, its buttons stand at both ends, the line's text between them.
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: TOOLBAR_GAP,
+  },
+  // On the line: pulled down under the toolbar, which lets touches through to it.
+  lineText: { marginBottom: -36 },
+  fullText: { marginBottom: 6 },
+  // Out of the card's flow (no gap for it), across its width.
+  measure: { position: 'absolute', top: 0, left: 10, right: 10, height: 0, overflow: 'hidden' },
+  mirror: { position: 'absolute', opacity: 0, maxHeight: undefined },
+  hidden: { display: 'none' },
+  preview: { maxHeight: 124 },
+  heard: { fontStyle: 'italic', opacity: 0.65 },
   // No gap here: a gap would count the send slot while it's empty.
   group: { flexDirection: 'row', alignItems: 'center' },
   dictating: { gap: 6 },
