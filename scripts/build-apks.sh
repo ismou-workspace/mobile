@@ -36,7 +36,9 @@ build_app() {
     (cd "apps/$app" && CI=1 node ../../node_modules/expo/bin/cli prebuild --platform android --no-install)
   fi
   # lintVital only re-checks what the typecheck and the tests already did.
-  (cd "apps/$app/android" && ./gradlew :app:assembleRelease --console=plain --build-cache --parallel \
+  # The bundle is always redone: Gradle only watches the app's folder, not the packages it bundles.
+  (cd "apps/$app/android" && ./gradlew :app:createBundleReleaseJsAndAssets --rerun :app:assembleRelease \
+    --console=plain --build-cache --parallel \
     -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease \
     -Pandroid.enableMinifyInReleaseBuilds="$minify" -Pandroid.enableShrinkResourcesInReleaseBuilds="$minify" \
     -PreactNativeArchitectures=arm64-v8a \
