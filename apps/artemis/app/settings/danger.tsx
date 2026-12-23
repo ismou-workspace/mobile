@@ -1,5 +1,4 @@
 import {
-  useCapabilities,
   useDeleteAllConversations,
   useForgetAllMemories,
   useMemoryFiles,
@@ -47,8 +46,6 @@ function ForgetEverything() {
  * Artemis remembers forgotten.
  */
 export default function DangerSettingsScreen() {
-  // Without computers there is no memory to forget.
-  const hasComputer = useCapabilities().data?.sandbox ?? false;
   const t = useMessages().settings.conversations;
   const shared = useSharedMessages();
   const router = useRouter();
@@ -76,7 +73,7 @@ export default function DangerSettingsScreen() {
       <SettingsSection danger title={t.title} description={t.description}>
         <Button label={t.open} tone="destructive" onPress={askDelete} busy={remove.isPending} />
       </SettingsSection>
-      {hasComputer ? <ForgetEverything /> : null}
+      <ForgetEverything />
     </SettingsPage>
   );
 }

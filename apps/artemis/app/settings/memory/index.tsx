@@ -1,10 +1,5 @@
 import type { MemoryFile } from '@ismou-workspace/artemis-contracts';
-import {
-  memoryFileName,
-  useCapabilities,
-  useForgetMemoryFile,
-  useMemoryFiles,
-} from '@ismou-workspace/artemis-contracts/client';
+import { useForgetMemoryFile, useMemoryFiles } from '@ismou-workspace/artemis-contracts/client';
 import {
   BarButton,
   EmptyState,
@@ -14,7 +9,7 @@ import {
   useColors,
 } from '@ismou-workspace/mobile-ui';
 import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
-import { Redirect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { FileTextIcon, TrashIcon } from 'phosphor-react-native';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { confirm, notifyFailure } from '@/settings/confirm';
@@ -35,7 +30,7 @@ function MemoryRow({
   const colors = useColors();
   const locale = useLocale();
   const router = useRouter();
-  const name = memoryFileName(file.path);
+  const { name } = file;
   const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
     new Date(file.updatedAt),
   );
@@ -44,7 +39,7 @@ function MemoryRow({
       title={name}
       description={t.updated(updated)}
       icon={FileTextIcon}
-      onPress={() => router.push({ pathname: '/settings/memory/[id]', params: { id: file.id } })}
+      onPress={() => router.push({ pathname: '/settings/memory/[name]', params: { name } })}
       trailing={
         forgetting ? (
           <ActivityIndicator color={colors.muted} />
@@ -65,10 +60,7 @@ export default function MemorySettingsScreen() {
   const colors = useColors();
   const files = useMemoryFiles();
   const forget = useForgetMemoryFile();
-  const { data: capabilities } = useCapabilities();
 
-  // Without computers there is no memory.
-  if (capabilities?.sandbox === false) return <Redirect href="/settings" />;
   if (files.isPending) return <Loading label={t.memory.loading} />;
   if (files.isError) {
     return (
@@ -81,13 +73,12 @@ export default function MemorySettingsScreen() {
   }
 
   const askForget = (file: MemoryFile) => {
-    const name = memoryFileName(file.path);
     confirm({
-      title: t.memory.forget(name),
+      title: t.memory.forget(file.name),
       confirmLabel: shared.common.remove,
       cancelLabel: shared.common.cancel,
       onConfirm: () =>
-        forget.mutate(file.id, {
+        forget.mutate(file.name, {
           onError: (error) => notifyFailure(t.memory.forgetFailed, error),
         }),
     });
@@ -106,9 +97,9 @@ export default function MemorySettingsScreen() {
         ) : (
           files.data.map((file) => (
             <MemoryRow
-              key={file.id}
+              key={file.name}
               file={file}
-              forgetting={forget.isPending && forget.variables === file.id}
+              forgetting={forget.isPending && forget.variables === file.name}
               onForget={() => askForget(file)}
             />
           ))

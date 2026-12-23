@@ -1,9 +1,5 @@
 import { MAX_MEMORY_FILE_LENGTH, type MemoryFileContent } from '@ismou-workspace/artemis-contracts';
-import {
-  memoryFileName,
-  useMemoryFile,
-  useWriteMemoryFile,
-} from '@ismou-workspace/artemis-contracts/client';
+import { useMemoryFile, useWriteMemoryFile } from '@ismou-workspace/artemis-contracts/client';
 import { Button, EmptyState, Field, Loading } from '@ismou-workspace/mobile-ui';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,7 +19,7 @@ function MemoryFileForm({ file }: { file: MemoryFileContent }) {
 
   const submit = () =>
     write.mutate(
-      { fileId: file.id, content },
+      { name: file.name, content },
       {
         onSuccess: () => router.back(),
         onError: (error) => notifyFailure(t.saveFailed, error),
@@ -31,7 +27,7 @@ function MemoryFileForm({ file }: { file: MemoryFileContent }) {
     );
 
   return (
-    <SettingsSection title={memoryFileName(file.path)} description={t.fileDescription}>
+    <SettingsSection title={file.name} description={t.fileDescription}>
       <Field
         label={t.content}
         value={content}
@@ -52,10 +48,10 @@ function MemoryFileForm({ file }: { file: MemoryFileContent }) {
 
 /** The settings' page of one file of memory. */
 export default function MemoryFileScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { name } = useLocalSearchParams<{ name: string }>();
   const t = useMessages().settings.memory;
   const shared = useSharedMessages();
-  const file = useMemoryFile(id);
+  const file = useMemoryFile(name);
 
   if (file.isPending) return <Loading label={t.loading} />;
   if (file.isError) {
@@ -69,7 +65,7 @@ export default function MemoryFileScreen() {
   }
   return (
     <>
-      <Stack.Screen options={{ title: memoryFileName(file.data.path) }} />
+      <Stack.Screen options={{ title: file.data.name }} />
       <SettingsPage>
         <MemoryFileForm file={file.data} />
       </SettingsPage>

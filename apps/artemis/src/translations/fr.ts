@@ -275,7 +275,7 @@ export const fr: Translation<ArtemisMessages> = {
         anthropic:
           'Les conversations qui utilisent un modèle Claude ne répondront plus tant qu’il n’aura pas été reconfiguré.',
         dormice:
-          'Les ordinateurs ne fonctionneront plus, et la mémoire avec eux. Les sandboxes restent sur le serveur Dormice.',
+          'Les ordinateurs ne fonctionneront plus, et les skills avec eux. Les sandboxes restent sur le serveur Dormice.',
       },
       keyDescriptions: {
         melious: 'Sa clé API, depuis votre compte Melious.',
@@ -336,7 +336,7 @@ export const fr: Translation<ArtemisMessages> = {
         images: 'Génération d’images',
         visuals: 'Images et produits',
         webSearch: 'Recherche web',
-        sandbox: 'Ordinateur et mémoire',
+        sandbox: 'Ordinateur et skills',
       },
       descriptions: {
         chat: 'Le modèle des nouvelles conversations. Une conversation garde celui avec lequel elle a commencé.',
@@ -346,7 +346,7 @@ export const fr: Translation<ArtemisMessages> = {
         visuals: 'Les images et produits trouvés sur le web.',
         webSearch:
           'Chercher et lire le web. Intégrée : celle du modèle, quand il en a une ; sinon Brave ou Exa.',
-        sandbox: 'Une sandbox permanente par personne, et la mémoire qu’elle garde.',
+        sandbox: 'Une sandbox permanente par personne, et les skills qu’elle garde.',
       },
       price: (price: { currency: string; input: number; output: number }) =>
         `${price.input} / ${price.output} ${price.currency} par million de tokens (entrée / sortie)`,

@@ -40,15 +40,14 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { administrator } = useAppSession();
   const t = useMessages();
-  // Memory and skills live on the person's computer: without computers, there are none.
+  // Skills live on the person's computer: without computers, there are none.
   const hasComputer = useCapabilities().data?.sandbox ?? false;
 
-  const pages: { href: Href; label: string; icon: ComponentType<IconProps> }[] = [];
+  const pages: { href: Href; label: string; icon: ComponentType<IconProps> }[] = [
+    { href: '/settings/memory', label: t.settings.tabs.memory, icon: BrainIcon },
+  ];
   if (hasComputer) {
-    pages.push(
-      { href: '/settings/memory', label: t.settings.tabs.memory, icon: BrainIcon },
-      { href: '/settings/skills', label: t.settings.tabs.skills, icon: PuzzlePieceIcon },
-    );
+    pages.push({ href: '/settings/skills', label: t.settings.tabs.skills, icon: PuzzlePieceIcon });
   }
   pages.push({ href: '/settings/danger', label: t.settings.tabs.danger, icon: WarningIcon });
   if (administrator) {

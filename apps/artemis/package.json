@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/mobile-artemis",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Artemis on Android: the assistant of Ismou, signed in with the device's Ismou account.",
   "main": "expo-router/entry",
