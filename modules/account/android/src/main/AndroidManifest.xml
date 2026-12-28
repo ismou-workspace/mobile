@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The Ismou apps: the launcher opens them (`openApp`), and the Ismou app signs the account in. -->
+  <queries>
+    <package android:name="net.ismou.workspace" />
+    <package android:name="net.ismou.artemis" />
+    <package android:name="net.ismou.contacts" />
+    <package android:name="net.ismou.pass" />
+  </queries>
+</manifest>

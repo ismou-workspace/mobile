@@ -1,0 +1,100 @@
+{
+  "format": "pass-passkey-vectors/1",
+  "source": "pass/extension/src/background/authenticator.ts (createPasskey, assertPasskey, rpIdAllowed) at generation time",
+  "rpIdAllowed": [
+    {
+      "rpId": "example.com",
+      "origin": "https://login.example.com",
+      "allowed": true
+    },
+    {
+      "rpId": "login.example.com",
+      "origin": "https://login.example.com",
+      "allowed": true
+    },
+    {
+      "rpId": "example.com",
+      "origin": "http://login.example.com",
+      "allowed": false
+    },
+    {
+      "rpId": "example.com",
+      "origin": "https://evil-example.com",
+      "allowed": false
+    },
+    {
+      "rpId": "com",
+      "origin": "https://example.com",
+      "allowed": false
+    },
+    {
+      "rpId": "co.uk",
+      "origin": "https://example.co.uk",
+      "allowed": false
+    },
+    {
+      "rpId": "example.co.uk",
+      "origin": "https://shop.example.co.uk",
+      "allowed": true
+    },
+    {
+      "rpId": "github.io",
+      "origin": "https://a.github.io",
+      "allowed": false
+    },
+    {
+      "rpId": "a.github.io",
+      "origin": "https://b.github.io",
+      "allowed": false
+    },
+    {
+      "rpId": "localhost",
+      "origin": "http://localhost:3000",
+      "allowed": true
+    },
+    {
+      "rpId": "example.com",
+      "origin": "http://example.com",
+      "allowed": false
+    },
+    {
+      "rpId": "192.168.0.10",
+      "origin": "https://192.168.0.10",
+      "allowed": false
+    },
+    {
+      "rpId": "example.com",
+      "origin": "not a url",
+      "allowed": false
+    }
+  ],
+  "passkey": {
+    "rpId": "example.com",
+    "origin": "https://login.example.com",
+    "challenge": "Y2hhbGxlbmdl",
+    "passkey": {
+      "credentialId": "hx6nDmjgsQy-vG4CCb-D9Q",
+      "rpId": "example.com",
+      "rpName": "Example",
+      "userHandle": "dXNlcg",
+      "userName": "ismael",
+      "userDisplayName": "Ismael",
+      "privateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgiRwl-6LGupv6xECguZmHTRZrh9d4ZlFSg_MYA4KzKrWhRANCAATv5MX2iZmKhRlUIuBMk7Y3dPGS5nwbbEjvrRwBbhVlUQLaahZW6VQ521EI9-dBB8gAA3Qvqhwjz7CW8idbnI4S",
+      "algorithm": -7,
+      "counter": 0,
+      "createdAt": "2026-12-01T00:00:00.000Z"
+    },
+    "createAuthenticatorDataB64": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUddAAAAAB9rbTw-Kkt-nF0qjk8bfJAAEIcepw5o4LEMvrxuAgm_g_WlAQIDJiABIVgg7-TF9omZioUZVCLgTJO2N3TxkuZ8G2xI760cAW4VZVEiWCAC2moWVulUOdtRCPfnQQfIAAN0L6ocI8-wlvInW5yOEg",
+    "createAttestationObjectB64": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUo3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUddAAAAAB9rbTw-Kkt-nF0qjk8bfJAAEIcepw5o4LEMvrxuAgm_g_WlAQIDJiABIVgg7-TF9omZioUZVCLgTJO2N3TxkuZ8G2xI760cAW4VZVEiWCAC2moWVulUOdtRCPfnQQfIAAN0L6ocI8-wlvInW5yOEg",
+    "createClientDataJSONB64": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiWTJoaGJHeGxibWRsIiwib3JpZ2luIjoiaHR0cHM6Ly9sb2dpbi5leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+    "publicKeySpkiB64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7-TF9omZioUZVCLgTJO2N3TxkuZ8G2xI760cAW4VZVEC2moWVulUOdtRCPfnQQfIAAN0L6ocI8-wlvInW5yOEg",
+    "publicKeySpkiHex": "3059301306072a8648ce3d020106082a8648ce3d03010703420004efe4c5f689998a85195422e04c93b63774f192e67c1b6c48efad1c016e15655102da6a1656e95439db5108f7e74107c80003742faa1c23cfb096f2275b9c8e12",
+    "assertion": {
+      "credentialId": "hx6nDmjgsQy-vG4CCb-D9Q",
+      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiWTJoaGJHeGxibWRsIiwib3JpZ2luIjoiaHR0cHM6Ly9sb2dpbi5leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+      "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcdAAAAAA",
+      "signature": "MEYCIQCsi3Eg1hiQpELTVfiULUmkqkzITnUibs3-OHXfWamSlgIhAMQtpszxJs5H1x7aMqBQ1GWFuEFdayeg_0u38lf9uFS9",
+      "userHandle": "dXNlcg"
+    }
+  }
+}

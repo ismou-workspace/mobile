@@ -1,0 +1,69 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <queries>
+    <intent>
+      <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+  </queries>
+  <application>
+    <!--
+      The authenticator of the Ismou account. Only the Ismou app carries it, so Android always
+      finds the same one: the other Ismou apps (same signing key) reach the account through it.
+    -->
+    <service
+      android:name="net.ismou.authenticator.IsmouAuthenticatorService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.accounts.AccountAuthenticator" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accounts.AccountAuthenticator"
+        android:resource="@xml/ismou_authenticator" />
+    </service>
+    <!-- Bound by the apps while a token is minted for them: it gives nothing to whoever binds it. -->
+    <service
+      android:name="net.ismou.authenticator.HubService"
+      android:exported="true" />
+    <!--
+      A task of its own: the browser's answer comes back to it (through `RedirectActivity`) and
+      closes the tab above it. Started by this app only.
+    -->
+    <activity
+      android:name="net.ismou.authenticator.SignInActivity"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:taskAffinity="net.ismou.authenticator.signin"
+      android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    <!--
+      The consent for a permission an app needs (`openIsmou(scope)`): transparent, out of Recents,
+      and gone once it has sent the app back. Exported for the apps to start it by name, which
+      only brings the core's consent page: the answer is the person's, and the return is allow-listed.
+    -->
+    <activity
+      android:name="net.ismou.authenticator.ConsentActivity"
+      android:exported="true"
+      android:noHistory="true"
+      android:excludeFromRecents="true"
+      android:taskAffinity="net.ismou.authenticator.consent"
+      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="net.ismou.CONSENT" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+    <!-- Where the browser comes back: this app's own address (`<applicationId>:/oauth`). -->
+    <activity
+      android:name="net.ismou.authenticator.RedirectActivity"
+      android:exported="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="${applicationId}" android:path="/oauth" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

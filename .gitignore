@@ -1,0 +1,25 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Expo: native projects are generated (`expo prebuild`), never edited by hand.
+.expo/
+apps/*/android/
+apps/*/ios/
+expo-env.d.ts
+
+# Gradle and Android Studio, in the native modules.
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+
+# Signing: the keystore and its passwords never reach the repository.
+*.jks
+*.keystore
+keystore.properties
+
+.kotlin/
+.metro-health-check*

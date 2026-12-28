@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- `customTokens`: Android caches each app's tokens until the expiry the authenticator gives. -->
+<account-authenticator xmlns:android="http://schemas.android.com/apk/res/android"
+  android:accountType="net.ismou.account"
+  android:customTokens="true"
+  android:icon="@mipmap/ic_launcher"
+  android:smallIcon="@mipmap/ic_launcher"
+  android:label="@string/ismou_account_label" />

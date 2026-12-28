@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="pass_autofill_service_label">Pass</string>
+  <string name="pass_settings_label">Réglages de Pass</string>
+  <string name="pass_autofill_unlock">Déverrouiller Pass</string>
+  <string name="pass_autofill_untitled">Sans titre</string>
+  <string name="pass_autofill_open">Ouvrir Pass</string>
+  <string name="pass_autofill_more">Plus</string>
+  <string name="pass_autofill_strong">Utiliser un mot de passe robuste</string>
+  <string name="pass_credential_open">Ouvrir Pass</string>
+  <string name="pass_credential_unlock">Déverrouiller Pass</string>
+  <string name="pass_credential_save">Enregistrer dans Pass</string>
+  <string name="pass_credential_failed">Pass n\’a pas pu répondre à cette demande.</string>
+  <string name="pass_save_failed">Identifiant non enregistré</string>
+  <string name="pass_save_locked">Pass est verrouillé : cet identifiant n\’a pas été enregistré.</string>
+  <string name="pass_item_auth_title">Déverrouiller Pass</string>
+  <string name="pass_item_auth_subtitle">Remplir avec cet identifiant</string>
+  <string name="pass_item_auth_cancel">Utiliser le mot de passe principal</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+  <plurals name="ismou_notifications_others">
+    <item quantity="one">%d other notification</item>
+    <item quantity="other">%d other notifications</item>
+  </plurals>
+  <string name="ismou_live_channel">Connection for notifications</string>
+  <string name="ismou_live_title">Ismou is connected</string>
+  <string name="ismou_live_text">For your notifications</string>
+</resources>

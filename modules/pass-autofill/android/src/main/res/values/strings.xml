@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="pass_autofill_service_label">Pass</string>
+  <string name="pass_settings_label">Pass settings</string>
+  <string name="pass_autofill_unlock">Unlock Pass</string>
+  <string name="pass_autofill_untitled">Untitled</string>
+  <string name="pass_autofill_open">Open Pass</string>
+  <string name="pass_autofill_more">More</string>
+  <string name="pass_autofill_strong">Use a strong password</string>
+  <string name="pass_credential_open">Open Pass</string>
+  <string name="pass_credential_unlock">Unlock Pass</string>
+  <string name="pass_credential_save">Save in Pass</string>
+  <string name="pass_credential_failed">Pass could not answer this request.</string>
+  <string name="pass_save_failed">Couldn’t save this login</string>
+  <string name="pass_save_locked">Pass is locked: this login was not saved.</string>
+  <string name="pass_item_auth_title">Unlock Pass</string>
+  <string name="pass_item_auth_subtitle">Fill with this login</string>
+  <string name="pass_item_auth_cancel">Use the master password</string>
+</resources>

@@ -1,0 +1,66 @@
+{
+  "name": "@ismou-workspace/mobile-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The design system of Ismou's mobile apps: the web's tokens and icons drawn by native components.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./markdown": "./src/markdown/index.ts",
+    "./charts": "./src/charts/index.ts",
+    "./diagram": "./src/diagram/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/contracts": "catalog:",
+    "@ismou-workspace/translations": "catalog:",
+    "@ismou-workspace/ui": "catalog:",
+    "@ismou-workspace/mascot": "catalog:"
+  },
+  "peerDependencies": {
+    "@expo-google-fonts/host-grotesk": "*",
+    "expo-clipboard": "*",
+    "expo-font": "*",
+    "expo-linear-gradient": "*",
+    "phosphor-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-gifted-charts": "*",
+    "react-native-keyboard-controller": "*",
+    "react-native-marked": "*",
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-svg": "*",
+    "react-native-webview": "*",
+    "react-native-worklets": "*",
+    "shiki": "*"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/host-grotesk": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-clipboard": "catalog:",
+    "expo-font": "catalog:",
+    "expo-linear-gradient": "catalog:",
+    "phosphor-react-native": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-gifted-charts": "catalog:",
+    "react-native-keyboard-controller": "catalog:",
+    "react-native-marked": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-webview": "catalog:",
+    "react-native-worklets": "catalog:",
+    "shiki": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

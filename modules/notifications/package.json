@@ -1,0 +1,23 @@
+{
+  "name": "@ismou-workspace/mobile-notifications",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The notifications of the device's Ismou account, fetched from its own server: no Google service and no relay. The Ismou app alone holds them.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ismou-workspace/mobile-native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "expo": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  }
+}

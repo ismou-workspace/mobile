@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pass's icon of the suite, for the keyboard's suggestion strip: the key on its lilac ground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="48"
+  android:viewportHeight="48">
+  <path
+    android:fillColor="#E6DCFF"
+    android:pathData="M12.96,0H35.04A12.96,12.96 0,0 1,48 12.96V35.04A12.96,12.96 0,0 1,35.04 48H12.96A12.96,12.96 0,0 1,0 35.04V12.96A12.96,12.96 0,0 1,12.96 0Z" />
+  <path
+    android:strokeColor="#7A3DFF"
+    android:strokeWidth="5"
+    android:pathData="M11,24a6.5,6.5 0,1 0,13 0a6.5,6.5 0,1 0,-13 0" />
+  <path
+    android:fillColor="#7A3DFF"
+    android:pathData="M24.5,21.5H37.5A2.5,2.5 0,0 1,37.5 26.5H24.5A2.5,2.5 0,0 1,24.5 21.5ZM33.5,24A2.5,2.5 0,0 1,38.5 24V30A2.5,2.5 0,0 1,33.5 30Z" />
+</vector>

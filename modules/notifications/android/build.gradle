@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'net.ismou'
+version = '1.0.0'
+
+android {
+  namespace "net.ismou.notifications"
+
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// The shared Kotlin library, whatever name autolinking gave its Gradle project.
+def nativeCore = rootProject.allprojects.find { it.name.endsWith('mobile-native-core') }
+
+dependencies {
+  api nativeCore
+  implementation "androidx.work:work-runtime-ktx:2.10.0"
+  testImplementation "junit:junit:4.13.2"
+  testImplementation "org.json:json:20240303"
+}
