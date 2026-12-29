@@ -28,11 +28,11 @@ catalogs:
       specifier: ^1.0.1
       version: 1.0.1
     '@ismou-workspace/translations':
-      specifier: ^1.0.1
-      version: 1.0.1
+      specifier: ^1.2.0
+      version: 1.2.0
     '@ismou-workspace/ui':
-      specifier: ^1.0.1
-      version: 1.0.1
+      specifier: ^1.2.0
+      version: 1.2.0
     '@react-native-async-storage/async-storage':
       specifier: 2.2.0
       version: 2.2.0
@@ -199,10 +199,10 @@ importers:
         version: link:../../packages/ui
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@react-native-async-storage/async-storage':
         specifier: 'catalog:'
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))
@@ -350,7 +350,7 @@ importers:
         version: link:../../packages/ui
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(0231811756a876d1651ad4a45bdfd201)
@@ -420,7 +420,7 @@ importers:
     devDependencies:
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@resvg/resvg-js':
         specifier: 'catalog:'
         version: 2.6.2
@@ -456,7 +456,7 @@ importers:
         version: link:../../packages/ui
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(0231811756a876d1651ad4a45bdfd201)
@@ -526,7 +526,7 @@ importers:
     devDependencies:
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@resvg/resvg-js':
         specifier: 'catalog:'
         version: 2.6.2
@@ -562,7 +562,7 @@ importers:
         version: 1.0.1(@ismou-workspace/app-client@1.0.1(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(0231811756a876d1651ad4a45bdfd201)
@@ -629,7 +629,7 @@ importers:
     devDependencies:
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@resvg/resvg-js':
         specifier: 'catalog:'
         version: 2.6.2
@@ -784,10 +784,10 @@ importers:
         version: link:../ui
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       react-native-safe-area-context:
         specifier: '*'
         version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -830,10 +830,10 @@ importers:
         version: 1.0.0
       '@ismou-workspace/translations':
         specifier: 'catalog:'
-        version: 1.0.1(react@19.3.0)
+        version: 1.2.0(react@19.3.0)
       '@ismou-workspace/ui':
         specifier: 'catalog:'
-        version: 1.0.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 1.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
     devDependencies:
       '@expo-google-fonts/host-grotesk':
         specifier: 'catalog:'
@@ -1693,6 +1693,9 @@ packages:
   '@ismou-workspace/contracts@1.0.1':
     resolution: {integrity: sha512-qEILqOOQUbsqXDTgvdzSM0XJ2XXzY0g78ef+xF3W9pjeyb5OHhn968omoFJ932LSYrvhyLQPdR5nnLJcpwFc9A==}
 
+  '@ismou-workspace/contracts@1.2.0':
+    resolution: {integrity: sha512-xfnJ/lUU0sxloGvC1WJzuLWdqZc8OwZVoNC/HOjG+f4oEwl0S2DMeq+gySVPZfHlN/4CjhjiPReyRZ91GX6QJw==}
+
   '@ismou-workspace/mascot@1.0.0':
     resolution: {integrity: sha512-VhPD01vbbSye3w041Wcp5U8LqnEJTzphGQW6T2Yw9iLTjSZoodlLZ8t9AFeTsHhTIKpH+w3nwozNbGuNphw3og==}
 
@@ -1710,13 +1713,13 @@ packages:
       react:
         optional: true
 
-  '@ismou-workspace/translations@1.0.1':
-    resolution: {integrity: sha512-8LbtsKrXpGx/BldYJZYEq/LsJCXe8+2lD1f+uouLNZgDXsVSDn2zPRh2th6kcHHRVkYlpyVzbN+/syXGTM/yBg==}
+  '@ismou-workspace/translations@1.2.0':
+    resolution: {integrity: sha512-cq2Mw2+eskrkQWlYwweySBixxjdW8/TsQc/B9sACPggfWYBm+sK6Wu0tyalCH0H4utUtRt5anZQBCVzNXZ/Trg==}
     peerDependencies:
       react: 19.3.1
 
-  '@ismou-workspace/ui@1.0.1':
-    resolution: {integrity: sha512-YLTl+aIYsihTdGrXAx6oMpkKs6tA4F2l1F85PYQzfxEVGRJaHI50fkAApriHnJtSDUtc3Mkbd0aBNWWlUkbdlg==}
+  '@ismou-workspace/ui@1.2.0':
+    resolution: {integrity: sha512-eELI1n7pqV5ySvcrM7i4UbM+NaLpy4zFVYNclGt1SLO6UDmEDAUcQKD4fX9vbtQ0np+rJ9usIx2N0qW+CptnIg==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -7045,6 +7048,10 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
+  '@ismou-workspace/contracts@1.2.0':
+    dependencies:
+      zod: 4.6.7
+
   '@ismou-workspace/mascot@1.0.0': {}
 
   '@ismou-workspace/pass-contracts@1.0.1(@ismou-workspace/app-client@1.0.1(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
@@ -7066,21 +7073,21 @@ snapshots:
       '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.0)
       react: 19.3.0
 
-  '@ismou-workspace/translations@1.0.1(react@19.3.0)':
+  '@ismou-workspace/translations@1.2.0(react@19.3.0)':
     dependencies:
-      '@ismou-workspace/contracts': 1.0.1
+      '@ismou-workspace/contracts': 1.2.0
       react: 19.3.0
 
-  '@ismou-workspace/ui@1.0.1(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
+  '@ismou-workspace/ui@1.2.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@dnd-kit/utilities': 3.2.2(react@19.3.0)
       '@fontsource-variable/host-grotesk': 5.3.1
-      '@ismou-workspace/contracts': 1.0.1
+      '@ismou-workspace/contracts': 1.2.0
       '@ismou-workspace/mascot': 1.0.0
-      '@ismou-workspace/translations': 1.0.1(react@19.3.0)
+      '@ismou-workspace/translations': 1.2.0(react@19.3.0)
       '@phosphor-icons/react': 2.1.10(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@viselect/vanilla': 3.10.1
       class-variance-authority: 0.7.1
@@ -7104,16 +7111,16 @@ snapshots:
       - '@types/react-dom'
       - supports-color
 
-  '@ismou-workspace/ui@1.0.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
+  '@ismou-workspace/ui@1.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@dnd-kit/utilities': 3.2.2(react@19.3.0)
       '@fontsource-variable/host-grotesk': 5.3.1
-      '@ismou-workspace/contracts': 1.0.1
+      '@ismou-workspace/contracts': 1.2.0
       '@ismou-workspace/mascot': 1.0.0
-      '@ismou-workspace/translations': 1.0.1(react@19.3.0)
+      '@ismou-workspace/translations': 1.2.0(react@19.3.0)
       '@phosphor-icons/react': 2.1.10(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
       '@viselect/vanilla': 3.10.1
       class-variance-authority: 0.7.1
