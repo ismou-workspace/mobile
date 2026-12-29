@@ -9,13 +9,13 @@ nodeLinker: hoisted
 catalog:
   "@biomejs/biome": 2.6.9
   "@expo-google-fonts/host-grotesk": 0.4.1
-  "@ismou-workspace/app-client": ^1.0.0
+  "@ismou-workspace/app-client": ^1.0.1
   "@ismou-workspace/mascot": ^1.0.0
   "@ismou-workspace/artemis-contracts": ^1.0.0
-  "@ismou-workspace/contracts": ^1.0.0
-  "@ismou-workspace/pass-contracts": ^1.0.0
-  "@ismou-workspace/translations": ^1.0.0
-  "@ismou-workspace/ui": ^1.0.0
+  "@ismou-workspace/contracts": ^1.0.1
+  "@ismou-workspace/pass-contracts": ^1.0.1
+  "@ismou-workspace/translations": ^1.0.1
+  "@ismou-workspace/ui": ^1.0.1
   "@react-native-async-storage/async-storage": 2.2.0
   "@resvg/resvg-js": 2.6.2
   "@tanstack/react-query": 5.108.4

@@ -2,14 +2,14 @@
   "expo": {
     "name": "Contacts",
     "slug": "contacts",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "ismou-contacts",
     "userInterfaceStyle": "light",
     "android": {
       "package": "net.ismou.contacts",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundImage": "./assets/adaptive-background.png",
         "foregroundImage": "./assets/adaptive-icon.png",
